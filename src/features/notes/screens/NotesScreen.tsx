@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
-import { View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
+import { useMemoShortcuts } from '../hooks/useMemoShortcuts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Label, useTheme } from '../../../components/ui';
 import { NotesHeader } from '../components/NotesHeader';
@@ -14,15 +16,16 @@ import type { MemoState } from '../types/presentation';
 import * as styles from './NotesScreen.styles';
 
 export default function NotesScreen() {
-  const theme = useTheme();
   const state = useMemoState();
   const editorOpen = state.editing !== undefined;
+
+  useMemoShortcuts(state);
 
   useMemoBack(state);
   useMemoRoute(state);
 
   return (
-    <SafeAreaView style={styles.screen(theme)} edges={['top', 'left', 'right', 'bottom']}>
+    <NotesViewport>
       <View style={styles.frame}>
         <NotesNavigation state={state} />
         <NotesHeader state={state} />
@@ -36,7 +39,7 @@ export default function NotesScreen() {
         {state.error ? <Label style={styles.notice}>{state.error}</Label> : null}
         {editorOpen ? <MemoEditor state={state} /> : <MemoList state={state} />}
       </View>
-    </SafeAreaView>
+    </NotesViewport>
   );
 }
 
@@ -51,5 +54,24 @@ function NotesNavigation({ state }: { state: MemoState }) {
         headerShown: false,
       }}
     />
+  );
+}
+
+function NotesViewport({ children }: { children: React.ReactNode }) {
+  const theme = useTheme();
+  const keyboardVisible = useKeyboardVisible();
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.screen(theme)}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <SafeAreaView
+        style={styles.screen(theme)}
+        edges={keyboardVisible ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
+      >
+        {children}
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }

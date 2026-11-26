@@ -38,6 +38,7 @@ export function ScheduleInput(props: ScheduleInputProps) {
             onChange={editor.handleChange}
             onFocus={editor.handleFocus}
             onBlur={editor.handleBlur}
+            onCaretChange={props.onInputLayout}
             onLayout={(event) => {
               layout.record(entry.key, event);
               props.onInputLayout();

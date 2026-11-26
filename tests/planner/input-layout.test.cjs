@@ -10,7 +10,7 @@ const {
 const resize = (editor, height) =>
   editor.input.props.onContentSizeChange({ nativeEvent: { contentSize: { width: 240, height } } });
 
-test('plain multiline input has no fixed box and grows and shrinks with native content', () => {
+test('multiline input grows to four lines then scrolls internally to keep the caret visible', () => {
   let editor = renderInput('', 0);
   flushFrames();
   flushFrames();
@@ -18,7 +18,7 @@ test('plain multiline input has no fixed box and grows and shrinks with native c
   assert.equal(editor.input.props.style.height, undefined);
   assert.equal(editor.input.props.style.borderWidth, undefined);
   assert.equal(editor.tree.props.style.minHeight, undefined);
-  assert.equal(editor.input.props.scrollEnabled, false);
+  assert.equal(editor.input.props.scrollEnabled, true);
   assert.equal(editor.input.props.submitBehavior, 'newline');
   for (const [text, height] of [
     ['한글', 26],
@@ -29,7 +29,13 @@ test('plain multiline input has no fixed box and grows and shrinks with native c
     changeInput(editor.input, text);
     resize(editor, height);
     editor = renderInput('', 0);
-    assert.equal(editor.input.props.style.height, height);
+    assert.equal(
+      editor.input.props.style.height,
+      Math.min(
+        height,
+        require('../../src/components/ui/tokens.ts').design.lineHeights.body * 4 + 4,
+      ),
+    );
     assert.equal(
       find(editor.tree, (node) => node.type?.name === 'ScheduleChip'),
       undefined,
@@ -45,7 +51,13 @@ test('native content height supports larger fonts without hidden measurement or 
     const height = Math.ceil(48 * fontScale);
     resize(editor, height);
     editor = renderInput('한글\n여러 줄', 0);
-    assert.equal(editor.input.props.style.height, height);
+    assert.equal(
+      editor.input.props.style.height,
+      Math.min(
+        height,
+        require('../../src/components/ui/tokens.ts').design.lineHeights.body * fontScale * 4 + 4,
+      ),
+    );
     const writes = hooks.getStateWrites();
     resize(editor, height);
     resize(editor, 0);

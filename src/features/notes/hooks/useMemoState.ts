@@ -8,18 +8,22 @@ import { useMemoEditor } from './useMemoEditor';
 import { useMemoSelection } from './useMemoSelection';
 
 export function useMemoState(): MemoState {
+  const sort = usePlanner((state) => state.data.settings?.memoSort ?? 'updated-desc');
   const data = usePlanner((state) => state.data.memos);
   const unavailable = usePlanner((state) => state.restoring || !state.ready);
   const error = usePlanner((state) => state.error);
   const [trashOpen, setTrashOpen] = useState(false);
   const [listMenuOpen, setListMenuOpen] = useState(false);
-  const memos = useMemo(() => visibleMemos(data ?? [], trashOpen), [data, trashOpen]);
+  const memos = useMemo(
+    () => visibleMemos(data ?? [], trashOpen, undefined, sort),
+    [data, trashOpen, sort],
+  );
   const operation = useAsyncOperation(unavailable);
   const disabled = operation.busy || unavailable;
   const access = { ...operation, disabled };
   const { resetEditor, ...editor } = useMemoEditor(access);
   const { clearSelection, ...selection } = useMemoSelection(memos, access);
-  const { restoreMemos } = useMemoActions();
+  const { restoreMemos, setMemoSort } = useMemoActions();
 
   function showTrash(open: boolean) {
     setListMenuOpen(false);
@@ -41,6 +45,8 @@ export function useMemoState(): MemoState {
     ...editor,
     ...selection,
     memos,
+    sort,
+    setSort: setMemoSort,
     error,
     disabled,
     busy: operation.busy,

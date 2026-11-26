@@ -13,10 +13,10 @@ export function plannerScreenSafeAreaViewStyle(theme: Theme) {
   } as const;
 }
 
-export function plannerScreenScrollViewContentContainerStyle() {
+export function plannerScreenScrollViewContentContainerStyle(footerHeight = 0) {
   return {
     paddingHorizontal: design.space.xs,
-    paddingBottom: design.touchTarget + design.space.md * 2,
+    paddingBottom: Math.max(footerHeight, design.touchTarget) + design.space.md * 2,
   } as const;
 }
 

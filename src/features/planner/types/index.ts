@@ -33,11 +33,14 @@ export interface HolidayOverride {
   name: string | null;
 }
 export type TimeFormat = '12h' | '24h';
+export type MemoSort = 'title-asc' | 'title-desc' | 'created-asc' | 'created-desc' | 'updated-desc';
 export interface Settings {
+  memoSort?: MemoSort;
   theme: 'system' | 'light' | 'dark';
   timeFormat?: TimeFormat;
 }
 export interface Memo {
+  createdAt?: string;
   deletedAt?: string;
   id: string;
   title?: string;

@@ -53,6 +53,7 @@ function readMemo(input: unknown) {
     id: readIdentifier(memo.id),
     content,
     updatedAt: readTimestamp(memo.updatedAt),
+    ...(memo.createdAt === undefined ? {} : { createdAt: readTimestamp(memo.createdAt) }),
     ...(title === undefined ? {} : { title }),
     ...(memo.deletedAt === undefined ? {} : { deletedAt: readTimestamp(memo.deletedAt) }),
   };

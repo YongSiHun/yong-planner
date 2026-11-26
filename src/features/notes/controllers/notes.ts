@@ -1,3 +1,4 @@
+import type { MemoSort } from '../../planner/types';
 import { memoExpired, pruneMemoTrash } from '../services/trash';
 import { randomUUID } from 'expo-crypto';
 import { memoInputError } from '../services/validation';
@@ -25,7 +26,18 @@ export async function saveMemo(id: string | null, content: string, title?: strin
       throw new Error('휴지통의 메모는 복구 후 수정해 주세요.');
     }
 
-    return { ...data, memos: [...(data.memos ?? []).filter((item) => item.id !== memo.id), memo] };
+    const original = data.memos?.find((item) => item.id === memo.id);
+
+    return {
+      ...data,
+      memos: [
+        ...(data.memos ?? []).filter((item) => item.id !== memo.id),
+        {
+          ...memo,
+          createdAt: original?.createdAt ?? original?.updatedAt ?? memo.updatedAt,
+        },
+      ],
+    };
   });
   await flushPlanner();
 }
@@ -64,4 +76,8 @@ export async function restoreMemos(ids: ReadonlySet<string>) {
 export async function purgeMemoTrash() {
   updatePlanner(pruneMemoTrash);
   await flushPlanner();
+}
+
+export function setMemoSort(memoSort: MemoSort) {
+  updatePlanner((data) => ({ ...data, settings: { ...data.settings, memoSort } }), true);
 }

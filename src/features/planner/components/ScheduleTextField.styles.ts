@@ -1,7 +1,7 @@
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
 
-export function input(theme: Theme, height?: number) {
+export function input(theme: Theme, height?: number, fontScale = 1) {
   return {
     fontFamily: design.font.regular,
     fontSize: design.type.body,
@@ -10,7 +10,10 @@ export function input(theme: Theme, height?: number) {
     color: theme.text,
     paddingHorizontal: 0,
     paddingVertical: 2,
-    height,
+    height:
+      height === undefined
+        ? undefined
+        : Math.min(height, design.lineHeights.body * fontScale * 4 + 4),
     flexShrink: 1,
     minWidth: 80,
     maxWidth: '100%',

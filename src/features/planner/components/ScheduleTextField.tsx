@@ -1,4 +1,4 @@
-import { TextInput } from 'react-native';
+import { TextInput, useWindowDimensions } from 'react-native';
 import type { ScheduleTextFieldProps } from '../types/presentation';
 import { useTheme } from '../../../components/ui';
 import { useInputHeight } from '../hooks/useInputHeight';
@@ -14,8 +14,10 @@ export function ScheduleTextField({
   onBlur,
   onFocus,
   onLayout,
+  onCaretChange,
 }: ScheduleTextFieldProps) {
   const theme = useTheme();
+  const { fontScale } = useWindowDimensions();
   const { height, handleContentSize } = useInputHeight();
 
   return (
@@ -44,9 +46,10 @@ export function ScheduleTextField({
       cursorColor={theme.accent}
       underlineColorAndroid="transparent"
       textAlignVertical="top"
-      scrollEnabled={false}
+      scrollEnabled
+      onSelectionChange={onCaretChange}
       onContentSizeChange={handleContentSize}
-      style={styles.input(theme, height)}
+      style={styles.input(theme, height, fontScale)}
     />
   );
 }

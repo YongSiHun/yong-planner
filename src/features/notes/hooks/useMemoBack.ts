@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { BackHandler } from 'react-native';
+import { useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { BackHandler, Keyboard } from 'react-native';
 import type { MemoState } from '../types/presentation';
 
 export function useMemoBack({
@@ -13,19 +14,28 @@ export function useMemoBack({
   const editorOpen = editing !== undefined;
   const active = editorOpen || selecting || trashOpen;
 
-  useEffect(() => {
-    if (!active) {
-      return;
-    }
-    const back = () => {
-      handleNotesBack(editorOpen, selecting, closeEditor, cancelSelection, closeTrash);
+  useFocusEffect(
+    useCallback(() => {
+      if (!active) {
+        return;
+      }
+      const back = () => {
+        const keyboardOpen = Keyboard.isVisible();
 
-      return true;
-    };
-    const subscription = BackHandler.addEventListener('hardwareBackPress', back);
+        if (keyboardOpen) {
+          Keyboard.dismiss();
 
-    return () => subscription.remove();
-  }, [active, editorOpen, selecting, closeEditor, cancelSelection, closeTrash]);
+          return true;
+        }
+        handleNotesBack(editorOpen, selecting, closeEditor, cancelSelection, closeTrash);
+
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', back);
+
+      return () => subscription.remove();
+    }, [active, editorOpen, selecting, closeEditor, cancelSelection, closeTrash]),
+  );
 }
 
 function handleNotesBack(

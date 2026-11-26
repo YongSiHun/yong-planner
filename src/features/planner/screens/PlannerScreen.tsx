@@ -1,5 +1,13 @@
+import { useState } from 'react';
+import {
+  Platform,
+  Keyboard,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import { router } from 'expo-router';
-import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, useTheme } from '../../../components/ui';
 import { PlannerDay } from '../components/PlannerDay';
@@ -13,6 +21,7 @@ const NO_SELECTED_IDS: ReadonlySet<string> = new Set();
 
 export default function PlannerScreen() {
   const theme = useTheme();
+  const [footerHeight, setFooterHeight] = useState(0);
   const {
     timeFormat,
     error,
@@ -47,12 +56,12 @@ export default function PlannerScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.plannerScreenKeyboardAvoidingViewStyle(theme)}
-      behavior="padding"
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Pressable accessible={false} onPress={dismissSelection} style={styles.surface}>
         <SafeAreaView
           style={styles.plannerScreenSafeAreaViewStyle(theme)}
-          edges={['top', 'left', 'right', 'bottom']}
+          edges={keyboardVisible ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
         >
           <View style={styles.frame}>
             <PlannerHeader
@@ -95,7 +104,9 @@ export default function PlannerScreen() {
               }}
               onScroll={handleKeyboardScroll}
               scrollEventThrottle={16}
-              contentContainerStyle={styles.plannerScreenScrollViewContentContainerStyle()}
+              contentContainerStyle={styles.plannerScreenScrollViewContentContainerStyle(
+                footerHeight,
+              )}
               onContentSizeChange={(width, height) => {
                 handleContentSizeChange(width, height);
                 scheduleReveal();
@@ -123,7 +134,11 @@ export default function PlannerScreen() {
                 />
               ))}
             </ScrollView>
-            <View pointerEvents="box-none" style={styles.footerOverlay}>
+            <View
+              pointerEvents="box-none"
+              style={styles.footerOverlay}
+              onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+            >
               <PlannerFooter
                 selection={selection}
                 month={month}

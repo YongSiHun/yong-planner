@@ -46,3 +46,29 @@ test('backups apply the same title and total length limits while accepting the b
     /100,000자/,
   );
 });
+
+test('title extraction preserves legacy newline rules and never reads a separate-title body', () => {
+  const { memoTitle } = require('../../src/features/notes/services/memo.ts');
+  for (const content of [
+    '',
+    '한 줄',
+    '제목\n본문',
+    '제목\r\n본문\r\n다음',
+    '제목\r\r\n본문',
+    '\n본문',
+    '제목\r',
+  ]) {
+    const [title, ...body] = content.split(/\r?\n/);
+    assert.equal(memoTitle({ content }), title);
+    assert.deepEqual(memoFields({ content }), { title, body: body.join('\n') });
+  }
+  assert.equal(
+    memoTitle({
+      title: '제목',
+      get content() {
+        throw Error('unnecessary body read');
+      },
+    }),
+    '제목',
+  );
+});

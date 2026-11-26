@@ -16,6 +16,7 @@ import { useMonthNavigation } from './useMonthNavigation';
 import { useNoteSelection } from './useNoteSelection';
 import { usePlannerActions } from './usePlannerActions';
 import { usePlannerGuide } from './usePlannerGuide';
+import { useExitBack } from '../../../hooks/useExitBack';
 import { useToday } from './useToday';
 
 export function usePlannerScreen() {
@@ -59,6 +60,20 @@ export function usePlannerScreen() {
   }, [closePlannerEditor]);
   const selection = useNoteSelection(beginSelection);
   const { clear: clearSelection } = selection;
+  const handleBack = useCallback(() => {
+    const selected = useNoteSelectionStore.getState();
+    const hasSelection = selected.active || selected.copyId !== null;
+
+    if (hasSelection) {
+      clearSelection();
+
+      return true;
+    }
+
+    return false;
+  }, [clearSelection]);
+
+  useExitBack(handleBack);
   const dismissSelection = useCallback(() => {
     Keyboard.dismiss();
     const active = useNoteSelectionStore.getState().active;

@@ -4,7 +4,7 @@ const { createModuleMock } = require('../support/mock-module.cjs');
 const { deleteConfirmation } = require('../../src/services/confirmation.ts');
 const hooks = createHookHarness();
 const mock = createModuleMock(require);
-let dialog, reported, deleted, restored, fail, store;
+let dialog, reported, deleted, restored, saved, fail, store;
 mock('react', hooks.react);
 mock('../../src/components/ui/index.tsx', {
   showDeleteDialog: (message, onConfirm) => {
@@ -28,8 +28,9 @@ mock('../../src/features/notes/hooks/useMemoActions.ts', {
       if (fail) throw Error('restore failed');
       restored = [...ids];
     },
-    saveMemo: async () => {
+    saveMemo: async (...args) => {
       if (fail) throw Error('write failed');
+      saved = args;
     },
   }),
 });
@@ -43,7 +44,7 @@ async function confirmDelete() {
 }
 beforeEach(() => {
   hooks.reset();
-  dialog = reported = deleted = restored = undefined;
+  dialog = reported = deleted = restored = saved = undefined;
   fail = false;
   store = {
     ready: true,
@@ -196,4 +197,40 @@ test('trash supports individual and bulk restore and a failed restore keeps its 
   await render().restore();
   assert.deepEqual(restored, ['trash']);
   assert.equal(render().selecting, false);
+});
+
+test('back saves an existing memo without a discard dialog and keeps failed changes for retry', async () => {
+  render().open(store.data.memos[0]);
+  render().setTitle('수정한 제목');
+  render().setContent('수정한 본문');
+  fail = true;
+  render().closeEditor();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(render().editing.id, 'a');
+  assert.equal(render().content, '수정한 본문');
+  assert.equal(dialog, undefined);
+  fail = false;
+  render().closeEditor();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(saved, ['a', '수정한 본문', '수정한 제목']);
+  assert.equal(render().editing, undefined);
+});
+
+test('memo history undoes title and body edits, redoes them, and clears redo after a new edit', () => {
+  render().open(store.data.memos[0]);
+  assert.equal(render().canUndo, false);
+  render().setTitle('제목 변경');
+  render().setContent('본문 변경');
+  render().undo();
+  assert.equal(render().content, '');
+  assert.equal(render().title, '제목 변경');
+  render().undo();
+  assert.equal(render().title, '첫 메모');
+  render().redo();
+  assert.equal(render().title, '제목 변경');
+  render().setContent('새 본문');
+  assert.equal(render().canRedo, false);
+  render().open(store.data.memos[1]);
+  assert.equal(render().canUndo, false);
+  assert.equal(render().canRedo, false);
 });

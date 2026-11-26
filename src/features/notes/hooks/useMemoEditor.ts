@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { showDialog, showDeleteDialog } from '../../../components/ui';
+import { memoCloseAction } from '../services/editor';
 import { memoFields } from '../services/memo';
 import { memoInputError, memoLengthError, memoLimitNotice } from '../services/validation';
 import type { Memo } from '../../planner/types';
 import type { MemoOperation } from '../types/presentation';
 import { useMemoActions } from './useMemoActions';
+import { useMemoHistory } from './useMemoHistory';
 
 export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
   const actions = useMemoActions();
   const [editing, setEditing] = useState<Memo | null | undefined>();
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const { reset, ...history } = useMemoHistory();
+  const { title, content } = history;
   const [editorMenuOpen, setEditorMenuOpen] = useState(false);
 
   function open(memo: Memo | null) {
@@ -20,14 +22,12 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     const fields = memoFields(memo);
 
     setEditing(memo);
-    setTitle(fields.title);
-    setContent(fields.body);
+    reset(fields);
   }
 
   function resetEditor() {
     setEditing(undefined);
-    setTitle('');
-    setContent('');
+    reset({ title: '', body: '' });
     setEditorMenuOpen(false);
   }
 
@@ -37,12 +37,18 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     if (running) {
       return;
     }
-    const original = memoFields(editing);
-    const unchanged = title === original.title && content === original.body;
-    const canClose = editing?.deletedAt !== undefined || unchanged;
+    const action = memoCloseAction(editing, { title, body: content });
+    const canClose = action === 'close';
 
     if (canClose) {
       resetEditor();
+
+      return;
+    }
+    const shouldSave = action === 'save';
+
+    if (shouldSave) {
+      void save();
 
       return;
     }
@@ -58,6 +64,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     if (trashed) {
       return;
     }
+    // 디스크 저장이 성공한 뒤에만 닫아 실패 시 편집 내용을 유지한다.
     await run(async () => {
       await actions.saveMemo(editing?.id ?? null, content, title);
       resetEditor();
@@ -101,15 +108,12 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
 
   return {
     editing,
-    title,
-    content,
     editorMenuOpen,
     open,
     closeEditor,
     save,
     resetEditor,
-    setTitle,
-    setContent,
+    ...history,
     openEditorMenu,
     closeEditorMenu: () => setEditorMenuOpen(false),
     requestEditorDelete,

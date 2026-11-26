@@ -1,13 +1,47 @@
 import type { Memo } from '../../planner/types';
 
-// Older memos stored their title as the first line of the content.
-export function memoFields(memo: Memo | null | undefined) {
-  const hasSeparateTitle = memo?.title !== undefined;
+export interface MemoDraft {
+  readonly title: string;
+  readonly body: string;
+}
+
+// 별도 제목이 없는 구형 메모만 첫 줄을 제목으로 해석한다.
+export function memoTitle(memo: Memo): string {
+  const hasSeparateTitle = memo.title !== undefined;
+
+  if (hasSeparateTitle) {
+    return memo.title ?? '';
+  }
+  const lineEnd = memo.content.indexOf('\n');
+  const singleLine = lineEnd < 0;
+
+  if (singleLine) {
+    return memo.content;
+  }
+
+  return memo.content.slice(0, lineEnd).replace(/\r$/, '');
+}
+
+export function memoFields(memo: Memo | null | undefined): MemoDraft {
+  if (!memo) {
+    return { title: '', body: '' };
+  }
+  const hasSeparateTitle = memo.title !== undefined;
 
   if (hasSeparateTitle) {
     return { title: memo.title ?? '', body: memo.content };
   }
-  const [title = '', ...lines] = (memo?.content ?? '').split(/\r?\n/);
+  const lineEnd = memo.content.indexOf('\n');
 
-  return { title, body: lines.join('\n') };
+  return { title: memoTitle(memo), body: legacyBody(memo.content, lineEnd) };
+}
+
+function legacyBody(content: string, lineEnd: number): string {
+  const singleLine = lineEnd < 0;
+
+  if (singleLine) {
+    return '';
+  }
+
+  return content.slice(lineEnd + 1).replace(/\r\n/g, '\n');
 }

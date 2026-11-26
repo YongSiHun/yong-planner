@@ -1,22 +1,29 @@
-import { KeyboardAvoidingView, Platform, TextInput } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as headerStyles from '../../../components/navigation/AppHeader.styles';
+import { useRef, type ComponentRef } from 'react';
+import { TextInput, View } from 'react-native';
 import { Label, useTheme } from '../../../components/ui';
+import { useMemoInputFocus } from '../hooks/useMemoInputFocus';
 import { MEMO_MAX_LENGTH } from '../services/validation';
 import type { MemoEditorModel } from '../types/presentation';
+import { MemoHistoryBar } from './MemoHistoryBar';
 import * as styles from './MemoEditor.styles';
 
 export function MemoEditor({ state }: { state: MemoEditorModel }) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const { allowKeyboard, onTouchStart, onTouchMove, onTouchEnd, onTouchCancel } =
+    useMemoInputFocus(input);
 
   return (
-    <KeyboardAvoidingView
-      style={styles.page}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={insets.top + headerStyles.HEADER_HEIGHT + 1}
-    >
+    <View style={styles.page}>
       <TextInput
+        ref={input}
+        showSoftInputOnFocus={allowKeyboard}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchCancel}
+        scrollEnabled
+        underlineColorAndroid="transparent"
         multiline
         accessibilityLabel="메모 본문"
         placeholder="메모를 적어보세요."
@@ -30,7 +37,15 @@ export function MemoEditor({ state }: { state: MemoEditorModel }) {
         style={styles.editor(theme)}
       />
       <MemoValidation state={state} />
-    </KeyboardAvoidingView>
+      <MemoHistoryBar
+        disabled={state.disabled}
+        readOnly={Boolean(state.editing?.deletedAt)}
+        canUndo={state.canUndo}
+        canRedo={state.canRedo}
+        undo={state.undo}
+        redo={state.redo}
+      />
+    </View>
   );
 }
 

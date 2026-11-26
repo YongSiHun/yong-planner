@@ -6,7 +6,9 @@ export const page = { flex: 1 } as const;
 export function editor(theme: Theme) {
   return {
     flex: 1,
+    minHeight: 0,
     padding: design.layout.pagePadding,
+    paddingBottom: design.layout.pagePadding + design.lineHeights.body,
     color: theme.text,
     fontFamily: design.font.regular,
     fontSize: design.type.body,

@@ -3,7 +3,14 @@ const React = require('react');
 const { createModuleMock } = require('../support/mock-module.cjs');
 const { find, expand } = require('../support/tree.cjs');
 const mock = createModuleMock(require);
-mock('react', { ...React, useEffect() {} });
+mock('react', {
+  ...React,
+  useEffect() {},
+  useCallback: (callback) => callback,
+  useRef: (current) => ({ current }),
+  useState: (value) => [value, () => {}],
+});
+mock('../../src/hooks/useKeyboardVisible.ts', { useKeyboardVisible: () => false });
 mock('react-native', {
   BackHandler: {},
   StyleSheet: { create: (styles) => styles },
@@ -23,7 +30,11 @@ mock('react-native-safe-area-context', {
   useSafeAreaInsets: () => ({ top: 24, right: 0 }),
 });
 mock('@expo/vector-icons/Feather', 'Feather');
-mock('expo-router', { Stack: { Screen: 'StackScreen' }, router: { back() {} } });
+mock('expo-router', {
+  useFocusEffect() {},
+  Stack: { Screen: 'StackScreen' },
+  router: { back() {} },
+});
 const theme = require('../../src/components/ui/palette.ts').light;
 mock('../../src/components/ui/index.tsx', {
   Button: 'Button',
@@ -197,4 +208,30 @@ test('trash preview is read-only and offers restore; trash list has no floating 
     (node) => node.props?.accessibilityLabel === '메모 본문',
   );
   assert.equal(body.props.editable, false);
+});
+
+test('memo toolbar exposes two curved history arrows with independent enabled states', () => {
+  let undos = 0,
+    redos = 0;
+  state = {
+    ...initialState(),
+    editing: { id: 'saved' },
+    canUndo: true,
+    canRedo: false,
+    undo: () => undos++,
+    redo: () => redos++,
+  };
+  let tree = expand(NotesScreen());
+  const undo = find(tree, (node) => node.props?.accessibilityLabel === '실행 취소');
+  const redo = find(tree, (node) => node.props?.accessibilityLabel === '다시 실행');
+  assert.equal(undo.props.children.props.name, 'rotate-ccw');
+  assert.equal(redo.props.children.props.name, 'rotate-cw');
+  assert.equal(undo.props.disabled, false);
+  assert.equal(redo.props.disabled, true);
+  undo.props.onPress();
+  state.canRedo = true;
+  tree = expand(NotesScreen());
+  find(tree, (node) => node.props?.accessibilityLabel === '다시 실행').props.onPress();
+  assert.equal(undos, 1);
+  assert.equal(redos, 1);
 });

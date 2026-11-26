@@ -115,6 +115,7 @@ export interface ScheduleTextFieldProps {
   onBlur(): void;
   onFocus(input: ComponentRef<typeof TextInput> | null): void;
   onLayout(event: LayoutChangeEvent): void;
+  onCaretChange(): void;
 }
 
 export interface ScheduleInputChipProps {

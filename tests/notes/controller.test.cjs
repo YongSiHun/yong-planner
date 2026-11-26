@@ -83,3 +83,22 @@ test('restore preserves identity and fields; expired trash is permanently remove
   await purgeMemoTrash();
   assert.deepEqual(data.memos, [saved]);
 });
+
+test('saving preserves the original creation date and sorting does not change memo data', async () => {
+  const { setMemoSort } = require('../../src/features/notes/controllers/notes.ts');
+  const createdAt = '2025-01-01T00:00:00Z';
+  data = {
+    memos: [{ id: 'old', title: '제목', content: '본문', updatedAt: createdAt }],
+    settings: { theme: 'dark' },
+  };
+  await saveMemo('old', '수정', '제목');
+  assert.equal(data.memos[0].createdAt, createdAt);
+  await saveMemo('old', '다시 수정', '제목');
+  assert.equal(data.memos[0].createdAt, createdAt);
+  await saveMemo(null, '새 본문', '제목');
+  assert.equal(data.memos.at(-1).createdAt, data.memos.at(-1).updatedAt);
+  const memos = data.memos;
+  setMemoSort('created-asc');
+  assert.deepEqual(data.settings, { theme: 'dark', memoSort: 'created-asc' });
+  assert.equal(data.memos, memos);
+});
