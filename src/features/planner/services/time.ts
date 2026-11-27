@@ -99,7 +99,7 @@ export function timeFromFields(
 
 export function parseScheduleTimePrefix(text: string): { content: string; time?: string } {
   const match =
-    /^(?:([01]?\d|2[0-3]):([0-5]\d)|([01]?\d|2[0-3])시(?:\s*([0-5]?\d)분)?)\s+([\s\S]*\S[\s\S]*)$/.exec(
+    /^(?:([01]?\d|2[0-3]):([0-5]?\d)|([01]?\d|2[0-3])시(?:\s*([0-5]?\d)분)?)\s+([\s\S]*\S[\s\S]*)$/.exec(
       text,
     );
   const hasTime = match !== null && !/^\d+분/.test(match[5]!);

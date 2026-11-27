@@ -3,6 +3,7 @@ import { Keyboard } from 'react-native';
 import { report, showDialog } from '../../../components/ui';
 import type { ExportFormat } from '../../../services/export/types';
 import { usePlanner } from '../../../stores/planner';
+import { usePlannerEditing } from '../../../stores/plannerEditing';
 import { useNoteSelectionStore } from '../../../stores/noteSelection';
 import { monthDates, today } from '../../../utils/date';
 import type { PlannerMenuType } from '../types/presentation';
@@ -61,6 +62,13 @@ export function usePlannerScreen() {
   const selection = useNoteSelection(beginSelection);
   const { clear: clearSelection } = selection;
   const handleBack = useCallback(() => {
+    const editing = usePlannerEditing.getState().date !== null;
+
+    if (editing) {
+      closePlannerEditor();
+
+      return true;
+    }
     const selected = useNoteSelectionStore.getState();
     const hasSelection = selected.active || selected.copyId !== null;
 
@@ -71,7 +79,7 @@ export function usePlannerScreen() {
     }
 
     return false;
-  }, [clearSelection]);
+  }, [clearSelection, closePlannerEditor]);
 
   useExitBack(handleBack);
   const dismissSelection = useCallback(() => {

@@ -232,3 +232,17 @@ test('a caret event after blur requests visibility without cancelling the draft 
   flushFrames();
   assert.equal(closed, 1);
 });
+
+test('keyboard-closing back saves the draft and exits editing without native blur or a dialog', () => {
+  let closed = 0;
+  const editor = renderInput('', 0, undefined, { onBlur: () => closed++ });
+  changeInput(editor.input, '16:5 meeting');
+  state.keyboardListeners.get('keyboardDidHide')();
+  assert.equal(closed, 1);
+  assert.equal(state.saved.at(-1), '16:5 meeting');
+  assert.equal(state.flushes, 1);
+  assert.deepEqual(state.alerts, []);
+  hooks.unmount();
+  assert.equal(state.flushes, 1);
+  assert.equal(state.keyboardListeners.size, 0);
+});

@@ -200,3 +200,17 @@ test('blank gap coordinates insert at the nearby boundary rather than the end', 
   tree.props.onPress({ nativeEvent: { locationX: 63, locationY: 16 } });
   assert.deepEqual(inserted, [1]);
 });
+
+test('chips stay on one line unless the content includes an explicit newline', () => {
+  for (const [content, lines] of [
+    ['long schedule '.repeat(30), 1],
+    ['first\nsecond', undefined],
+  ]) {
+    hooks.reset();
+    const tree = ScheduleChip({ content, onPress() {}, onLongPress() {} });
+    const label = find(tree, (node) => node.type === 'Text');
+    assert.equal(label.props.numberOfLines, lines);
+    assert.equal(label.props.children, content.trim());
+    assert.equal(tree.props.accessibilityLabel.startsWith(content.trim()), true);
+  }
+});

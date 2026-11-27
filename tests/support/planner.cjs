@@ -47,7 +47,13 @@ cacheMock('react', React);
 cacheMock('react-native', {
   StyleSheet: { create: (styles) => styles },
   Alert: { alert: (title, message, buttons) => state.alerts.push({ title, message, buttons }) },
-  Keyboard: { dismiss() {} },
+  Keyboard: {
+    dismiss() {},
+    addListener(name, callback) {
+      state.keyboardListeners.set(name, callback);
+      return { remove: () => state.keyboardListeners.delete(name) };
+    },
+  },
   View: 'View',
   ScrollView: 'ScrollView',
   Pressable: 'Pressable',
@@ -231,6 +237,7 @@ function renderGuide() {
 beforeEach(() => {
   hooks.reset();
   state.toasts = [];
+  state.keyboardListeners = new Map();
   state.alarmPermissionRequests = 0;
   state.alarmPermissionError = null;
   hooks.beginRender();

@@ -161,3 +161,21 @@ test('modal preview keeps one newline between dates and removes empty rows witho
   assert.equal(formatSchedulePreview([]), '');
   assert.deepEqual(items, original);
 });
+
+test('single digit colon minutes normalize, persist and display in Korean', () => {
+  const { parseScheduleTimePrefix } = require('../../src/features/planner/services/time.ts');
+  for (const [text, time] of [
+    ['16:5 meeting', '16:05'],
+    ['0:0 meeting', '00:00'],
+    ['9:9 meeting', '09:09'],
+  ]) {
+    assert.deepEqual(parseScheduleTimePrefix(text), { content: 'meeting', time });
+    const data = applyDailyNote(emptyData(), '2026-11-07', text, () => 'meeting');
+    assert.equal(data.dailyPlanItems[0].time, time);
+    assert.equal(data.dailyPlanItems[0].content, 'meeting');
+  }
+  assert.equal(formatScheduleTime('16:05'), '16\uC2DC 5\uBD84');
+  for (const text of ['16:60 meeting', '16:005 meeting', '24:5 meeting']) {
+    assert.deepEqual(parseScheduleTimePrefix(text), { content: text });
+  }
+});

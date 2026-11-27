@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import type { TextInput, TextInputChangeEvent } from 'react-native';
+import { Keyboard, type TextInput, type TextInputChangeEvent } from 'react-native';
 import { showToast } from '../../../components/ui';
 import { ScheduleEditSession } from '../services/ScheduleEditSession';
 import type { ScheduleInputProps } from '../types/presentation';
@@ -30,6 +30,20 @@ export function useScheduleInputState(props: ScheduleInputProps) {
   }, []);
 
   useEffect(() => cancelBlur, [cancelBlur]);
+  const { onBlur } = props;
+  const close = useCallback(() => {
+    cancelBlur();
+    finish();
+    onInputFocus(null);
+    onBlur();
+  }, [cancelBlur, finish, onInputFocus, onBlur]);
+
+  // Android can consume back to hide the keyboard without blurring the input.
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidHide', close);
+
+    return () => subscription.remove();
+  }, [close]);
   const handleChange = useCallback(
     (event: TextInputChangeEvent) => {
       const native = event.nativeEvent;
@@ -101,9 +115,7 @@ export function useScheduleInputState(props: ScheduleInputProps) {
     cancelBlur();
     blurFrame.current = requestAnimationFrame(() => {
       blurFrame.current = null;
-      finish();
-      props.onInputFocus(null);
-      props.onBlur();
+      close();
     });
   }
 
