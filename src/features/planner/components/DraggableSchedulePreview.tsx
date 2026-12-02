@@ -48,6 +48,7 @@ function DraggableContent({ onMove, onScrollLock, ...props }: DraggablePreviewPr
                   alarm={props.noteAlarms?.[index]}
                   time={props.noteTimes?.[index]}
                   timeFormat={props.timeFormat}
+                  selected={props.selectedIndexes?.has(index)}
                   onPress={noop}
                   onLongPress={noop}
                 />

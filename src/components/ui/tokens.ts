@@ -9,7 +9,7 @@ export const design = {
   lineHeights: { caption: 18, small: 20, action: 22, body: 22, title: 26, display: 32 },
   radius: { small: 6, medium: 10, dialog: 20, pill: 24 },
   layout: {
-    contentMaxWidth: 480,
+    contentMaxWidth: 960,
     dialogMaxWidth: 448,
     menuMaxWidth: 248,
     pagePadding: 16,

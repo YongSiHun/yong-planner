@@ -37,7 +37,7 @@ export function actionState(disabled: boolean, theme: Theme) {
     const activeOpacity = pressed ? 0.6 : 1;
 
     return {
-      flex: 1,
+      flexGrow: 1,
       minWidth: design.touchTarget,
       minHeight: design.controlHeight + design.space.lg,
       paddingHorizontal: design.space.xs,

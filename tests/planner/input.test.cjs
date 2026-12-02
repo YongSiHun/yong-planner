@@ -233,7 +233,7 @@ test('caret movement does not request an outer scroll measurement', () => {
   assert.equal(closed, 1);
 });
 
-test('keyboard-closing back saves the draft and exits editing without native blur or a dialog', () => {
+test('keyboard-closing back saves the draft and exits editing without native blur or a dialog', async () => {
   let closed = 0;
   const editor = renderInput('', 0, undefined, { onBlur: () => closed++ });
   changeInput(editor.input, '16:5 meeting');
@@ -245,4 +245,6 @@ test('keyboard-closing back saves the draft and exits editing without native blu
   hooks.unmount();
   assert.equal(state.flushes, 1);
   assert.equal(state.keyboardListeners.size, 0);
+  await Promise.resolve();
+  assert.deepEqual(state.toasts, []);
 });

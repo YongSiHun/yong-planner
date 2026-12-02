@@ -15,5 +15,5 @@ export const preview = {
 } as const;
 
 export function chipWrapper(draggingIndex: number | null | undefined, index: number) {
-  return { maxWidth: '100%', flexShrink: 1, opacity: draggingIndex === index ? 0.35 : 1 } as const;
+  return { maxWidth: '100%', flexShrink: 1, opacity: draggingIndex === index ? 0 : 1 } as const;
 }
