@@ -30,7 +30,7 @@ test('inserting, splitting and deleting keep adjacent chip identities and metada
   assert.equal(model.view().entries[0], first);
   assert.equal(model.view().entries.at(-1), last);
   const session = model.view().session;
-  model.change('', 1, session);
+  model.change('', 2, session);
   model.activate(0);
   assert.equal(model.serialize(), '회의,점심,운동');
   assert.equal(model.view().entries.at(-1), last);
@@ -43,9 +43,9 @@ test('invalid input, old native sessions and repeated events never change the ac
   assert.ok(model.change('가'.repeat(256), 11, 0).error);
   assert.equal(model.text(), '점심');
   model.change('점심,', 12, 0);
-  assert.equal(model.change('점심,', 13, 0), null);
-  model.change('산책', 1, 1);
-  assert.equal(model.change('늦은 이벤트', 1, 1), null);
+  assert.equal(model.change('점심,', 12, 0), null);
+  model.change('산책', 13, 0);
+  assert.equal(model.change('늦은 이벤트', 12, 0), null);
   assert.equal(model.serialize(), '회의,점심,산책,운동');
 });
 

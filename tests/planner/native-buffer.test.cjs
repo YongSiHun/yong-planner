@@ -10,7 +10,8 @@ createModuleMock(require)('react', hooks.react);
 const {
   useNativeInputBuffer,
 } = require('../../src/features/planner/hooks/useNativeInputBuffer.ts');
-const render = () => hooks.render(() => useNativeInputBuffer('회의'), { layout: false });
+const release = () => {};
+const render = () => hooks.render(() => useNativeInputBuffer('회의', release), { layout: false });
 beforeEach(() => {
   hooks.reset();
   frames.reset();

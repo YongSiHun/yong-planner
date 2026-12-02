@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 // Native owns ordinary typing. Only invalid input or line-ending normalization needs a write.
-export function useNativeInputBuffer(initialText: string) {
+export function useNativeInputBuffer(initialText: string, onRelease: () => void) {
   const [buffer, setBuffer] = useState(() => ({ text: initialText, replacing: false }));
   const replacement = useRef<typeof buffer | null>(null);
   const replace = useCallback((text: string) => {
@@ -38,13 +38,14 @@ export function useNativeInputBuffer(initialText: string) {
 
         if (current) {
           replacement.current = null;
+          onRelease();
           setBuffer({ ...buffer, replacing: false });
         }
       });
 
       return () => cancelAnimationFrame(frame);
     }
-  }, [buffer]);
+  }, [buffer, onRelease]);
 
   return {
     defaultValue: buffer.text,

@@ -32,6 +32,7 @@ export class ScheduleEditSession {
   private snapshot: EditorSnapshot;
   private draft: string;
   private eventCount = -1;
+  private committedPrefix = '';
   private nextKey = 0;
 
   constructor(options: ScheduleEditOptions) {
@@ -76,6 +77,10 @@ export class ScheduleEditSession {
       .join(',');
   }
 
+  releaseNativePrefix() {
+    this.committedPrefix = '';
+  }
+
   change(nativeText: string, count: number, session: number): EditorChange {
     const stale = !this.isCurrent(session) || count <= this.eventCount;
 
@@ -83,7 +88,8 @@ export class ScheduleEditSession {
       return null;
     }
     this.eventCount = count;
-    const text = normalizeScheduleLineEndings(nativeText);
+    const native = normalizeScheduleLineEndings(nativeText);
+    const text = this.activeNativeText(native);
     const error = noteLengthError(text);
 
     if (error) {
@@ -92,6 +98,7 @@ export class ScheduleEditSession {
     const split = text.includes(',');
 
     if (split) {
+      this.committedPrefix = native.slice(0, native.lastIndexOf(',') + 1);
       this.split(scheduleEditorValue(text).split(','));
 
       return { text: this.draft, split: true };
@@ -121,9 +128,23 @@ export class ScheduleEditSession {
     if (insert) {
       next.splice(target, 0, this.entry(''));
     }
-    this.transition(next, target);
+    this.eventCount = -1;
+    this.committedPrefix = '';
+    this.transition(next, target, this.snapshot.session + 1);
 
     return true;
+  }
+
+  // Events queued before a native text reset may still include the committed chips.
+  private activeNativeText(native: string): string {
+    const pending = this.committedPrefix.length > 0 && native.startsWith(this.committedPrefix);
+
+    if (pending) {
+      return native.slice(this.committedPrefix.length).replace(/^[ \t]*/, '');
+    }
+    this.committedPrefix = '';
+
+    return native;
   }
 
   private split(parts: string[]) {
@@ -139,10 +160,13 @@ export class ScheduleEditSession {
     this.transition(next, active + replacements.length - 1);
   }
 
-  private transition(entries: readonly EditorEntry[], active: number) {
+  private transition(
+    entries: readonly EditorEntry[],
+    active: number,
+    session = this.snapshot.session,
+  ) {
     this.draft = entries[active]?.content ?? '';
-    this.eventCount = -1;
-    this.snapshot = { entries, active, session: this.snapshot.session + 1, text: this.draft };
+    this.snapshot = { entries, active, session, text: this.draft };
   }
 
   private commit(entry: EditorEntry, content: string): EditorEntry {

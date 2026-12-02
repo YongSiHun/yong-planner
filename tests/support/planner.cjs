@@ -49,6 +49,7 @@ cacheMock('react-native', {
   Alert: { alert: (title, message, buttons) => state.alerts.push({ title, message, buttons }) },
   Keyboard: {
     dismiss() {},
+    isVisible: () => false,
     addListener(name, callback) {
       state.keyboardListeners.set(name, callback);
       return { remove: () => state.keyboardListeners.delete(name) };

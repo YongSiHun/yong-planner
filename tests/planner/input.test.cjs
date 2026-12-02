@@ -157,8 +157,34 @@ test('late native events after a comma cannot insert the same schedule twice', (
   changeInput(previousInput, '점심,', 11);
   editor = renderInput('회의,운동');
   assert.equal(state.saved.at(-1), '회의,점심,,운동');
-  changeInput(editor.input, '산책', 1);
+  changeInput(editor.input, '산책', 12);
   assert.equal(state.saved.at(-1), '회의,점심,산책,운동');
+});
+
+test('rapid repeated Korean chips keep the focused input and reconcile queued comma events', () => {
+  let editor = renderInput('', 0);
+  const input = editor.input;
+  state.keyboardListeners.get('keyboardDidHide')();
+  assert.equal(state.flushes, 0);
+  for (const text of ['ㅋㅋㅋ', 'ㅋㅋㅋ,', 'ㅋㅋㅋ, ㅋ', 'ㅋㅋㅋ, ㅋㅋ,', 'ㅋㅋㅋ, ㅋㅋ, ㅋㅋ,']) {
+    changeInput(input, text);
+  }
+  editor = renderInput('', 0);
+  assert.equal(editor.input.key, input.key);
+  assert.equal(state.nativeText, '');
+  assert.equal(state.saved.at(-1), 'ㅋㅋㅋ,ㅋㅋ,ㅋㅋ,');
+  changeInput(editor.input, 'ㅋ');
+  changeInput(editor.input, 'ㅋㅋ,');
+  assert.equal(state.saved.at(-1), 'ㅋㅋㅋ,ㅋㅋ,ㅋㅋ,ㅋㅋ,');
+});
+
+test('pasting identical chip text again after the native reset creates another chip', () => {
+  const editor = renderInput('', 0);
+  changeInput(editor.input, '회의,');
+  const next = renderInput('', 0);
+  flushFrames();
+  changeInput(next.input, '회의,');
+  assert.equal(state.saved.at(-1), '회의,회의,');
 });
 
 test('late native events after moving the insertion point cannot duplicate the previous draft', () => {
@@ -180,13 +206,13 @@ test('unmount blur from a replaced native editor cannot close the new insertion'
     onBlur: () => closed++,
   });
   const previousInput = editor.input;
-  changeInput(previousInput, '점심,', 10);
+  chip(editor.tree, '운동').props.onBefore();
   previousInput.props.onBlur();
   editor = renderInput('회의,운동', undefined, undefined, { onBlur: () => closed++ });
   flushFrames();
   assert.equal(closed, 0);
   changeInput(editor.input, '산책', 1);
-  assert.equal(state.saved.at(-1), '회의,점심,산책,운동');
+  assert.equal(state.saved.at(-1), '회의,산책,운동');
 });
 
 test('opening or switching an editor does not overwrite the native cursor after a tap', () => {
@@ -236,6 +262,7 @@ test('caret movement does not request an outer scroll measurement', () => {
 test('keyboard-closing back saves the draft and exits editing without native blur or a dialog', async () => {
   let closed = 0;
   const editor = renderInput('', 0, undefined, { onBlur: () => closed++ });
+  state.keyboardListeners.get('keyboardDidShow')();
   changeInput(editor.input, '16:5 meeting');
   state.keyboardListeners.get('keyboardDidHide')();
   assert.equal(closed, 1);

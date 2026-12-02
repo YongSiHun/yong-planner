@@ -14,12 +14,13 @@ export function useScheduleInputState(props: ScheduleInputProps) {
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const blurFrame = useRef<number | null>(null);
   const { stage, finish } = useScheduleDraft(props.date, model);
+  const releaseNativePrefix = useCallback(() => model.releaseNativePrefix(), [model]);
   const {
     value: nativeValue,
     defaultValue: initialValue,
     accept,
     replace,
-  } = useNativeInputBuffer(editor.text);
+  } = useNativeInputBuffer(editor.text, releaseNativePrefix);
   const cancelBlur = useCallback(() => {
     const pending = blurFrame.current !== null;
 
@@ -40,9 +41,21 @@ export function useScheduleInputState(props: ScheduleInputProps) {
 
   // Android can consume back to hide the keyboard without blurring the input.
   useEffect(() => {
-    const subscription = Keyboard.addListener('keyboardDidHide', close);
+    let visible = Keyboard.isVisible();
+    const show = Keyboard.addListener('keyboardDidShow', () => {
+      visible = true;
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      if (visible) {
+        visible = false;
+        close();
+      }
+    });
 
-    return () => subscription.remove();
+    return () => {
+      show.remove();
+      hide.remove();
+    };
   }, [close]);
   const handleChange = useCallback(
     (event: TextInputChangeEvent) => {
