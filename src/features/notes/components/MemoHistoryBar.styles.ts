@@ -4,12 +4,11 @@ import { design } from '../../../components/ui/tokens';
 export function toolbar(theme: Theme) {
   return {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
     flexShrink: 0,
     borderTopWidth: 1,
     borderTopColor: theme.line,
     backgroundColor: theme.bg,
-    paddingHorizontal: design.space.sm,
   } as const;
 }
 

@@ -234,8 +234,9 @@ function renderGuide() {
   return hooks.render(usePlannerGuide);
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   hooks.reset();
+  await Promise.resolve();
   state.toasts = [];
   state.keyboardListeners = new Map();
   state.alarmPermissionRequests = 0;

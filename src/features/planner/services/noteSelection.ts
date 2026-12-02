@@ -24,6 +24,7 @@ export function copyNotesToDates(
   ids: ReadonlySet<string>,
   dates: string[],
   createId: () => string,
+  cutting = false,
 ): PlannerData {
   const sourceDates = [
     ...new Set(data.dailyPlanItems.filter((item) => ids.has(item.id)).map((item) => item.date)),
@@ -31,7 +32,7 @@ export function copyNotesToDates(
   const sources = sourceDates.flatMap((date) =>
     dailyNoteItems(data, date).filter((item) => ids.has(item.id)),
   );
-  const targets = [...new Set(dates)];
+  const targets = transferTargets(dates, cutting);
 
   targets.forEach(parseDate);
   const conflict = targets.some((date) => hasCopyConflict(data, ids, date));
@@ -46,7 +47,7 @@ export function copyNotesToDates(
   const copies = targets.flatMap((date) =>
     sources.map((source) => ({
       ...source,
-      id: createId(),
+      id: cutting ? source.id : createId(),
       date,
       createdAt: new Date(++sequence).toISOString(),
     })),
@@ -57,6 +58,7 @@ export function copyNotesToDates(
   if (noCopies) {
     return data;
   }
+  const base = cutting ? deleteSelectedNotes(data, ids) : data;
   const addedByDate = new Map<string, string[]>();
 
   copies.forEach((item) => {
@@ -65,12 +67,12 @@ export function copyNotesToDates(
     ids.push('daily:' + item.id);
     addedByDate.set(item.date, ids);
   });
-  const ordersByDate = new Map(data.dailyPlanOrders.map((order) => [order.date, order]));
+  const ordersByDate = new Map(base.dailyPlanOrders.map((order) => [order.date, order]));
   const orders = [...addedByDate].map(([date, ids]) => {
     const existing = ordersByDate.get(date);
     const itemIds = existing?.itemIds ?? [];
     const orderedIds = new Set(itemIds);
-    const missingIds = dailyNoteItems(data, date)
+    const missingIds = dailyNoteItems(base, date)
       .map((note) => 'daily:' + note.id)
       .filter((id) => !orderedIds.has(id));
 
@@ -79,9 +81,9 @@ export function copyNotesToDates(
 
   return {
     ...data,
-    dailyPlanItems: [...data.dailyPlanItems, ...copies],
+    dailyPlanItems: [...base.dailyPlanItems, ...copies],
     dailyPlanOrders: [
-      ...data.dailyPlanOrders.filter((order) => !addedByDate.has(order.date)),
+      ...base.dailyPlanOrders.filter((order) => !addedByDate.has(order.date)),
       ...orders,
     ],
   };
@@ -92,4 +94,10 @@ function removeOrderIds(order: PlannerData['dailyPlanOrders'][number], ids: Read
   const unchanged = itemIds.length === order.itemIds.length;
 
   return unchanged ? order : { ...order, itemIds };
+}
+
+function transferTargets(dates: string[], cutting: boolean) {
+  const unique = [...new Set(dates)];
+
+  return cutting && unique.length !== 1 ? [] : unique;
 }

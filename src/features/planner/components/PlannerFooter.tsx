@@ -22,6 +22,7 @@ export function PlannerFooter({
     return (
       <CopyBar
         content={selection.selectedItems.map((item) => item.content).join(', ')}
+        cutting={selection.cutting}
         count={selection.copyDates.size}
         onCopy={selection.copySelected}
         onCancel={selection.closeCopy}
@@ -35,6 +36,7 @@ export function PlannerFooter({
       <SelectionBar
         count={selection.selected.size}
         onCopy={selection.openCopy}
+        onCut={selection.openCut}
         onTime={selection.openTime}
         onAlarm={selection.toggleAlarm}
         onDelete={selection.requestDelete}

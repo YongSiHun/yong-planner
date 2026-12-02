@@ -183,3 +183,19 @@ test('multiple sources are copied in source order with fresh identifiers', () =>
   assert.equal(created, 2);
   assert.equal(data.dailyPlanItems.length, 2);
 });
+
+test('cut and paste moves schedules to one date and keeps their identifiers', () => {
+  const sourceDate = '2026-11-07';
+  const targetDate = '2026-11-09';
+  const data = applyDailyNote(emptyData(), sourceDate, 'Meeting,Travel', id);
+  const source = dailyNoteItems(data, sourceDate);
+  const ids = new Set(source.map((item) => item.id));
+  const moved = copyNotesToDates(data, ids, [targetDate], id, true);
+
+  assert.deepEqual(dailyNoteItems(moved, sourceDate), []);
+  assert.deepEqual(
+    dailyNoteItems(moved, targetDate).map(({ id, content }) => ({ id, content })),
+    source.map(({ id, content }) => ({ id, content })),
+  );
+  assert.equal(copyNotesToDates(data, ids, [targetDate, '2026-11-10'], id, true), data);
+});

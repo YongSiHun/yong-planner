@@ -1,4 +1,5 @@
-import { useEffect, useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Keyboard } from 'react-native';
 import { report, showDialog } from '../../../components/ui';
 import type { ExportFormat } from '../../../services/export/types';
@@ -52,7 +53,7 @@ export function usePlannerScreen() {
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const { closePlannerEditor } = useEditingActions();
 
-  useEffect(() => closePlannerEditor, [closePlannerEditor]);
+  useFocusEffect(useCallback(() => closePlannerEditor, [closePlannerEditor]));
   const [menu, setMenu] = useState<PlannerMenuType | null>(null);
   const dates = useMemo(() => monthDates(month), [month]);
   const beginSelection = useCallback(() => {

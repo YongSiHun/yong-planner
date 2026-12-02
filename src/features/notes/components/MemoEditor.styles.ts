@@ -8,7 +8,7 @@ export function editor(theme: Theme) {
     flex: 1,
     minHeight: 0,
     padding: design.layout.pagePadding,
-    paddingBottom: design.layout.pagePadding + design.lineHeights.body,
+    paddingBottom: design.space.sm,
     color: theme.text,
     fontFamily: design.font.regular,
     fontSize: design.type.body,

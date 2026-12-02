@@ -17,6 +17,8 @@ export interface NoteSelectionModel {
   toggleAlarm(): void;
   toggleImportant(): void;
   timeSource: DailyPlanItem | undefined;
+  cutting: boolean;
+  openCut(): void;
   copyDates: ReadonlySet<string>;
   deleteCount: number;
   toggle(date: string, index: number, begin?: boolean): void;

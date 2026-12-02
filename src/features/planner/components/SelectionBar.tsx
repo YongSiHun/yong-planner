@@ -7,11 +7,13 @@ import * as styles from './SelectionBar.styles';
 export function SelectionBar({
   count,
   onCopy,
+  onCut,
   onTime,
   onAlarm,
   onDelete,
 }: {
   count: number;
+  onCut(): void;
   onCopy(): void;
   onTime(): void;
   onAlarm(): void;
@@ -30,6 +32,7 @@ export function SelectionBar({
           onDisabledPress={onCopy}
           onPress={onCopy}
         />
+        <SheetAction icon="scissors" title="잘라내기" disabled={count === 0} onPress={onCut} />
         <SheetAction icon="bell" title="알람 설정" disabled={count === 0} onPress={onAlarm} />
         <SheetAction icon="trash-2" title="삭제" disabled={count === 0} onPress={onDelete} />
       </View>

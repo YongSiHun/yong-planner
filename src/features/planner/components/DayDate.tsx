@@ -76,7 +76,7 @@ export function DayDate({
 
 function dateLabel(date: string, copying: boolean, name: string | null) {
   if (copying) {
-    return date + ', 복사할 날짜 선택';
+    return date + ', 붙여넣을 날짜 선택';
   }
   const hasName = name !== null;
 

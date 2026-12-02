@@ -4,11 +4,13 @@ import * as styles from './CopyBar.styles';
 
 export function CopyBar({
   content,
+  cutting,
   count,
   onCopy,
   onCancel,
 }: {
   content: string;
+  cutting: boolean;
   count: number;
   onCopy(): void;
   onCancel(): void;
@@ -24,11 +26,13 @@ export function CopyBar({
         <Button compact title="취소" onPress={onCancel} />
       </View>
       <Label muted style={styles.copyBarLabelStyle}>
-        복사할 날짜를 누르세요. 월을 바꿔도 선택은 유지돼요.
+        {cutting
+          ? '붙여넣을 날짜를 누르세요.'
+          : '복사할 날짜를 누르세요. 월을 바꿔도 선택은 유지돼요.'}
       </Label>
       <Button
         compact
-        title={count + '일에 복사'}
+        title={cutting ? '붙여넣기' : count + '일에 복사'}
         disabled={count === 0}
         onPress={onCopy}
         textColor={theme.onAccent}

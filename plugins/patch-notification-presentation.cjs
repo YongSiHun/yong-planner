@@ -19,16 +19,42 @@ module.exports = async function patchNotificationPresentation(projectRoot) {
   );
   const source = path.join(root, 'android/src/main/java/expo/modules/notifications');
 
-  await patchFile(
-    path.join(source, 'service/delegates/ExpoPresentationDelegate.kt'),
-    '      notificationManager.notify(tag, id, androidNotification)',
-    `      // Yong Planner: replace the previous daily summary even while JS is not running.
+  const presentation = path.join(source, 'service/delegates/ExpoPresentationDelegate.kt');
+  const legacy = `      // Yong Planner: replace the previous daily summary even while JS is not running.
       if (tag.startsWith("yong-planner:summary:")) {
         notificationManager.activeNotifications
           .filter { it.tag?.startsWith("yong-planner:summary:") == true && it.tag != tag }
           .forEach { notificationManager.cancel(it.tag, it.id) }
       }
+`;
+  const installed = await fs.readFile(presentation, 'utf8');
+  if (installed.includes(legacy)) {
+    await fs.writeFile(presentation, installed.replace(legacy, ''));
+  }
+  await patchFile(
+    presentation,
+    '    val tag = request.identifier',
+    `    val isPlannerSummary = request.identifier.startsWith("yong-planner:summary:")
+    val tag = if (isPlannerSummary) "yong-planner:summary" else request.identifier`,
+  );
+  await patchFile(
+    presentation,
+    '      notificationManager.notify(tag, id, androidNotification)',
+    `      if (isPlannerSummary) {
+        notificationManager.activeNotifications
+          .filter { it.tag?.startsWith("yong-planner:summary:") == true }
+          .forEach { notificationManager.cancel(it.tag, it.id) }
+      }
       notificationManager.notify(tag, id, androidNotification)`,
+  );
+  await patchFile(
+    presentation,
+    '          cancelled.add(identifier to notifyId)',
+    `          cancelled.add(identifier to notifyId)
+          if (existingNotification != null && identifier.startsWith("yong-planner:summary:")) {
+            notificationManager.cancel("yong-planner:summary", notifyId)
+            cancelled.add("yong-planner:summary" to notifyId)
+          }`,
   );
   await patchFile(
     path.join(source, 'notifications/presentation/builders/ExpoNotificationBuilder.kt'),

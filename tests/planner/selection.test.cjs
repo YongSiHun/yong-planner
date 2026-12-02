@@ -207,10 +207,16 @@ test('selecting a chip only changes colors and never adds a checkmark or changes
   assert.ok(selectedBorder);
 });
 
-test('selection toolbar keeps the same four actions for single and multiple selections', () => {
+test('selection toolbar keeps the same five actions for single and multiple selections', () => {
   for (const count of [1, 3]) {
     const tree = SelectionBar({ count });
-    assert.deepEqual(buttonTitles(tree), ['시간 설정', '일정 복사', '알람 설정', '삭제']);
+    assert.deepEqual(buttonTitles(tree), [
+      '시간 설정',
+      '일정 복사',
+      '잘라내기',
+      '알람 설정',
+      '삭제',
+    ]);
     assert.equal(
       find(tree, (node) => node.type === 'Label' || node.type === 'Dialog'),
       undefined,

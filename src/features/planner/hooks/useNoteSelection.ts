@@ -14,6 +14,7 @@ export function useNoteSelection(onBegin: () => void) {
   const selectedByDate = useMemo(() => indexSelection(items), [indexSelection, items]);
   const deleteIds = useNoteSelectionStore((state) => state.deleteIds);
   const timeId = useNoteSelectionStore((state) => state.timeId);
+  const cutting = useNoteSelectionStore((state) => state.cutting);
   const copyId = useNoteSelectionStore((state) => state.copyId);
   const copyDates = useNoteSelectionStore((state) => state.copyDates);
   const copySource = items.find((item) => item.id === copyId);
@@ -37,6 +38,7 @@ export function useNoteSelection(onBegin: () => void) {
     active,
     selected,
     copySource,
+    cutting,
     timeSource,
     copyDates,
     deleteCount: deleteIds?.size ?? 0,

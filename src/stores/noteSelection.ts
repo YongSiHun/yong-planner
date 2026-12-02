@@ -6,6 +6,7 @@ export interface NoteSelectionState {
   deleteIds: ReadonlySet<string> | null;
   timeId: string | null;
   alarmSetting: boolean;
+  cutting: boolean;
   copyId: string | null;
   copyDates: ReadonlySet<string>;
 }
@@ -17,6 +18,7 @@ export function emptySelection(): NoteSelectionState {
     deleteIds: null,
     timeId: null,
     alarmSetting: false,
+    cutting: false,
     copyId: null,
     copyDates: new Set(),
   };

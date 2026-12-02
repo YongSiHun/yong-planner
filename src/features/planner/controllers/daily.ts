@@ -47,8 +47,8 @@ export function moveDailyNote(date: string, from: number, boundary: number): voi
   updatePlanner((data) => reorderDailyNote(data, date, from, boundary), true);
 }
 
-export function copyDailyNotes(ids: ReadonlySet<string>, dates: string[]) {
-  updatePlanner((data) => copyNotesToDates(data, ids, dates, randomUUID), true);
+export function copyDailyNotes(ids: ReadonlySet<string>, dates: string[], cutting = false) {
+  updatePlanner((data) => copyNotesToDates(data, ids, dates, randomUUID, cutting), true);
 }
 
 export function saveDailyTimes(ids: ReadonlySet<string>, time: string | null) {
