@@ -112,6 +112,21 @@ test('measurements arriving after blur cannot scroll a stale input', () => {
   assert.deepEqual(calls, []);
 });
 
+test('a delayed measurement cannot add an old overlap to a newer scroll position', () => {
+  keyboard.visible = true;
+  const { controller, calls } = setup();
+  let measured;
+  controller.handleInputFocus({
+    measureInWindow: (callback) => {
+      measured = callback;
+    },
+  });
+  flushFrames();
+  controller.handleKeyboardScroll({ nativeEvent: { contentOffset: { y: 80 } } });
+  measured(0, 350, 200, 100);
+  assert.deepEqual(calls, []);
+});
+
 test('resized Android windows limit input visibility even when keyboard metrics are higher', () => {
   keyboard.visible = true;
   keyboard.top = 600;

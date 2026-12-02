@@ -56,8 +56,7 @@ export const RecurringNote = memo(function RecurringNote({
         ref={titleInput}
         onFocus={() => onInputFocus(titleInput.current)}
         onBlur={() => onInputFocus(null)}
-        onContentSizeChange={onInputLayout}
-        onSelectionChange={onInputLayout}
+        onLayout={onInputLayout}
         selectionColor={theme.accent}
         cursorColor={theme.accent}
         accessibilityLabel="이 날짜 반복 일정 제목"
@@ -70,7 +69,7 @@ export const RecurringNote = memo(function RecurringNote({
         ref={timeInput}
         onFocus={() => onInputFocus(timeInput.current)}
         onBlur={() => onInputFocus(null)}
-        onSelectionChange={onInputLayout}
+        onLayout={onInputLayout}
         accessibilityLabel="이 날짜 시간"
         value={time}
         onChangeText={setTime}

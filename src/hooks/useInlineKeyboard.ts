@@ -28,6 +28,9 @@ export function useInlineKeyboard(
     if (!canMeasure) {
       return;
     }
+    // Discard native measurements taken before a more recent scroll.
+    const measuredOffset = offset.current;
+
     scroll.measureInWindow((_, scrollTop, __, scrollHeight) => {
       input.measureInWindow((_, top, __, height) => {
         const visibleBottom = Math.min(
@@ -36,10 +39,11 @@ export function useInlineKeyboard(
           Dimensions.get('window').height,
         );
         const overlap = top + height + 16 - visibleBottom;
-        const isCovered = overlap > 0 && focusedInput.current === input;
+        const isCovered =
+          overlap > 0 && focusedInput.current === input && offset.current === measuredOffset;
 
         if (isCovered) {
-          scroll.scrollTo({ y: offset.current + overlap, animated: false });
+          scroll.scrollTo({ y: measuredOffset + overlap, animated: false });
         }
       });
     });

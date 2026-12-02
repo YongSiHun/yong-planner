@@ -14,7 +14,6 @@ import {
 import { useHolidays } from '../hooks/useHolidays';
 import { hasPlansForDate } from '../services/plans';
 import { getDateColor } from '../services/presentation';
-import type { PlannerData } from '../types';
 import * as styles from './Calendar.styles';
 
 interface CalendarProps {
@@ -24,7 +23,6 @@ interface CalendarProps {
 interface CalendarCellProps extends CalendarProps {
   date: string | null;
   index: number;
-  data: PlannerData;
   holidays: HolidayService;
 }
 
@@ -43,7 +41,6 @@ function WeekdayHeading({ day }: { day: number }) {
 function CalendarDate({
   date,
   selected,
-  data,
   holidays,
   onSelect,
 }: Omit<CalendarCellProps, 'index' | 'date'> & { date: string }) {
@@ -51,7 +48,7 @@ function CalendarDate({
   const holidayName = holidays.getHolidayName(date);
   const isHoliday = holidayName !== null;
   const isToday = date === today();
-  const hasPlan = hasPlansForDate(data, date, holidays);
+  const hasPlan = usePlanner((state) => hasPlansForDate(state.data, date, holidays));
   const holidayDescription = isHoliday ? ', ' + holidayName : '';
   const planDescription = hasPlan ? ', 일정 있음' : '';
   const color = getDateColor(date, isHoliday, theme, theme.text);
@@ -84,7 +81,6 @@ function CalendarCell({ date, index, ...props }: CalendarCellProps) {
 
 export function Calendar({ selected, onSelect }: CalendarProps) {
   const [month, setMonth] = useState(selected);
-  const data = usePlanner((state) => state.data);
   const holidays = useHolidays();
   const dates = useMemo(() => monthDates(month), [month]);
   const cells = [...Array<string | null>(weekday(dates[0]!)).fill(null), ...dates];
@@ -129,7 +125,6 @@ export function Calendar({ selected, onSelect }: CalendarProps) {
             index={index}
             selected={selected}
             onSelect={onSelect}
-            data={data}
             holidays={holidays}
           />
         ))}

@@ -93,8 +93,7 @@ export function RecurringForm({
       <Label>일정 이름</Label>
       <Input
         onInputFocus={onInputFocus}
-        onContentSizeChange={onInputLayout}
-        onSelectionChange={onInputLayout}
+        onLayout={onInputLayout}
         accessibilityLabel="반복 일정 이름"
         multiline
         value={draft.title}
@@ -105,7 +104,7 @@ export function RecurringForm({
       <Label>시간 · 선택 사항</Label>
       <Input
         onInputFocus={onInputFocus}
-        onSelectionChange={onInputLayout}
+        onLayout={onInputLayout}
         accessibilityLabel="반복 시간"
         value={draft.time ?? ''}
         onChangeText={(time) => handleChange({ time: time || null })}

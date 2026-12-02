@@ -219,7 +219,7 @@ test('regaining native focus cancels a pending blur without moving the cursor', 
   assert.deepEqual(state.selections, []);
 });
 
-test('a caret event after blur requests visibility without cancelling the draft commit', () => {
+test('caret movement does not request an outer scroll measurement', () => {
   let closed = 0,
     reveals = 0;
   const editor = renderInput('회의', 0, undefined, {
@@ -227,8 +227,8 @@ test('a caret event after blur requests visibility without cancelling the draft 
     onInputLayout: () => reveals++,
   });
   editor.input.props.onBlur();
-  editor.input.props.onSelectionChange({ nativeEvent: { selection: { start: 1, end: 1 } } });
-  assert.equal(reveals, 1);
+  assert.equal(editor.input.props.onSelectionChange, undefined);
+  assert.equal(reveals, 0);
   flushFrames();
   assert.equal(closed, 1);
 });

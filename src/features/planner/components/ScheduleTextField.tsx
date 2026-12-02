@@ -14,7 +14,6 @@ export function ScheduleTextField({
   onBlur,
   onFocus,
   onLayout,
-  onCaretChange,
 }: ScheduleTextFieldProps) {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -47,7 +46,6 @@ export function ScheduleTextField({
       underlineColorAndroid="transparent"
       textAlignVertical="top"
       scrollEnabled
-      onSelectionChange={onCaretChange}
       onContentSizeChange={handleContentSize}
       style={styles.input(theme, height, fontScale)}
     />

@@ -1,7 +1,13 @@
 import { memoExpired } from '../../notes/services/trash';
 import { memoFields } from '../../notes/services/memo';
 import type { HolidayService } from '../../../services/holiday';
-import type { DailyPlanItem, PlannerData, RecurringPlan, RecurringPlanException } from '../types';
+import type {
+  DailyPlanItem,
+  Memo,
+  PlannerData,
+  RecurringPlan,
+  RecurringPlanException,
+} from '../types';
 import { recurringEntry } from './recurrence';
 
 export interface SearchResult {
@@ -32,25 +38,27 @@ export function searchPlans(
   const recurring = data.recurringPlans.filter((plan) => matches(plan.title)).map(recurringResult);
   const plans = new Map(data.recurringPlans.map((plan) => [plan.id, plan]));
   const exceptions = data.recurringPlanExceptions
-    .flatMap((exception) => exceptionResult(exception, plans, holidays))
-    .filter((result) => matches(result.content));
+    .filter((exception) => exception.title !== undefined && matches(exception.title))
+    .flatMap((exception) => exceptionResult(exception, plans, holidays));
 
   const memos: SearchResult[] = (data.memos ?? [])
     .filter((memo) => !memoExpired(memo) && matches((memo.title ?? '') + '\n' + memo.content))
-    .map((memo) => {
-      const fields = memoFields(memo);
-
-      return {
-        key: 'memo:' + memo.id,
-        date: memo.updatedAt.slice(0, 10),
-        content: [fields.title, fields.body].filter(Boolean).join('\n'),
-        time: null,
-        kind: memo.deletedAt ? 'trash' : 'memo',
-        memoId: memo.id,
-      };
-    });
+    .map(memoResult);
 
   return [...daily, ...recurring, ...exceptions, ...memos].sort(compareResults);
+}
+
+function memoResult(memo: Memo): SearchResult {
+  const fields = memoFields(memo);
+
+  return {
+    key: 'memo:' + memo.id,
+    date: memo.updatedAt.slice(0, 10),
+    content: [fields.title, fields.body].filter(Boolean).join('\n'),
+    time: null,
+    kind: memo.deletedAt ? 'trash' : 'memo',
+    memoId: memo.id,
+  };
 }
 
 function dailyResult(item: DailyPlanItem): SearchResult {
