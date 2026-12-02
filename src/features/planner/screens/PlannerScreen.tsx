@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  Platform,
-  Keyboard,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, useTheme } from '../../../components/ui';
@@ -56,7 +49,7 @@ export default function PlannerScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.plannerScreenKeyboardAvoidingViewStyle(theme)}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       <Pressable accessible={false} onPress={dismissSelection} style={styles.surface}>
         <SafeAreaView

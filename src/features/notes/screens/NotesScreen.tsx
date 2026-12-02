@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMemoShortcuts } from '../hooks/useMemoShortcuts';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -62,10 +62,7 @@ function NotesViewport({ children }: { children: React.ReactNode }) {
   const keyboardVisible = useKeyboardVisible();
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen(theme)}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={styles.screen(theme)} behavior="padding">
       <SafeAreaView
         style={styles.screen(theme)}
         edges={keyboardVisible ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}

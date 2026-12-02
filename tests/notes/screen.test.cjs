@@ -126,10 +126,10 @@ test('editor header places check-save left of the title and a vertical menu on t
   const actions = expand(options.headerRight());
   assert.equal(actions.props.accessibilityLabel, '메모 메뉴');
   assert.equal(actions.props.children.props.name, 'more-vertical');
-  const body = find(
-    expand(NotesScreen()),
-    (node) => node.props?.accessibilityLabel === '메모 본문',
-  );
+  const viewport = expand(NotesScreen());
+  assert.equal(viewport.type, 'KeyboardAvoidingView');
+  assert.equal(viewport.props.behavior, 'padding');
+  const body = find(viewport, (node) => node.props?.accessibilityLabel === '메모 본문');
   assert.equal(body.props.value, '본문');
 });
 

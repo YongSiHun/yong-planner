@@ -54,9 +54,9 @@ test('measuring a tall copy footer reserves enough scrolling space to reveal the
   assert.equal(scroll.props.contentContainerStyle.paddingBottom, 68 + design.space.md * 2);
 });
 
-test('Android uses window resize and iOS uses keyboard padding; the keyboard removes the bottom safe gap', () => {
+test('Android and iOS reserve keyboard overlap and remove the bottom safe gap while typing', () => {
   let tree = render();
-  assert.equal(tree.props.behavior, undefined);
+  assert.equal(tree.props.behavior, 'padding');
   assert.ok(find(tree, (node) => node.type === 'SafeAreaView').props.edges.includes('bottom'));
   keyboardVisible = true;
   platform.OS = 'ios';
