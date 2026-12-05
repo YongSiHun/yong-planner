@@ -118,19 +118,28 @@ test('dragging memo text does not summon the keyboard; a completed tap does', ()
   let focus = render();
   focus.onTouchStart(touch(30, 200));
   focus.onTouchMove(touch(30, 140));
-  focus.onTouchEnd();
+  focus.onTouchEnd(touch(30, 140));
   frames.flush();
   assert.equal(render().allowKeyboard, false);
   assert.deepEqual(calls, []);
   focus.onTouchStart(touch(30, 200));
   focus.onTouchMove(touch(32, 201));
-  focus.onTouchEnd();
+  focus.onTouchEnd(touch(32, 201));
   focus = render();
   assert.equal(focus.allowKeyboard, true);
   frames.flush();
   assert.deepEqual(calls, ['blur', 'focus']);
   keyboardListeners.get('keyboardDidHide')();
   assert.equal(render().allowKeyboard, false);
+});
+
+test('a swipe with only a final coordinate never opens the memo keyboard', () => {
+  const input = { current: { blur() {}, focus: () => assert.fail('unexpected focus') } };
+  const focus = hooks.render(() => useMemoInputFocus(input));
+  focus.onTouchStart({ nativeEvent: { pageX: 5, pageY: 10 } });
+  focus.onTouchEnd({ nativeEvent: { pageX: 5, pageY: 80 } });
+  frames.flush();
+  assert.equal(hooks.render(() => useMemoInputFocus(input)).allowKeyboard, false);
 });
 
 test('opening the keyboard clears an earlier exit confirmation even when Android handles back natively', () => {
@@ -150,7 +159,7 @@ test('cancelled memo taps release pending focus and the next tap can still edit'
   const event = { nativeEvent: { pageX: 10, pageY: 10 } };
   let focus = render();
   focus.onTouchStart(event);
-  focus.onTouchEnd();
+  focus.onTouchEnd({ nativeEvent: { pageX: 10, pageY: 10 } });
   focus = render();
   focus.onTouchCancel();
   frames.flush();
@@ -158,7 +167,7 @@ test('cancelled memo taps release pending focus and the next tap can still edit'
   assert.deepEqual(calls, []);
   focus = render();
   focus.onTouchStart(event);
-  focus.onTouchEnd();
+  focus.onTouchEnd({ nativeEvent: { pageX: 10, pageY: 10 } });
   render();
   frames.flush();
   assert.deepEqual(calls, ['focus']);
@@ -172,7 +181,7 @@ test('keyboard hide and editor unmount cancel scheduled focus before it can reop
     const input = { current: { blur() {}, focus: () => focused++ } };
     const focus = hooks.render(() => useMemoInputFocus(input));
     focus.onTouchStart({ nativeEvent: { pageX: 10, pageY: 10 } });
-    focus.onTouchEnd();
+    focus.onTouchEnd({ nativeEvent: { pageX: 10, pageY: 10 } });
     if (reason === 'hide') keyboardListeners.get('keyboardDidHide')();
     else hooks.unmount();
     frames.flush();

@@ -69,6 +69,15 @@ test('native content height supports larger fonts without hidden measurement or 
   }
 });
 
+test('overflowing native content does not redraw the capped input for every new line', () => {
+  const editor = renderInput('', 0);
+  resize(editor, 300);
+  const writes = hooks.getStateWrites();
+  resize(editor, 320);
+  resize(editor, 340);
+  assert.equal(hooks.getStateWrites(), writes);
+});
+
 test('initial editor chooses one chip or creates a slot without exposing other text', () => {
   const { initialScheduleEdit } = require('../../src/features/planner/services/noteEditor.ts');
   assert.deepEqual(initialScheduleEdit('회의,운동', [], 1), {

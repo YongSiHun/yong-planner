@@ -17,7 +17,7 @@ export function ScheduleTextField({
 }: ScheduleTextFieldProps) {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
-  const { height, handleContentSize } = useInputHeight();
+  const { height, handleContentSize } = useInputHeight(styles.maxInputHeight(fontScale));
 
   return (
     <TextInput
@@ -47,7 +47,7 @@ export function ScheduleTextField({
       textAlignVertical="top"
       scrollEnabled
       onContentSizeChange={handleContentSize}
-      style={styles.input(theme, height, fontScale)}
+      style={styles.input(theme, height)}
     />
   );
 }

@@ -34,6 +34,11 @@ export function useMemoInputFocus(input: RefObject<ComponentRef<typeof TextInput
   }, [cancelPendingFocus]);
 
   function onTouchStart(event: GestureResponderEvent) {
+    const pending = cancelPendingFocus();
+
+    if (pending) {
+      setAllowKeyboard(false);
+    }
     start.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
     dragged.current = false;
   }
@@ -50,7 +55,8 @@ export function useMemoInputFocus(input: RefObject<ComponentRef<typeof TextInput
     dragged.current = dx * dx + dy * dy > TAP_SLOP_SQUARED;
   }
 
-  function onTouchEnd() {
+  function onTouchEnd(event: GestureResponderEvent) {
+    onTouchMove(event);
     const ignore = dragged.current || allowKeyboard;
 
     if (ignore) {

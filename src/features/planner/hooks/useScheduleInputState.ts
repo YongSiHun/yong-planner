@@ -77,6 +77,7 @@ export function useScheduleInputState(props: ScheduleInputProps) {
       const split = change.split;
 
       if (split) {
+        cancelBlur();
         replace(change.text);
         setEditor(model.view());
 
@@ -84,7 +85,7 @@ export function useScheduleInputState(props: ScheduleInputProps) {
       }
       accept(native.text, change.text);
     },
-    [model, editor.session, stage, replace, accept],
+    [model, editor.session, stage, replace, accept, cancelBlur],
   );
   const activate = useCallback(
     (target: number, insert = false) => {

@@ -130,6 +130,15 @@ test('blur commits once; tapping another chip cancels the pending row exit', () 
   assert.equal(state.flushes, 1);
 });
 
+test('a final comma arriving after blur keeps the replacement input open', () => {
+  let closed = 0;
+  const editor = renderInput('', 0, undefined, { onBlur: () => closed++ });
+  editor.input.props.onBlur();
+  changeInput(editor.input, 'A,');
+  flushFrames();
+  assert.equal(closed, 0);
+});
+
 test('unmount without native blur still finishes the pending draft', () => {
   renderInput('회의', 0);
   hooks.unmount();
