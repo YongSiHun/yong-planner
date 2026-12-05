@@ -1,3 +1,4 @@
+import { hasCopyConflict } from './copyTargets';
 import type { PlannerData } from '../types';
 import { dailyNoteItems, mergeNoteOrder } from './note';
 
@@ -32,6 +33,83 @@ export function moveDailyNote(
     ...data,
     dailyPlanOrders: [
       ...data.dailyPlanOrders.filter((order) => order.date !== date),
+      { date, itemIds },
+    ],
+  };
+}
+
+export function moveSelectedNotes(
+  data: PlannerData,
+  selected: ReadonlySet<string>,
+  date: string,
+  boundary?: number,
+): PlannerData {
+  const sources = data.dailyPlanItems.filter((item) => selected.has(item.id));
+  const incoming = new Set(sources.filter((item) => item.date !== date).map((item) => item.id));
+
+  validateMoveDestination(data, incoming, date);
+  const dates = [...new Set(sources.map((item) => item.date))].sort();
+  const block = dates.flatMap((source) =>
+    dailyNoteItems(data, source).filter((item) => selected.has(item.id)),
+  );
+  const current = dailyNoteItems(data, date);
+  const position = boundary ?? current.length;
+  const valid = validPosition(position, current.length);
+
+  if (!valid) {
+    return data;
+  }
+  const remaining = current.filter((item) => !selected.has(item.id));
+  const insertion = current.slice(0, position).filter((item) => !selected.has(item.id)).length;
+
+  remaining.splice(insertion, 0, ...block);
+  const unchanged = incoming.size === 0 && remaining.every((item, i) => item.id === current[i]?.id);
+
+  if (unchanged) {
+    return data;
+  }
+
+  return applyGroupMove(
+    data,
+    date,
+    incoming,
+    remaining.map((item) => 'daily:' + item.id),
+    dates,
+  );
+}
+
+function validateMoveDestination(data: PlannerData, incoming: ReadonlySet<string>, date: string) {
+  const conflict = incoming.size > 0 && hasCopyConflict(data, incoming, date);
+
+  if (conflict) {
+    throw new Error('이미 같은 일정이 있는 날짜에는 이동할 수 없어요.');
+  }
+}
+
+function applyGroupMove(
+  data: PlannerData,
+  date: string,
+  incoming: ReadonlySet<string>,
+  orderedIds: string[],
+  dates: string[],
+): PlannerData {
+  const order = data.dailyPlanOrders.find((row) => row.date === date);
+  const itemIds = mergeNoteOrder(order?.itemIds ?? [], orderedIds);
+  const removed = new Set([...incoming].map((id) => 'daily:' + id));
+
+  return {
+    ...data,
+    dailyPlanItems: incoming.size
+      ? data.dailyPlanItems.map((item) => (incoming.has(item.id) ? { ...item, date } : item))
+      : data.dailyPlanItems,
+    dailyPlanOrders: [
+      ...data.dailyPlanOrders
+        .filter((row) => row.date !== date)
+        .map((row) =>
+          dates.includes(row.date)
+            ? { ...row, itemIds: row.itemIds.filter((id) => !removed.has(id)) }
+            : row,
+        ),
       { date, itemIds },
     ],
   };

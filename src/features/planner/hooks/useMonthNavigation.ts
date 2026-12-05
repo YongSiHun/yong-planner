@@ -114,6 +114,17 @@ export function useMonthNavigation() {
     [finishPendingNavigation],
   );
 
+  const resolveDropDate = useCallback((source: string, offsetY: number) => {
+    const origin = positions.current.get(source);
+
+    if (!origin) {
+      return undefined;
+    }
+    const y = origin.y + offsetY;
+
+    return [...positions.current].find(([, row]) => y >= row.y && y < row.y + row.height)?.[0];
+  }, []);
+
   const handleMeasure = useCallback(
     (date: string, y: number, height: number) => {
       positions.current.set(date, { y, height });
@@ -140,6 +151,7 @@ export function useMonthNavigation() {
     showDate,
     handleMonthChange,
     handleContentSizeChange,
+    resolveDropDate,
     handleMeasure,
     handleViewportLayout,
   };

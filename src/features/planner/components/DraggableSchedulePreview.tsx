@@ -7,7 +7,7 @@ import { ScheduleChip } from './ScheduleChip';
 import { SchedulePreview } from './SchedulePreview';
 
 type DraggablePreviewProps = SchedulePreviewProps & {
-  onMove(from: number, boundary: number): void;
+  onMove(from: number, boundary: number, offsetY: number): void;
   onScrollLock?(locked: boolean): void;
 };
 

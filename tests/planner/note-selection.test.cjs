@@ -197,5 +197,12 @@ test('cut and paste moves schedules to one date and keeps their identifiers', ()
     dailyNoteItems(moved, targetDate).map(({ id, content }) => ({ id, content })),
     source.map(({ id, content }) => ({ id, content })),
   );
-  assert.equal(copyNotesToDates(data, ids, [targetDate, '2026-11-10'], id, true), data);
+  const batch = copyNotesToDates(data, ids, [targetDate, '2026-11-10'], id, true);
+  assert.deepEqual(dailyNoteItems(batch, sourceDate), []);
+  assert.deepEqual(
+    dailyNoteItems(batch, '2026-11-10').map((item) => item.content),
+    ['Meeting', 'Travel'],
+  );
+  assert.equal(new Set(batch.dailyPlanItems.map((item) => item.id)).size, 4);
+  assert.deepEqual(validateData(batch), batch);
 });

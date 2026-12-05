@@ -3,7 +3,7 @@ import { noteLengthError } from '../../../services/schedule';
 import { parseDate, validTime } from '../../../utils/date';
 import { timeChangeClearsAlarm, updateDailyAlarms } from '../services/alarms';
 import { applyDailyNote, finalizeDailyNote } from '../services/noteItems';
-import { moveDailyNote as reorderDailyNote } from '../services/noteMove';
+import { moveDailyNote as reorderDailyNote, moveSelectedNotes } from '../services/noteMove';
 import { copyNotesToDates, deleteSelectedNotes } from '../services/noteSelection';
 import { stagePlannerChange, updatePlanner } from './persistence';
 import type { PlannerData } from '../types';
@@ -43,8 +43,25 @@ export function deleteDailyNotes(ids: ReadonlySet<string>) {
   updatePlanner((data) => deleteSelectedNotes(data, ids), true);
 }
 
-export function moveDailyNote(date: string, from: number, boundary: number): void {
-  updatePlanner((data) => reorderDailyNote(data, date, from, boundary), true);
+export function moveDailyNote(
+  date: string,
+  from: number,
+  boundary: number,
+  destination = date,
+  selected?: ReadonlySet<string>,
+): void {
+  updatePlanner(
+    (data) =>
+      selected
+        ? moveSelectedNotes(
+            data,
+            selected,
+            destination,
+            destination === date ? boundary : undefined,
+          )
+        : reorderDailyNote(data, date, from, boundary),
+    true,
+  );
 }
 
 export function copyDailyNotes(ids: ReadonlySet<string>, dates: string[], cutting = false) {

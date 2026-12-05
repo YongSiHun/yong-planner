@@ -1,6 +1,7 @@
 import { memo, useCallback, useState } from 'react';
 import { Keyboard, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
-import { Button, useTheme } from '../../../components/ui';
+import { useNoteSelectionStore } from '../../../stores/noteSelection';
+import { Button, report, useTheme } from '../../../components/ui';
 import { usePlannerActions } from '../hooks/usePlannerActions';
 import type { DayRowProps } from '../types/presentation';
 import { DateInfo } from './DateInfo';
@@ -27,6 +28,7 @@ export const DayRow = memo(function DayRow({
   onCopyDate,
   onSelect,
   onOutsidePress,
+  resolveDropDate,
   onChipScrollLock,
   recurring,
   exceptions,
@@ -42,8 +44,21 @@ export const DayRow = memo(function DayRow({
   const theme = useTheme();
   const { saveException, moveDailyNote } = usePlannerActions();
   const handleMove = useCallback(
-    (from: number, boundary: number) => moveDailyNote(date, from, boundary),
-    [date, moveDailyNote],
+    (from: number, boundary: number, offsetY: number) => {
+      const destination = resolveDropDate(date, offsetY + styles.screenViewStyle.paddingVertical);
+      const selected = useNoteSelectionStore.getState().selected;
+      const canDrop = destination !== undefined && selected.has(noteIds[from]!);
+
+      if (!canDrop) {
+        return;
+      }
+      try {
+        moveDailyNote(date, from, boundary, destination, selected);
+      } catch (error) {
+        report(error);
+      }
+    },
+    [date, moveDailyNote, noteIds, resolveDropDate],
   );
   const [infoOpen, setInfoOpen] = useState(false);
   const [initialSlot, setInitialSlot] = useState<number | undefined>();

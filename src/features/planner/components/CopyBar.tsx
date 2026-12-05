@@ -32,7 +32,7 @@ export function CopyBar({
       </Label>
       <Button
         compact
-        title={cutting ? '붙여넣기' : count + '일에 복사'}
+        title={cutting ? count + '일에 붙여넣기' : count + '일에 복사'}
         disabled={count === 0}
         onPress={onCopy}
         textColor={theme.onAccent}

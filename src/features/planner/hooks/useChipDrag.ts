@@ -5,7 +5,7 @@ import { usePlanner } from '../../../stores/planner';
 import { dailyNoteItems } from '../services/note';
 
 export function useChipDrag(
-  onMove: (from: number, boundary: number) => void,
+  onMove: (from: number, boundary: number, offsetY: number) => void,
   count: number,
   date: string,
   onScrollLock?: (locked: boolean) => void,
@@ -17,7 +17,7 @@ export function useChipDrag(
         const selected = useNoteSelectionStore.getState().selected;
         const item = dailyNoteItems(usePlanner.getState().data, date)[index];
 
-        return selected.size === 1 && selected.has(item?.id ?? '');
+        return selected.has(item?.id ?? '');
       }),
   );
 

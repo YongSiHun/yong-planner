@@ -1,5 +1,8 @@
 const { assert, test } = require('../support/test.cjs');
-const { moveDailyNote } = require('../../src/features/planner/services/noteMove.ts');
+const {
+  moveDailyNote,
+  moveSelectedNotes,
+} = require('../../src/features/planner/services/noteMove.ts');
 const { applyDailyNote, dailyNoteItems } = require('../../src/features/planner/services/note.ts');
 const { emptyData } = require('../../src/features/planner/types/index.ts');
 const { dropTarget } = require('../../src/features/planner/services/dragGeometry.ts');
@@ -65,6 +68,34 @@ test('reordering preserves IDs, time, other dates and recurrence positions', () 
   );
 });
 
+test('a group drag moves nonadjacent chips in display order and preserves schedule metadata', () => {
+  let id = 0;
+  const source = '2026-11-07';
+  const destination = '2026-11-08';
+  let data = applyDailyNote(emptyData(), source, '13:00 A,B,C,D', () => String(++id));
+  data = applyDailyNote(data, destination, 'E', () => String(++id));
+  data.dailyPlanItems[0].alarm = true;
+  const selected = new Set(['3', '1']);
+  const reordered = moveSelectedNotes(data, selected, source, 4);
+  assert.deepEqual(
+    dailyNoteItems(reordered, source).map((item) => item.content),
+    ['B', 'D', 'A', 'C'],
+  );
+  const moved = moveSelectedNotes(reordered, selected, destination);
+  assert.deepEqual(
+    dailyNoteItems(moved, source).map((item) => item.content),
+    ['B', 'D'],
+  );
+  assert.deepEqual(
+    dailyNoteItems(moved, destination).map((item) => item.content),
+    ['E', 'A', 'C'],
+  );
+  assert.deepEqual(dailyNoteItems(moved, destination)[1], {
+    ...data.dailyPlanItems[0],
+    date: destination,
+  });
+});
+
 test('drop marker follows chip halves and wrapped rows using the actual drop boundary', () => {
   assert.deepEqual(dropTarget(boxes, 2, 15), { boundary: 0, x: -3, y: 0, height: 30 });
   assert.deepEqual(dropTarget(boxes, 150, 15), { boundary: 2, x: 169, y: 0, height: 30 });
@@ -92,7 +123,7 @@ test('drag marker updates without React renders and releases at the indicated bo
   assert.equal(moves.length, 0);
   session.releaseArm();
   handlers.onPanResponderRelease(null, { dx: 50, dy: 36 });
-  assert.deepEqual(moves, [[0, 3]]);
+  assert.deepEqual(moves, [[0, 3, 51]]);
   assert.equal(session.markerHeight.value, 0);
   assert.equal(snapshots.at(-1), null);
   assert.equal(handlers.onMoveShouldSetPanResponderCapture(), false);
@@ -139,7 +170,7 @@ test('only the single selected chip can be armed or dropped', () => {
   session.arm(0);
   handlers.onPanResponderGrant();
   handlers.onPanResponderRelease(null, { dx: 110, dy: 0 });
-  assert.deepEqual(moves, [[0, 2]]);
+  assert.deepEqual(moves, [[0, 2, 15]]);
 });
 
 test('arming a long press locks native scrolling before the first move and restores it after drop', () => {
@@ -159,7 +190,7 @@ test('arming a long press locks native scrolling before the first move and resto
   session.releaseArm();
   assert.deepEqual(locks, [true]);
   handlers.onPanResponderRelease(null, { dx: 110, dy: 0 });
-  assert.deepEqual(moves, [[0, 2]]);
+  assert.deepEqual(moves, [[0, 2, 15]]);
   assert.deepEqual(locks, [true, false]);
 });
 

@@ -60,6 +60,7 @@ export interface DayRowProps {
   onCopyDate(date: string): void;
   onSelect(date: string, index: number, begin?: boolean): void;
   onOutsidePress?(): void;
+  resolveDropDate(source: string, offsetY: number): string | undefined;
   onChipScrollLock?(locked: boolean): void;
   recurring: PlanEntry[];
   exceptions: RecurringPlanException[];

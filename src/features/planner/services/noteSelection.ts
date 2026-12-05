@@ -32,7 +32,7 @@ export function copyNotesToDates(
   const sources = sourceDates.flatMap((date) =>
     dailyNoteItems(data, date).filter((item) => ids.has(item.id)),
   );
-  const targets = transferTargets(dates, cutting);
+  const targets = [...new Set(dates)];
 
   targets.forEach(parseDate);
   const conflict = targets.some((date) => hasCopyConflict(data, ids, date));
@@ -44,10 +44,10 @@ export function copyNotesToDates(
     (latest, item) => Math.max(latest, Date.parse(item.createdAt)),
     Date.now(),
   );
-  const copies = targets.flatMap((date) =>
+  const copies = targets.flatMap((date, index) =>
     sources.map((source) => ({
       ...source,
-      id: cutting ? source.id : createId(),
+      id: cutting && index === 0 ? source.id : createId(),
       date,
       createdAt: new Date(++sequence).toISOString(),
     })),
@@ -94,10 +94,4 @@ function removeOrderIds(order: PlannerData['dailyPlanOrders'][number], ids: Read
   const unchanged = itemIds.length === order.itemIds.length;
 
   return unchanged ? order : { ...order, itemIds };
-}
-
-function transferTargets(dates: string[], cutting: boolean) {
-  const unique = [...new Set(dates)];
-
-  return cutting && unique.length !== 1 ? [] : unique;
 }

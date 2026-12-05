@@ -21,6 +21,7 @@ const VALUE_KEYS = [
   'onSelect',
   'onOutsidePress',
   'onChipScrollLock',
+  'resolveDropDate',
   'holidayName',
   'isToday',
   'isEditing',

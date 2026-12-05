@@ -9,7 +9,7 @@ export class ChipDragSession {
   readonly markerHeight = new Animated.Value(0);
   private target: ChipDropTarget | null = null;
   readonly boxes = new Map<number, ChipBounds>();
-  onMove?: (from: number, boundary: number) => void;
+  onMove?: (from: number, boundary: number, offsetY: number) => void;
   private armed: number | null = null;
   private moving: number | null = null;
   private onScrollLock?: (locked: boolean) => void;
@@ -41,7 +41,7 @@ export class ChipDragSession {
     });
   }
 
-  setOnMove(onMove: (from: number, boundary: number) => void) {
+  setOnMove(onMove: (from: number, boundary: number, offsetY: number) => void) {
     this.onMove = onMove;
   }
 
@@ -105,17 +105,17 @@ export class ChipDragSession {
     }
     this.updateTarget(box, dx, dy);
     try {
-      this.commit(source, this.target);
+      this.commit(source, this.target, box.y + box.height / 2 + dy);
     } finally {
       this.cancel();
     }
   }
 
-  private commit(source: number, target: ChipDropTarget | null) {
+  private commit(source: number, target: ChipDropTarget | null, offsetY: number) {
     const shouldMove = target !== null && this.canDrag(source);
 
     if (shouldMove) {
-      this.onMove?.(source, target.boundary);
+      this.onMove?.(source, target.boundary, offsetY);
     }
   }
 

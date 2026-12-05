@@ -14,6 +14,8 @@ export function input(theme: Theme, height?: number, fontScale = 1) {
       height === undefined
         ? undefined
         : Math.min(height, design.lineHeights.body * fontScale * 4 + 4),
+    flexBasis: 80,
+    flexGrow: 1,
     flexShrink: 1,
     minWidth: 80,
     maxWidth: '100%',

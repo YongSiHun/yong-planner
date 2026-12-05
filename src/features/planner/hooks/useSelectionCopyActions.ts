@@ -61,15 +61,11 @@ export function useSelectionCopyActions(clear: () => void) {
       return;
     }
     ui.setState({
-      copyDates: nextTargets(state.copyDates, date, state.cutting),
+      copyDates: toggled(state.copyDates, date),
     });
   }, []);
 
   return { copySelected, openCopy, openCut, closeCopy, toggleCopyDate };
-}
-
-function nextTargets(dates: ReadonlySet<string>, date: string, cutting: boolean) {
-  return cutting && !dates.has(date) ? new Set([date]) : toggled(dates, date);
 }
 
 function transferError(error: unknown, fallback: string) {
