@@ -201,15 +201,12 @@ test('blank gap coordinates insert at the nearby boundary rather than the end', 
   assert.deepEqual(inserted, [1]);
 });
 
-test('chips stay on one line unless the content includes an explicit newline', () => {
-  for (const [content, lines] of [
-    ['long schedule '.repeat(30), 1],
-    ['first\nsecond', undefined],
-  ]) {
+test('chip labels allow wrapping and preserve explicit newlines', () => {
+  for (const content of ['long schedule '.repeat(30), 'first\nsecond']) {
     hooks.reset();
     const tree = ScheduleChip({ content, onPress() {}, onLongPress() {} });
     const label = find(tree, (node) => node.type === 'Text');
-    assert.equal(label.props.numberOfLines, lines);
+    assert.equal(label.props.numberOfLines, undefined);
     assert.equal(label.props.children, content.trim());
     assert.equal(tree.props.accessibilityLabel.startsWith(content.trim()), true);
   }

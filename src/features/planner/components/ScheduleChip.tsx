@@ -47,15 +47,7 @@ export function ScheduleChip({
     [selected, theme, important],
   );
   const labelNode = useMemo(
-    () => (
-      <Text
-        style={styles.chipLabel(selected, theme, important)}
-        numberOfLines={/[\r\n]/.test(label) ? undefined : 1}
-        ellipsizeMode="tail"
-      >
-        {label}
-      </Text>
-    ),
+    () => <Text style={styles.chipLabel(selected, theme, important)}>{label}</Text>,
     [selected, theme, important, label],
   );
 
