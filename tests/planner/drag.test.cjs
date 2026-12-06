@@ -5,7 +5,10 @@ const {
 } = require('../../src/features/planner/services/noteMove.ts');
 const { applyDailyNote, dailyNoteItems } = require('../../src/features/planner/services/note.ts');
 const { emptyData } = require('../../src/features/planner/types/index.ts');
-const { dropTarget } = require('../../src/features/planner/services/dragGeometry.ts');
+const {
+  dropTarget,
+  MonthDropLayout,
+} = require('../../src/features/planner/services/dragGeometry.ts');
 const { createModuleMock } = require('../support/mock-module.cjs');
 const mock = createModuleMock(require);
 mock('react-native', {
@@ -32,6 +35,15 @@ const boxes = new Map([
   [1, { x: 86, y: 0, width: 80, height: 30 }],
   [2, { x: 0, y: 36, width: 100, height: 30 }],
 ]);
+function createSession(...args) {
+  const session = new ChipDragSession(...args);
+  session.setTargetResolver((x, y) => {
+    const target = dropTarget(session.boxes, x, y);
+    return target && { ...target, date: 'source' };
+  });
+  return session;
+}
+
 test('reordering preserves IDs, time, other dates and recurrence positions', () => {
   let id = 0;
   const date = '2026-11-07';
@@ -106,7 +118,7 @@ test('drop marker follows chip halves and wrapped rows using the actual drop bou
 test('drag marker updates without React renders and releases at the indicated boundary', () => {
   const snapshots = [];
   const moves = [];
-  const session = new ChipDragSession((value) => snapshots.push(value));
+  const session = createSession((value) => snapshots.push(value));
   session.setOnMove((...args) => moves.push(args));
   boxes.forEach((box, index) => session.record(index, { nativeEvent: { layout: box } }));
   const handlers = session.pan.config;
@@ -123,7 +135,7 @@ test('drag marker updates without React renders and releases at the indicated bo
   assert.equal(moves.length, 0);
   session.releaseArm();
   handlers.onPanResponderRelease(null, { dx: 50, dy: 36 });
-  assert.deepEqual(moves, [[0, 3, 51]]);
+  assert.deepEqual(moves, [[0, 3, 'source']]);
   assert.equal(session.markerHeight.value, 0);
   assert.equal(snapshots.at(-1), null);
   assert.equal(handlers.onMoveShouldSetPanResponderCapture(), false);
@@ -133,7 +145,7 @@ test('drag marker updates without React renders and releases at the indicated bo
 
 test('cancelling a drag hides its insertion marker without changing order', () => {
   const moves = [];
-  const session = new ChipDragSession(() => {});
+  const session = createSession(() => {});
   session.setOnMove((...args) => moves.push(args));
   session.record(0, { nativeEvent: { layout: boxes.get(0) } });
   session.arm(0);
@@ -144,39 +156,39 @@ test('cancelling a drag hides its insertion marker without changing order', () =
   assert.deepEqual(moves, []);
 });
 
-test('only the single selected chip can be armed or dropped', () => {
+test('only selected chips can start or complete a drag', () => {
   let selected = new Set();
   const moves = [];
-  const session = new ChipDragSession(
+  const session = createSession(
     () => {},
-    (index) => selected.size === 1 && selected.has(index),
+    (index) => selected.has(index),
   );
   boxes.forEach((box, index) => session.record(index, { nativeEvent: { layout: box } }));
   session.setOnMove((...args) => moves.push(args));
   const handlers = session.pan.config;
-  for (const selection of [new Set(), new Set([0, 1]), new Set([1])]) {
+  for (const selection of [new Set(), new Set([1])]) {
     selected = selection;
     session.arm(0);
     assert.equal(handlers.onMoveShouldSetPanResponderCapture(), false);
   }
-  selected = new Set([0]);
+  selected = new Set([0, 1]);
   session.arm(0);
   assert.equal(handlers.onMoveShouldSetPanResponderCapture(), true);
   handlers.onPanResponderGrant();
-  selected = new Set([0, 1]);
+  selected = new Set([1]);
   handlers.onPanResponderRelease(null, { dx: 110, dy: 0 });
   assert.deepEqual(moves, []);
   selected = new Set([0]);
   session.arm(0);
   handlers.onPanResponderGrant();
   handlers.onPanResponderRelease(null, { dx: 110, dy: 0 });
-  assert.deepEqual(moves, [[0, 2, 15]]);
+  assert.deepEqual(moves, [[0, 2, 'source']]);
 });
 
 test('arming a long press locks native scrolling before the first move and restores it after drop', () => {
   const locks = [];
   const moves = [];
-  const session = new ChipDragSession(() => {});
+  const session = createSession(() => {});
   session.setOnScrollLock((locked) => locks.push(locked));
   session.setOnMove((...args) => moves.push(args));
   boxes.forEach((box, index) => session.record(index, { nativeEvent: { layout: box } }));
@@ -190,14 +202,14 @@ test('arming a long press locks native scrolling before the first move and resto
   session.releaseArm();
   assert.deepEqual(locks, [true]);
   handlers.onPanResponderRelease(null, { dx: 110, dy: 0 });
-  assert.deepEqual(moves, [[0, 2, 15]]);
+  assert.deepEqual(moves, [[0, 2, 'source']]);
   assert.deepEqual(locks, [true, false]);
 });
 
 test('long press without movement, interruption and unmount all unlock scrolling without reordering', () => {
   const locks = [];
   const moves = [];
-  const session = new ChipDragSession(() => {});
+  const session = createSession(() => {});
   session.setOnScrollLock((locked) => locks.push(locked));
   session.setOnMove((...args) => moves.push(args));
   session.record(0, { nativeEvent: { layout: boxes.get(0) } });
@@ -219,7 +231,7 @@ test('long press without movement, interruption and unmount all unlock scrolling
 test('rejected gestures and failed drops restore scrolling', () => {
   let allowed = true;
   const locks = [];
-  const session = new ChipDragSession(
+  const session = createSession(
     () => {},
     () => allowed,
   );
@@ -271,4 +283,53 @@ test('unmounting a day while its chip is armed releases the native scroll lock',
   assert.deepEqual(locks, [true]);
   hooks.unmount();
   assert.deepEqual(locks, [true, false]);
+});
+
+test('dragging selected chips inserts the block at the marker on another date', () => {
+  const source = '2026-11-07';
+  const destination = '2026-11-08';
+  const rows = new Map([
+    [source, { y: 20, height: 100 }],
+    [destination, { y: 120, height: 100 }],
+  ]);
+  const layout = new MonthDropLayout(rows);
+  const session = new ChipDragSession(() => {});
+  session.setTargetResolver((x, y) => layout.resolve(source, x, y, 2));
+  session.record(0, { nativeEvent: { layout: { x: 0, y: 4, width: 200, height: 60 } } });
+  layout.register(destination, boxes, boxes.size);
+  let id = 0;
+  let data = applyDailyNote(emptyData(), source, 'long schedule '.repeat(30) + ',B,C', () =>
+    String(++id),
+  );
+  data = applyDailyNote(data, destination, 'D,E,F', () => String(++id));
+  const selected = new Set(['3', '1']);
+  mock('expo-crypto', { randomUUID: () => String(++id) });
+  mock('../../src/features/planner/controllers/persistence.ts', {
+    updatePlanner: (change) => {
+      data = change(data);
+    },
+  });
+  const controller = require('../../src/features/planner/controllers/daily.ts');
+  session.setOnMove((from, boundary, date) => {
+    controller.moveDailyNote(source, from, boundary, date, selected);
+  });
+  session.arm(0);
+  const handlers = session.pan.config;
+  handlers.onPanResponderGrant();
+  const gesture = { dx: -17, dy: 81 };
+  handlers.onPanResponderMove(null, gesture);
+  assert.deepEqual(session.markerOffset.value, { x: 83, y: 100 });
+  handlers.onPanResponderRelease(null, gesture);
+  assert.deepEqual(
+    dailyNoteItems(data, destination).map((item) => item.id),
+    ['4', '1', '3', '5', '6'],
+  );
+  assert.deepEqual(
+    dailyNoteItems(data, source).map((item) => item.content),
+    ['B'],
+  );
+  assert.equal(layout.resolve(source, 10, 140, 2).boundary, 2);
+  layout.register(destination, new Map(), 0);
+  assert.equal(layout.resolve(source, 10, 140, 2).boundary, 0);
+  assert.equal(layout.resolve(source, 10, 240, 2), null);
 });

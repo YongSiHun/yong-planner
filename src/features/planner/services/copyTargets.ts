@@ -21,10 +21,15 @@ export function hasCopyConflict(
   ids: ReadonlySet<string>,
   date: string,
 ): boolean {
+  return copyConflictChecker(data, ids)(date);
+}
+
+export function copyConflictChecker(data: PlannerData, ids: ReadonlySet<string>) {
   const sourceKeys = new Set(
     data.dailyPlanItems.filter((item) => ids.has(item.id)).map(copyScheduleKey),
   );
   const holidays = createHolidayService(data.holidayOverrides);
 
-  return plansForDate(data, date, holidays).some((item) => sourceKeys.has(copyScheduleKey(item)));
+  return (date: string) =>
+    plansForDate(data, date, holidays).some((item) => sourceKeys.has(copyScheduleKey(item)));
 }

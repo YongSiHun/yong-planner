@@ -285,3 +285,27 @@ test('draft serialization runs at commit, not on each native keystroke', async (
   );
   await flushPlanner();
 });
+
+test('a live editor draft survives typing pauses and is read once at the action boundary', async () => {
+  const { stageDailyNote } = require('../../src/features/planner/controllers/planner.ts');
+  usePlanner.setState({ ready: true, restoring: false, data: emptyData(), dirty: false });
+  let reads = 0;
+  const date = '2026-11-24';
+  const stage = (text) =>
+    stageDailyNote(
+      date,
+      () => {
+        reads++;
+        return text;
+      },
+      true,
+    );
+  stage('first');
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(reads, 0);
+  stage('first\nsecond');
+  finishDailyNote(date);
+  await flushPlanner();
+  assert.equal(reads, 1);
+  assert.equal(writes.at(-1).dailyPlanItems[0].content, 'first\nsecond');
+});

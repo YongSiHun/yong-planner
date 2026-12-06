@@ -1,7 +1,7 @@
 import { parseDate } from '../../../utils/date';
 import type { PlannerData } from '../types';
 import { dailyNoteItems } from './note';
-import { COPY_DUPLICATE_MESSAGE, hasCopyConflict } from './copyTargets';
+import { COPY_DUPLICATE_MESSAGE, copyConflictChecker } from './copyTargets';
 
 export function deleteSelectedNotes(data: PlannerData, ids: ReadonlySet<string>): PlannerData {
   const items = data.dailyPlanItems.filter((item) => !ids.has(item.id));
@@ -35,7 +35,7 @@ export function copyNotesToDates(
   const targets = [...new Set(dates)];
 
   targets.forEach(parseDate);
-  const conflict = targets.some((date) => hasCopyConflict(data, ids, date));
+  const conflict = targets.some(copyConflictChecker(data, ids));
 
   if (conflict) {
     throw new Error(COPY_DUPLICATE_MESSAGE);

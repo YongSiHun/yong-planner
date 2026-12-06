@@ -127,3 +127,19 @@ test('the final input does not add a trailing empty layout row', () => {
     undefined,
   );
 });
+
+test('inserting between chips keeps the native editor and following row stable while typing', () => {
+  const options = { initialSlot: 1 };
+  let editor = renderInput('before,after', undefined, undefined, options);
+  const key = editor.input.key;
+  for (const text of ['?', '?', '?', '?\n?']) {
+    changeInput(editor.input, text);
+    editor = renderInput('before,after', undefined, undefined, options);
+    assert.equal(editor.input.key, key);
+    assert.equal(editor.input.props.multiline, true);
+    assert.equal(editor.tree.props.children[2].key, 'editor-break');
+    assert.equal(editor.tree.props.children[3].props.children.props.content, 'after');
+    assert.equal(state.nativeText, text);
+  }
+  assert.deepEqual(state.nativeWrites, []);
+});

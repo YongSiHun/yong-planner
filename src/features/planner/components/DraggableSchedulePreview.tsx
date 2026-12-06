@@ -1,3 +1,4 @@
+import type { MonthDropLayout } from '../services/dragGeometry';
 import { Animated, View } from 'react-native';
 import { useTheme } from '../../../components/ui';
 import { useChipDrag } from '../hooks/useChipDrag';
@@ -7,23 +8,28 @@ import { ScheduleChip } from './ScheduleChip';
 import { SchedulePreview } from './SchedulePreview';
 
 type DraggablePreviewProps = SchedulePreviewProps & {
-  onMove(from: number, boundary: number, offsetY: number): void;
+  onMove(from: number, boundary: number, destination: string): void;
+  dropLayout: MonthDropLayout;
+  rowPadding: number;
   onScrollLock?(locked: boolean): void;
 };
 
-export function DraggableSchedulePreview(props: DraggablePreviewProps) {
-  const empty = props.note.trim().length === 0;
-
-  if (empty) {
-    return <SchedulePreview {...props} />;
-  }
-
-  return <DraggableContent {...props} />;
-}
-
-function DraggableContent({ onMove, onScrollLock, ...props }: DraggablePreviewProps) {
+export function DraggableSchedulePreview({
+  onMove,
+  onScrollLock,
+  dropLayout,
+  rowPadding,
+  ...props
+}: DraggablePreviewProps) {
   const theme = useTheme();
-  const drag = useChipDrag(onMove, props.note.split(',').length, props.date, onScrollLock);
+  const drag = useChipDrag(
+    onMove,
+    props.note.trim() ? props.note.split(',').length : 0,
+    props.date,
+    onScrollLock,
+    dropLayout,
+    rowPadding,
+  );
   const index = drag.index;
   const box = drag.box;
   const hasOverlay = index !== null && box !== undefined;

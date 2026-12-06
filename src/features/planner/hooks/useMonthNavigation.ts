@@ -1,3 +1,4 @@
+import { MonthDropLayout } from '../services/dragGeometry';
 import { showToast } from '../../../components/ui';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import type { LayoutChangeEvent, ScrollView } from 'react-native';
@@ -12,35 +13,38 @@ interface RowPosition {
 export function useMonthNavigation() {
   const [month, setMonth] = useState(today);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const positions = useRef(new Map<string, RowPosition>());
+  const [positions] = useState(() => new Map<string, RowPosition>());
   const viewportHeight = useRef(0);
   const contentHeight = useRef(0);
   const navigationFrame = useRef<number | null>(null);
   const pendingDate = useRef<string | null>(today());
 
-  const scrollToDate = useCallback((date: string, animated = true) => {
-    const position = positions.current.get(date);
-    const hasLayout =
-      position !== undefined &&
-      viewportHeight.current > 0 &&
-      contentHeight.current > 0 &&
-      scrollRef.current !== null;
+  const scrollToDate = useCallback(
+    (date: string, animated = true) => {
+      const position = positions.get(date);
+      const hasLayout =
+        position !== undefined &&
+        viewportHeight.current > 0 &&
+        contentHeight.current > 0 &&
+        scrollRef.current !== null;
 
-    if (!hasLayout) {
-      return;
-    }
+      if (!hasLayout) {
+        return;
+      }
 
-    scrollRef.current?.scrollTo({
-      y: centeredDateOffset(
-        position.y,
-        position.height,
-        viewportHeight.current,
-        contentHeight.current,
-      ),
-      animated,
-    });
-    pendingDate.current = null;
-  }, []);
+      scrollRef.current?.scrollTo({
+        y: centeredDateOffset(
+          position.y,
+          position.height,
+          viewportHeight.current,
+          contentHeight.current,
+        ),
+        animated,
+      });
+      pendingDate.current = null;
+    },
+    [positions],
+  );
 
   const finishPendingNavigation = useCallback(() => {
     const hasPendingDate = pendingDate.current !== null;
@@ -86,7 +90,7 @@ export function useMonthNavigation() {
       return;
     }
 
-    positions.current.clear();
+    positions.clear();
     contentHeight.current = 0;
     setMonth(date);
   }
@@ -99,7 +103,7 @@ export function useMonthNavigation() {
 
       return;
     }
-    positions.current.clear();
+    positions.clear();
     contentHeight.current = 0;
     pendingDate.current = null;
     setMonth(next);
@@ -114,27 +118,18 @@ export function useMonthNavigation() {
     [finishPendingNavigation],
   );
 
-  const resolveDropDate = useCallback((source: string, offsetY: number) => {
-    const origin = positions.current.get(source);
-
-    if (!origin) {
-      return undefined;
-    }
-    const y = origin.y + offsetY;
-
-    return [...positions.current].find(([, row]) => y >= row.y && y < row.y + row.height)?.[0];
-  }, []);
+  const [dropLayout] = useState(() => new MonthDropLayout(positions));
 
   const handleMeasure = useCallback(
     (date: string, y: number, height: number) => {
-      positions.current.set(date, { y, height });
+      positions.set(date, { y, height });
       const isPendingDate = pendingDate.current === date;
 
       if (isPendingDate) {
         finishPendingNavigation();
       }
     },
-    [finishPendingNavigation],
+    [finishPendingNavigation, positions],
   );
 
   const handleViewportLayout = useCallback(
@@ -151,7 +146,7 @@ export function useMonthNavigation() {
     showDate,
     handleMonthChange,
     handleContentSizeChange,
-    resolveDropDate,
+    dropLayout,
     handleMeasure,
     handleViewportLayout,
   };

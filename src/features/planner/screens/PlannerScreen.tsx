@@ -25,7 +25,7 @@ export default function PlannerScreen() {
     showDate,
     handleMonthChange,
     handleContentSizeChange,
-    resolveDropDate,
+    dropLayout,
     handleMeasure,
     handleViewportLayout,
     handleChipScrollLock,
@@ -122,7 +122,7 @@ export default function PlannerScreen() {
                   onSelect={selection.toggle}
                   onOutsidePress={dismissSelection}
                   onChipScrollLock={handleChipScrollLock}
-                  resolveDropDate={resolveDropDate}
+                  dropLayout={dropLayout}
                   onMeasure={handleMeasure}
                   onInputFocus={handleInputFocus}
                   onInputLayout={scheduleReveal}

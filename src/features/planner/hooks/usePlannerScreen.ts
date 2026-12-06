@@ -34,7 +34,7 @@ export function usePlannerScreen() {
     showDate,
     handleMonthChange,
     handleContentSizeChange,
-    resolveDropDate,
+    dropLayout,
     handleMeasure,
     handleViewportLayout,
   } = useMonthNavigation();
@@ -129,7 +129,7 @@ export function usePlannerScreen() {
     showDate,
     handleMonthChange,
     handleContentSizeChange,
-    resolveDropDate,
+    dropLayout,
     handleMeasure,
     handleViewportLayout,
     handleChipScrollLock,

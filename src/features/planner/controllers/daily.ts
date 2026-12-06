@@ -20,8 +20,7 @@ export function stageDailyNote(
   const deferred = typeof text === 'function';
 
   if (deferred) {
-    parseDate(date);
-    stagePlannerChange(date, (data) => dailyNoteChange(date, text(), replaceTimes)(data));
+    stagePlannerChange(date, (data) => dailyNoteChange(date, text(), replaceTimes)(data), 'finish');
 
     return;
   }
@@ -53,12 +52,7 @@ export function moveDailyNote(
   updatePlanner(
     (data) =>
       selected
-        ? moveSelectedNotes(
-            data,
-            selected,
-            destination,
-            destination === date ? boundary : undefined,
-          )
+        ? moveSelectedNotes(data, selected, destination, boundary)
         : reorderDailyNote(data, date, from, boundary),
     true,
   );

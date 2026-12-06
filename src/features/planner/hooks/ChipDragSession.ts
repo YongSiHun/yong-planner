@@ -1,5 +1,5 @@
 import { Animated, PanResponder, type LayoutChangeEvent } from 'react-native';
-import { dropTarget, type ChipBounds, type ChipDropTarget } from '../services/dragGeometry';
+import type { ChipBounds, DatedDropTarget } from '../services/dragGeometry';
 
 export type ChipDragSnapshot = { index: number; box: ChipBounds } | null;
 
@@ -7,9 +7,10 @@ export class ChipDragSession {
   readonly offset = new Animated.ValueXY();
   readonly markerOffset = new Animated.ValueXY();
   readonly markerHeight = new Animated.Value(0);
-  private target: ChipDropTarget | null = null;
+  private resolveTarget?: (x: number, y: number) => DatedDropTarget | null;
+  private target: DatedDropTarget | null = null;
   readonly boxes = new Map<number, ChipBounds>();
-  onMove?: (from: number, boundary: number, offsetY: number) => void;
+  onMove?: (from: number, boundary: number, destination: string) => void;
   private armed: number | null = null;
   private moving: number | null = null;
   private onScrollLock?: (locked: boolean) => void;
@@ -31,6 +32,10 @@ export class ChipDragSession {
     private canDrag: (index: number) => boolean = () => true,
   ) {}
 
+  setTargetResolver(resolve: (x: number, y: number) => DatedDropTarget | null) {
+    this.resolveTarget = resolve;
+  }
+
   setCount(count: number) {
     this.boxes.forEach((_, index) => {
       const stale = index >= count;
@@ -41,7 +46,7 @@ export class ChipDragSession {
     });
   }
 
-  setOnMove(onMove: (from: number, boundary: number, offsetY: number) => void) {
+  setOnMove(onMove: (from: number, boundary: number, destination: string) => void) {
     this.onMove = onMove;
   }
 
@@ -104,18 +109,17 @@ export class ChipDragSession {
       return;
     }
     this.updateTarget(box, dx, dy);
-    try {
-      this.commit(source, this.target, box.y + box.height / 2 + dy);
-    } finally {
-      this.cancel();
-    }
+    const target = this.target;
+
+    this.cancel();
+    this.commit(source, target);
   }
 
-  private commit(source: number, target: ChipDropTarget | null, offsetY: number) {
+  private commit(source: number, target: DatedDropTarget | null) {
     const shouldMove = target !== null && this.canDrag(source);
 
     if (shouldMove) {
-      this.onMove?.(source, target.boundary, offsetY);
+      this.onMove?.(source, target.boundary, target.date);
     }
   }
 
@@ -131,7 +135,9 @@ export class ChipDragSession {
   }
 
   private updateTarget(box: ChipBounds, dx: number, dy: number) {
-    const next = dropTarget(this.boxes, box.x + box.width / 2 + dx, box.y + box.height / 2 + dy);
+    const x = box.x + box.width / 2 + dx;
+    const y = box.y + box.height / 2 + dy;
+    const next = this.resolveTarget?.(x, y) ?? null;
     const unchanged = sameTarget(this.target, next);
 
     if (unchanged) {
@@ -159,8 +165,9 @@ export class ChipDragSession {
   };
 }
 
-function sameTarget(before: ChipDropTarget | null, after: ChipDropTarget | null): boolean {
+function sameTarget(before: DatedDropTarget | null, after: DatedDropTarget | null): boolean {
   return (
+    before?.date === after?.date &&
     before?.boundary === after?.boundary &&
     before?.x === after?.x &&
     before?.y === after?.y &&

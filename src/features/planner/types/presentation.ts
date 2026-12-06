@@ -1,3 +1,4 @@
+import type { MonthDropLayout } from '../services/dragGeometry';
 import type { EditorEntry } from '../services/ScheduleEditSession';
 import type { ComponentRef, ReactNode, RefObject } from 'react';
 import type { LayoutChangeEvent, TextInput, TextInputChangeEvent } from 'react-native';
@@ -60,7 +61,7 @@ export interface DayRowProps {
   onCopyDate(date: string): void;
   onSelect(date: string, index: number, begin?: boolean): void;
   onOutsidePress?(): void;
-  resolveDropDate(source: string, offsetY: number): string | undefined;
+  dropLayout: MonthDropLayout;
   onChipScrollLock?(locked: boolean): void;
   recurring: PlanEntry[];
   exceptions: RecurringPlanException[];

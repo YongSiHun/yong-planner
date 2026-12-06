@@ -28,7 +28,7 @@ export const DayRow = memo(function DayRow({
   onCopyDate,
   onSelect,
   onOutsidePress,
-  resolveDropDate,
+  dropLayout,
   onChipScrollLock,
   recurring,
   exceptions,
@@ -44,10 +44,9 @@ export const DayRow = memo(function DayRow({
   const theme = useTheme();
   const { saveException, moveDailyNote } = usePlannerActions();
   const handleMove = useCallback(
-    (from: number, boundary: number, offsetY: number) => {
-      const destination = resolveDropDate(date, offsetY + styles.screenViewStyle.paddingVertical);
+    (from: number, boundary: number, destination: string) => {
       const selected = useNoteSelectionStore.getState().selected;
-      const canDrop = destination !== undefined && selected.has(noteIds[from]!);
+      const canDrop = selected.has(noteIds[from]!);
 
       if (!canDrop) {
         return;
@@ -58,7 +57,7 @@ export const DayRow = memo(function DayRow({
         report(error);
       }
     },
-    [date, moveDailyNote, noteIds, resolveDropDate],
+    [date, moveDailyNote, noteIds],
   );
   const [infoOpen, setInfoOpen] = useState(false);
   const [initialSlot, setInitialSlot] = useState<number | undefined>();
@@ -137,6 +136,8 @@ export const DayRow = memo(function DayRow({
         ) : (
           <DraggableSchedulePreview
             onMove={handleMove}
+            dropLayout={dropLayout}
+            rowPadding={styles.screenViewStyle.paddingVertical}
             onScrollLock={onChipScrollLock}
             onOutsidePress={onOutsidePress}
             date={date}

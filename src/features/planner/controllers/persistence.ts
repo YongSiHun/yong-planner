@@ -13,8 +13,12 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let draftTimer: ReturnType<typeof setTimeout> | undefined;
 const pendingChanges = new Map<string, (data: PlannerData) => PlannerData>();
 
-// Publish only the latest draft after a pause, keeping keystrokes local to the editor.
-export function stagePlannerChange(key: string, change: (data: PlannerData) => PlannerData) {
+// Live editor drafts are consumed by finish, background flush, or the next planner command.
+export function stagePlannerChange(
+  key: string,
+  change: (data: PlannerData) => PlannerData,
+  timing: 'pause' | 'finish' = 'pause',
+) {
   const state = usePlanner.getState();
   const unavailable = !state.ready || state.restoring;
 
@@ -22,6 +26,11 @@ export function stagePlannerChange(key: string, change: (data: PlannerData) => P
     return;
   }
   pendingChanges.set(key, change);
+  const waitForFinish = timing === 'finish';
+
+  if (waitForFinish) {
+    return;
+  }
   clearTimeout(draftTimer);
   draftTimer = setTimeout(commitPlannerChanges, 250);
 }
