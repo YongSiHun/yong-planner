@@ -1,4 +1,4 @@
-import { useRef, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { TextInput, View } from 'react-native';
 import { Label, useTheme } from '../../../components/ui';
 import { useMemoInputFocus } from '../hooks/useMemoInputFocus';
@@ -10,7 +10,7 @@ import * as styles from './MemoEditor.styles';
 export function MemoEditor({ state }: { state: MemoEditorModel }) {
   const theme = useTheme();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
-  const positioned = useRef(false);
+  const [atStart, setAtStart] = useState(true);
   const { allowKeyboard, onTouchStart, onTouchMove, onTouchEnd, onTouchCancel } =
     useMemoInputFocus(input);
 
@@ -18,18 +18,11 @@ export function MemoEditor({ state }: { state: MemoEditorModel }) {
     <View style={styles.page}>
       <TextInput
         ref={input}
-        onLayout={() => {
-          const editor = input.current;
-          const shouldPosition = !positioned.current && editor !== null;
-
-          if (shouldPosition) {
-            editor.setSelection(0, 0);
-            positioned.current = true;
-          }
-        }}
+        selection={atStart ? { start: 0, end: 0 } : undefined}
+        onFocus={() => setAtStart(false)}
         showSoftInputOnFocus={allowKeyboard}
         onTouchStart={(event) => {
-          positioned.current = true;
+          setAtStart(false);
           onTouchStart(event);
         }}
         onTouchMove={allowKeyboard ? undefined : onTouchMove}
