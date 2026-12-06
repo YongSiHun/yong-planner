@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import { Pressable, View } from 'react-native';
@@ -52,6 +53,17 @@ function MemoMenuDialog({ state }: { state: MemoState }) {
             style={styles.menuItem}
             disabled={state.disabled}
             onPress={state.openTrash}
+          />
+          <Button
+            title="설정"
+            bold
+            labelSize={design.type.action}
+            style={styles.menuItem}
+            disabled={state.disabled}
+            onPress={() => {
+              state.closeListMenu();
+              router.push({ pathname: '/settings', params: { scope: 'notes' } });
+            }}
           />
         </>
       )}
