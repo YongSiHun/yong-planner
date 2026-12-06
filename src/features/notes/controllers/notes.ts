@@ -54,6 +54,14 @@ export async function deleteMemos(ids: ReadonlySet<string>) {
   await flushPlanner();
 }
 
+export async function permanentlyDeleteMemos(ids: ReadonlySet<string>) {
+  updatePlanner((data) => ({
+    ...data,
+    memos: (data.memos ?? []).filter((memo) => memo.deletedAt === undefined || !ids.has(memo.id)),
+  }));
+  await flushPlanner();
+}
+
 export async function restoreMemos(ids: ReadonlySet<string>) {
   updatePlanner((data) => ({
     ...data,

@@ -26,6 +26,7 @@ export const blankSpace = { flex: 1, minHeight: design.touchTarget } as const;
 
 export function selectionBar(theme: Theme) {
   return {
+    flexDirection: 'row',
     backgroundColor: theme.bg,
     borderTopWidth: 1,
     borderTopColor: theme.line,
@@ -37,6 +38,7 @@ export function selectionBar(theme: Theme) {
 
 export function deleteAction(disabled: boolean) {
   return {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',

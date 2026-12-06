@@ -18,6 +18,7 @@ mock('../../src/stores/planner.ts', { usePlanner: {} });
 mock('../../src/data/export/files.ts', { shareFile: async () => {} });
 const {
   deleteMemos,
+  permanentlyDeleteMemos,
   restoreMemos,
   purgeMemoTrash,
   saveMemo,
@@ -101,4 +102,14 @@ test('saving preserves the original creation date and sorting does not change me
   setMemoSort('created-asc');
   assert.deepEqual(data.settings, { theme: 'dark', memoSort: 'created-asc' });
   assert.equal(data.memos, memos);
+});
+
+test('permanent deletion removes only selected memos still in trash', async () => {
+  const live = { id: 'live', content: 'body' };
+  const kept = { ...live, id: 'kept', deletedAt: new Date().toISOString() };
+  data = { memos: [live, kept, { ...kept, id: 'remove' }] };
+  const priorFlushes = flushes;
+  await permanentlyDeleteMemos(new Set(['live', 'remove', 'missing']));
+  assert.deepEqual(data.memos, [live, kept]);
+  assert.equal(flushes, priorFlushes + 1);
 });

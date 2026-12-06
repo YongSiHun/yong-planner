@@ -64,17 +64,33 @@ function MemoSelectionActions({ state }: { state: MemoListModel }) {
 
   return (
     <View style={styles.selectionBar(theme)}>
-      <MemoSelectionButton state={state} disabled={disabled} />
+      {state.trashOpen ? (
+        <MemoSelectionButton restore label="선택한 메모 복구" state={state} disabled={disabled} />
+      ) : null}
+      <MemoSelectionButton
+        label={state.trashOpen ? '선택한 메모 영구 삭제' : '선택한 메모 삭제'}
+        state={state}
+        disabled={disabled}
+      />
     </View>
   );
 }
 
-function MemoSelectionButton({ state, disabled }: { state: MemoListModel; disabled: boolean }) {
+function MemoSelectionButton({
+  state,
+  disabled,
+  label,
+  restore = false,
+}: {
+  state: MemoListModel;
+  disabled: boolean;
+  label: string;
+  restore?: boolean;
+}) {
   const theme = useTheme();
-  const label = state.trashOpen ? '선택한 메모 복구' : '선택한 메모 삭제';
-  const icon = state.trashOpen ? 'rotate-ccw' : 'trash-2';
-  const color = state.trashOpen ? theme.accent : theme.red;
-  const onPress = state.trashOpen
+  const icon = restore ? 'rotate-ccw' : 'trash-2';
+  const color = restore ? theme.accent : theme.red;
+  const onPress = restore
     ? () => {
         void state.restore();
       }

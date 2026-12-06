@@ -8,8 +8,9 @@ import { useMemoActions } from './useMemoActions';
 export function useMemoSelection(
   memos: readonly Memo[],
   { disabled, isRunning, run }: MemoOperation,
+  trashOpen: boolean,
 ) {
-  const { deleteMemos } = useMemoActions();
+  const { deleteMemos, permanentlyDeleteMemos } = useMemoActions();
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   const selected = new Set(memos.filter((memo) => selectedIds.has(memo.id)).map((memo) => memo.id));
@@ -43,15 +44,17 @@ export function useMemoSelection(
     }
     const ids = new Set(selected);
 
-    showDeleteDialog(
-      '선택한 메모 ' + ids.size + '개를 휴지통으로 이동합니다. 30일 동안 복구할 수 있어요.',
-      () => {
-        void run(async () => {
-          await deleteMemos(ids);
-          clearSelection();
-        });
-      },
-    );
+    const message = trashOpen
+      ? '선택한 메모 ' + ids.size + '개를 영구 삭제합니다. 삭제 후에는 복구할 수 없어요.'
+      : '선택한 메모 ' + ids.size + '개를 휴지통으로 이동합니다. 30일 동안 복구할 수 있어요.';
+    const remove = trashOpen ? permanentlyDeleteMemos : deleteMemos;
+
+    showDeleteDialog(message, () => {
+      void run(async () => {
+        await remove(ids);
+        clearSelection();
+      });
+    });
   }
 
   return { selecting, selected, toggleSelection, cancelSelection, clearSelection, requestDelete };

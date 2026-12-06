@@ -10,6 +10,7 @@ import * as styles from './MemoEditor.styles';
 export function MemoEditor({ state }: { state: MemoEditorModel }) {
   const theme = useTheme();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const positioned = useRef(false);
   const { allowKeyboard, onTouchStart, onTouchMove, onTouchEnd, onTouchCancel } =
     useMemoInputFocus(input);
 
@@ -17,11 +18,24 @@ export function MemoEditor({ state }: { state: MemoEditorModel }) {
     <View style={styles.page}>
       <TextInput
         ref={input}
+        onLayout={() => {
+          const editor = input.current;
+          const shouldPosition = !positioned.current && editor !== null;
+
+          if (shouldPosition) {
+            editor.setSelection(0, 0);
+            positioned.current = true;
+          }
+        }}
         showSoftInputOnFocus={allowKeyboard}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
+        onTouchStart={(event) => {
+          positioned.current = true;
+          onTouchStart(event);
+        }}
+        onTouchMove={allowKeyboard ? undefined : onTouchMove}
         onTouchEnd={onTouchEnd}
         onTouchCancel={onTouchCancel}
+        textBreakStrategy="simple"
         scrollEnabled
         underlineColorAndroid="transparent"
         multiline

@@ -37,7 +37,11 @@ export default function NotesScreen() {
           </Label>
         ) : null}
         {state.error ? <Label style={styles.notice}>{state.error}</Label> : null}
-        {editorOpen ? <MemoEditor state={state} /> : <MemoList state={state} />}
+        {editorOpen ? (
+          <MemoEditor key={state.editing?.id ?? 'new'} state={state} />
+        ) : (
+          <MemoList state={state} />
+        )}
       </View>
     </NotesViewport>
   );

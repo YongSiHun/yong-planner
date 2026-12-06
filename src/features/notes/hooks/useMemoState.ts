@@ -22,7 +22,7 @@ export function useMemoState(): MemoState {
   const disabled = operation.busy || unavailable;
   const access = { ...operation, disabled };
   const { resetEditor, ...editor } = useMemoEditor(access);
-  const { clearSelection, ...selection } = useMemoSelection(memos, access);
+  const { clearSelection, ...selection } = useMemoSelection(memos, access, trashOpen);
   const { restoreMemos, setMemoSort } = useMemoActions();
 
   function showTrash(open: boolean) {
