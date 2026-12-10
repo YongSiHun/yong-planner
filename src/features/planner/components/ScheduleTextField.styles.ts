@@ -17,10 +17,6 @@ export function input(theme: Theme, height?: number) {
     paddingHorizontal: design.space.sm,
     paddingVertical: 2,
     height,
-    flexBasis: 80,
-    flexGrow: 1,
-    flexShrink: 1,
-    minWidth: 80,
-    maxWidth: '100%',
+    width: '100%',
   } as const;
 }

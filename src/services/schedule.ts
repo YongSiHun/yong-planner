@@ -2,6 +2,12 @@ export const MAX_SCHEDULE_LENGTH = 255;
 export const SCHEDULE_LENGTH_MESSAGE = '일정은 255자까지 입력할 수 있어요.';
 
 function exceedsLimit(value: string, separated: boolean): boolean {
+  const fitsWithinLimit = value.length <= MAX_SCHEDULE_LENGTH;
+
+  return !fitsWithinLimit && exceedsCodePointLimit(value, separated);
+}
+
+function exceedsCodePointLimit(value: string, separated: boolean): boolean {
   let length = 0;
 
   for (const character of value) {

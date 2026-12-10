@@ -106,14 +106,13 @@ test('initial editor chooses one chip or creates a slot without exposing other t
   });
 });
 
-test('editing adds one visual line break immediately after the input, with following chips in row flow', () => {
+test('editing uses a full-width input and keeps following chips in row flow', () => {
   const editor = renderInput('회의,운동,식사', 1);
   const children = editor.tree.props.children;
   const index = children.findIndex((node) => node.type === 'TextInput');
   assert.equal(index, 1);
-  assert.equal(children[index + 1].key, 'editor-break');
-  assert.equal(children[index + 1].props.style.flexBasis, '100%');
-  assert.equal(children[index + 1].props.style.height, 0);
+  assert.equal(editor.input.props.style.width, '100%');
+  assert.equal(children.length, 3);
   assert.equal(editor.tree.props.style.flexDirection, 'row');
   assert.equal(editor.tree.props.style.flexWrap, 'wrap');
   assert.equal(state.nativeText, '운동');
@@ -137,8 +136,7 @@ test('inserting between chips keeps the native editor and following row stable w
     editor = renderInput('before,after', undefined, undefined, options);
     assert.equal(editor.input.key, key);
     assert.equal(editor.input.props.multiline, true);
-    assert.equal(editor.tree.props.children[2].key, 'editor-break');
-    assert.equal(editor.tree.props.children[3].props.children.props.content, 'after');
+    assert.equal(editor.tree.props.children[2].props.children.props.content, 'after');
     assert.equal(state.nativeText, text);
   }
   assert.deepEqual(state.nativeWrites, []);

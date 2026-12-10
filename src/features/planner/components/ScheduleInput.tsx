@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import { useScheduleInputState } from '../hooks/useScheduleInputState';
 import { useScheduleChipLayout } from '../hooks/useScheduleChipLayout';
 import type { ScheduleInputProps } from '../types/presentation';
@@ -12,23 +12,22 @@ export function ScheduleInput(props: ScheduleInputProps) {
 
   return (
     <Pressable accessible={false} onPress={layout.handleBlankPress} style={styles.field}>
-      {editor.entries.flatMap((entry, index) => {
+      {editor.entries.map((entry, index) => {
         const active = index === editor.active;
 
         if (!active) {
-          return [
+          return (
             <ScheduleInputChip
               key={entry.key}
               entry={entry}
               timeFormat={props.timeFormat}
               onActivate={editor.activateEntry}
               onRecord={layout.record}
-            />,
-          ];
+            />
+          );
         }
-        const hasFollowing = index < editor.entries.length - 1;
 
-        return [
+        return (
           <ScheduleTextField
             key={'editor-' + editor.session}
             date={props.date}
@@ -42,18 +41,8 @@ export function ScheduleInput(props: ScheduleInputProps) {
               layout.record(entry.key, event);
               props.onInputLayout();
             }}
-          />,
-          ...(hasFollowing
-            ? [
-                <View
-                  key="editor-break"
-                  pointerEvents="none"
-                  accessible={false}
-                  style={styles.editorBreak}
-                />,
-              ]
-            : []),
-        ];
+          />
+        );
       })}
     </Pressable>
   );
