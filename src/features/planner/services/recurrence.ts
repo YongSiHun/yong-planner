@@ -16,17 +16,15 @@ export function occursOn(plan: RecurringPlan, date: string, holidays: HolidaySer
     return false;
   }
 
-  const isHoliday = applicableHoliday(plan, date, holidays);
   const usesHolidaysOnly = plan.holidayPolicy === 'only';
 
   if (usesHolidaysOnly) {
-    return isHoliday;
+    return holidays.isHoliday(date);
   }
 
   const isSelectedWeekday = plan.weekdays.includes(weekday(date));
-  const isExcludedHoliday = plan.holidayPolicy === 'exclude' && isHoliday;
 
-  return isSelectedWeekday && !isExcludedHoliday;
+  return isSelectedWeekday && (plan.holidayPolicy !== 'exclude' || !holidays.isHoliday(date));
 }
 
 function matchesException(
@@ -74,8 +72,4 @@ export function recurringEntry(
     content: timePrefix + title,
     sortKey: plan.id,
   };
-}
-
-function applicableHoliday(plan: RecurringPlan, date: string, holidays: HolidayService): boolean {
-  return plan.holidayPolicy !== 'include' && holidays.isHoliday(date);
 }

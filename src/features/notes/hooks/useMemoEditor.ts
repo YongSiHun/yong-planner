@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { showDialog, showDeleteDialog } from '../../../components/ui';
 import { memoCloseAction } from '../services/editor';
 import { memoFields } from '../services/memo';
@@ -9,6 +9,7 @@ import { useMemoActions } from './useMemoActions';
 import { useMemoHistory } from './useMemoHistory';
 
 export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
+  const draftId = useRef<string | null>(null);
   const actions = useMemoActions();
   const [editing, setEditing] = useState<Memo | null | undefined>();
   const { reset, ...history } = useMemoHistory();
@@ -21,6 +22,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     }
     const fields = memoFields(memo);
 
+    draftId.current = memo?.id ?? actions.createMemoId();
     setEditing(memo);
     reset(fields);
   }
@@ -66,7 +68,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     }
     // 디스크 저장이 성공한 뒤에만 닫아 실패 시 편집 내용을 유지한다.
     await run(async () => {
-      await actions.saveMemo(editing?.id ?? null, content, title);
+      await actions.saveMemo(draftId.current, content, title);
       resetEditor();
     });
   }

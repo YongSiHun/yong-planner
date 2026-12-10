@@ -1,3 +1,4 @@
+import { layout, screen } from '../../../components/ui/layout.styles';
 import Feather from '@expo/vector-icons/Feather';
 import { Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,8 +15,8 @@ export default function SearchScreen() {
   const { openResult } = useSearchNavigation();
 
   return (
-    <SafeAreaView style={styles.screen(theme)} edges={['left', 'right', 'bottom']}>
-      <View style={styles.frame}>
+    <SafeAreaView style={screen(theme)} edges={['left', 'right', 'bottom']}>
+      <View style={layout.page}>
         <View style={styles.searchBox}>
           <Input
             autoFocus

@@ -4,6 +4,7 @@ const { createModuleMock } = require('../support/mock-module.cjs');
 const { deleteConfirmation } = require('../../src/services/confirmation.ts');
 const hooks = createHookHarness();
 const mock = createModuleMock(require);
+let nextId = 0;
 let dialog, reported, deleted, restored, saved, fail, store;
 mock('react', hooks.react);
 mock('../../src/components/ui/index.tsx', {
@@ -20,6 +21,7 @@ mock('../../src/components/ui/index.tsx', {
 mock('../../src/stores/planner.ts', { usePlanner: (select) => select(store) });
 mock('../../src/features/notes/hooks/useMemoActions.ts', {
   useMemoActions: () => ({
+    createMemoId: () => 'draft-' + ++nextId,
     deleteMemos: async (ids) => {
       if (fail) throw Error('write failed');
       deleted = [...ids];
@@ -29,8 +31,8 @@ mock('../../src/features/notes/hooks/useMemoActions.ts', {
       restored = [...ids];
     },
     saveMemo: async (...args) => {
-      if (fail) throw Error('write failed');
       saved = args;
+      if (fail) throw Error('write failed');
     },
   }),
 });
@@ -233,4 +235,17 @@ test('memo history undoes title and body edits, redoes them, and clears redo aft
   render().open(store.data.memos[1]);
   assert.equal(render().canUndo, false);
   assert.equal(render().canRedo, false);
+});
+
+test('retrying a new memo reuses the ID from the failed write', async () => {
+  render().open(null);
+  render().setContent('draft');
+  fail = true;
+  await render().save();
+  const first = saved[0];
+  assert.ok(first);
+  fail = false;
+  await render().save();
+  assert.equal(saved[0], first);
+  assert.equal(render().editing, undefined);
 });

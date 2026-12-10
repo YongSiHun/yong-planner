@@ -11,12 +11,14 @@ mock('react', {
   useState: (value) => [value, () => {}],
 });
 mock('../../src/hooks/useKeyboardVisible.ts', { useKeyboardVisible: () => false });
+let windowWidth = 400;
+let insets = { top: 24, left: 0, right: 0 };
 mock('react-native', {
   BackHandler: {},
   StyleSheet: { create: (styles) => styles },
   Keyboard: { dismiss() {} },
   Modal: 'Modal',
-  useWindowDimensions: () => ({ width: 400 }),
+  useWindowDimensions: () => ({ width: windowWidth }),
   FlatList: 'FlatList',
   KeyboardAvoidingView: 'KeyboardAvoidingView',
   Platform: { OS: 'android' },
@@ -27,7 +29,7 @@ mock('react-native', {
 });
 mock('react-native-safe-area-context', {
   SafeAreaView: 'SafeAreaView',
-  useSafeAreaInsets: () => ({ top: 24, right: 0 }),
+  useSafeAreaInsets: () => insets,
 });
 mock('@expo/vector-icons/Feather', 'Feather');
 mock('expo-router', {
@@ -234,4 +236,24 @@ test('memo toolbar exposes two curved history arrows with independent enabled st
   find(tree, (node) => node.props?.accessibilityLabel === '다시 실행').props.onPress();
   assert.equal(undos, 1);
   assert.equal(redos, 1);
+});
+
+test('editor menu follows the safe header edge across narrow and wide windows', () => {
+  state = { ...initialState(), editing: { id: 'a' }, editorMenuOpen: true };
+  const { design } = require('../../src/components/ui/tokens.ts');
+  try {
+    for (const [width, left, right, edge] of [
+      [320, 0, 0, 0],
+      [844, 47, 21, 21],
+      [1366, 40, 10, 188],
+    ]) {
+      windowWidth = width;
+      insets = { top: 24, left, right };
+      const menu = find(expand(NotesScreen()), (node) => node.props?.accessibilityViewIsModal);
+      assert.equal(menu.props.style.right, edge + design.space.sm);
+    }
+  } finally {
+    windowWidth = 400;
+    insets = { top: 24, left: 0, right: 0 };
+  }
 });

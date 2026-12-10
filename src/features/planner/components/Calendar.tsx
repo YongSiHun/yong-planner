@@ -83,7 +83,14 @@ export function Calendar({ selected, onSelect }: CalendarProps) {
   const [month, setMonth] = useState(selected);
   const holidays = useHolidays();
   const dates = useMemo(() => monthDates(month), [month]);
-  const cells = [...Array<string | null>(weekday(dates[0]!)).fill(null), ...dates];
+  const weeks = useMemo(() => {
+    const offset = weekday(dates[0]!);
+    const count = Math.ceil((offset + dates.length) / 7);
+
+    return Array.from({ length: count }, (_, week) =>
+      Array.from({ length: 7 }, (_, day) => dates[week * 7 + day - offset] ?? null),
+    );
+  }, [dates]);
 
   function handleMonthChange(amount: number) {
     const next = safeShiftMonth(month, amount);
@@ -117,18 +124,20 @@ export function Calendar({ selected, onSelect }: CalendarProps) {
         ))}
       </View>
 
-      <View style={styles.calendarViewStyle3}>
-        {cells.map((date, index) => (
-          <CalendarCell
-            key={date ?? 'blank-' + index}
-            date={date}
-            index={index}
-            selected={selected}
-            onSelect={onSelect}
-            holidays={holidays}
-          />
-        ))}
-      </View>
+      {weeks.map((week, row) => (
+        <View key={row} style={styles.calendarViewStyle2}>
+          {week.map((date, index) => (
+            <CalendarCell
+              key={date ?? index}
+              date={date}
+              index={index}
+              selected={selected}
+              onSelect={onSelect}
+              holidays={holidays}
+            />
+          ))}
+        </View>
+      ))}
 
       <Button title="오늘" onPress={handleTodayPress} />
     </View>

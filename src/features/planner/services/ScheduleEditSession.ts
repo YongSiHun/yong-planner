@@ -1,4 +1,5 @@
-import { normalizeScheduleLineEndings, noteLengthError } from '../../../services/schedule';
+import { normalizeScheduleLineEndings } from '../../../services/schedule';
+import { dailyNoteLengthError } from './noteText';
 import { initialScheduleEdit, scheduleEditorValue } from './noteEditor';
 import { parseScheduleTimePrefix } from './time';
 
@@ -90,7 +91,7 @@ export class ScheduleEditSession {
     this.eventCount = count;
     const native = normalizeScheduleLineEndings(nativeText);
     const text = this.activeNativeText(native);
-    const error = noteLengthError(text);
+    const error = dailyNoteLengthError(scheduleEditorValue(text));
 
     if (error) {
       return { error };

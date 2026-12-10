@@ -1,3 +1,4 @@
+import { themedPage } from '../../../components/ui/layout.styles';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,7 +9,7 @@ import { BackupSettings } from '../components/BackupSettings';
 import { HolidayOverrides } from '../components/HolidayOverrides';
 import { ThemeSettings } from '../components/ThemeSettings';
 import { TimeFormatSettings } from '../components/TimeFormatSettings';
-import * as styles from './SettingsScreen.styles';
+import * as styles from '../../../components/ui/settings.styles';
 
 export default function SettingsScreen() {
   const theme = useTheme();
@@ -18,7 +19,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={layoutStyles.surface} edges={['left', 'right', 'bottom']}>
-      <ScrollView style={styles.page(theme)} contentContainerStyle={styles.content}>
+      <ScrollView style={themedPage(theme)} contentContainerStyle={styles.content}>
         {memoSettings ? (
           <>
             <Stack.Screen options={{ title: '메모 설정' }} />

@@ -3,7 +3,8 @@ import { design } from '../../../components/ui/tokens';
 import type { Theme } from '../../../components/ui/palette';
 
 export const weekdayHeadingViewStyle = {
-  width: '14.2857%',
+  flex: 1,
+  minWidth: 0,
   alignItems: 'center',
   paddingVertical: design.space.sm,
 } as const;
@@ -12,7 +13,7 @@ export function weekdayHeadingLabelStyle(color: string) {
   return { color } as const;
 }
 
-export const calendarDateViewStyle = { width: '14.2857%', padding: 1 } as const;
+export const calendarDateViewStyle = { flex: 1, minWidth: 0, padding: 1 } as const;
 
 export function calendarDateButtonStyle(isToday: boolean, theme: Theme) {
   return {
@@ -37,7 +38,7 @@ export function calendarDateViewStyle2(theme: Theme) {
   } as const;
 }
 
-export const calendarCellViewStyle = { width: '14.2857%' } as const;
+export const calendarCellViewStyle = { flex: 1, minWidth: 0 } as const;
 
 export const calendarViewStyle = [
   layoutStyles.row,
@@ -45,5 +46,3 @@ export const calendarViewStyle = [
 ] as const;
 
 export const calendarViewStyle2 = { flexDirection: 'row' } as const;
-
-export const calendarViewStyle3 = { flexDirection: 'row', flexWrap: 'wrap' } as const;

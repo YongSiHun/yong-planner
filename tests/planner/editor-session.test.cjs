@@ -67,3 +67,11 @@ test('pasting many empty separators does not create thousands of invisible chip 
   assert.equal(model.view().entries.length, 3);
   assert.equal(model.serialize(), '회의,,운동');
 });
+
+test('a time prefix and comma padding leave room for 255 content characters', () => {
+  const model = new ScheduleEditSession({ note: '' });
+  const body = '가'.repeat(255);
+  assert.equal(model.change('first, 09:30 ' + body, 1, 0).split, true);
+  assert.equal(model.serialize(), 'first,09:30 ' + body);
+  assert.ok(model.change('09:30 ' + body + 'x', 2, 0).error);
+});

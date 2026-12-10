@@ -1,7 +1,26 @@
 import type { PlannerData } from '../../features/planner/types';
+import { readDailyItem } from '../../services/backup/dailyValidation';
 import { validateData } from '../../services/backup';
 import { getDatabase, loadData, replaceData } from './planner';
 let previous: PlannerData | undefined;
+let previousInputMemos: PlannerData['memos'];
+
+// Only planner snapshots use this cache. External backups are always parsed afresh.
+const dailySnapshots = new WeakMap<object, ReturnType<typeof readDailyItem>>();
+
+function readPlannerDailyItem(value: unknown) {
+  const object = typeof value === 'object' && value !== null;
+  const cached = object ? dailySnapshots.get(value) : undefined;
+
+  if (cached) {
+    return cached;
+  }
+  const item = readDailyItem(value);
+
+  dailySnapshots.set(value as object, item);
+
+  return item;
+}
 
 // Diff: 삭제·변경 분리.
 async function synchronizeRows<T>(
@@ -11,10 +30,19 @@ async function synchronizeRows<T>(
   remove: (item: T) => Promise<unknown>,
   save: (item: T) => Promise<unknown>,
 ): Promise<void> {
-  const previousRows = new Map(before.map((item) => [key(item), JSON.stringify(item)]));
+  const unchanged = before === after;
+
+  if (unchanged) {
+    return;
+  }
+  const previousRows = new Map(before.map((item) => [key(item), item]));
   const currentKeys = new Set(after.map(key));
   const removed = before.filter((item) => !currentKeys.has(key(item)));
-  const changed = after.filter((item) => previousRows.get(key(item)) !== JSON.stringify(item));
+  const changed = after.filter((item) => {
+    const old = previousRows.get(key(item));
+
+    return old !== item && JSON.stringify(old) !== JSON.stringify(item);
+  });
 
   for (const item of removed) {
     await remove(item);
@@ -25,7 +53,11 @@ async function synchronizeRows<T>(
 }
 
 export async function persistData(input: PlannerData): Promise<void> {
-  const data = validateData(input);
+  // Planner edits replace the memo list whenever a memo changes.
+  const cached = input.memos && input.memos === previousInputMemos ? previous : undefined;
+  const data = cached
+    ? { ...validateData({ ...input, memos: [] }, readPlannerDailyItem), memos: cached.memos }
+    : validateData(input, readPlannerDailyItem);
   const db = await getDatabase();
   const before = previous ?? (await loadData());
 
@@ -127,8 +159,10 @@ export async function persistData(input: PlannerData): Promise<void> {
     }
   });
   previous = data;
+  previousInputMemos = input.memos;
 }
 export async function restoreData(data: PlannerData): Promise<void> {
   await replaceData(data);
   previous = data;
+  previousInputMemos = undefined;
 }

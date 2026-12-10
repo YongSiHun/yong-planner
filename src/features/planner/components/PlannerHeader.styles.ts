@@ -2,34 +2,17 @@ import { HEADER_HEIGHT } from '../../../components/navigation/AppHeader.styles';
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
 
-export function icon(
-  edge: 'left' | 'right' | undefined,
-  theme: Theme,
-  disabled: boolean,
-  feedback = true,
-) {
-  return ({ pressed }: import('react-native').PressableStateCallbackType) =>
-    ({
-      width: 36,
-      height: HEADER_HEIGHT,
-      alignItems: headerIconAlignment(edge),
-      paddingHorizontal: edge ? 6 : 0,
-      justifyContent: 'center',
-      borderRadius: design.radius.small,
-      backgroundColor: pressed && feedback ? theme.selected : 'transparent',
-      flexShrink: 0,
-      opacity: disabled ? 0.35 : 1,
-    }) as const;
-}
-
-export function header(theme: Theme) {
+export function icon(leading: boolean, disabled: boolean) {
   return {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: design.space.md,
-    paddingRight: 0,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.line,
+    width: 36,
+    height: HEADER_HEIGHT,
+    alignItems: leading ? 'flex-start' : 'center',
+    paddingHorizontal: leading ? 6 : 0,
+    justifyContent: 'center',
+    borderRadius: design.radius.small,
+    backgroundColor: 'transparent',
+    flexShrink: 0,
+    opacity: disabled ? 0.35 : 1,
   } as const;
 }
 
@@ -65,19 +48,4 @@ export function monthTitle(theme: Theme) {
     textAlign: 'center',
     fontVariant: ['tabular-nums'] as const,
   } as const;
-}
-
-export function plannerHeaderTextStyle3(theme: Theme) {
-  return {
-    fontSize: design.type.display,
-    lineHeight: design.lineHeights.display,
-    fontFamily: design.font.bold,
-    color: theme.muted,
-  } as const;
-}
-
-function headerIconAlignment(edge: 'left' | 'right' | undefined) {
-  const alignment = { left: 'flex-start', right: 'flex-end' } as const;
-
-  return edge ? alignment[edge] : 'center';
 }

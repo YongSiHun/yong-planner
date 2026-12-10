@@ -1,3 +1,4 @@
+import { themedPage } from '../../../components/ui/layout.styles';
 import { buttonLabelSize } from '../../../components/ui/settings.styles';
 import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -67,7 +68,7 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView style={layoutStyles.surface} edges={['left', 'right', 'bottom']}>
-      <ScrollView style={styles.screen(theme)} contentContainerStyle={styles.content}>
+      <ScrollView style={themedPage(theme)} contentContainerStyle={styles.content}>
         <View style={styles.displaySection}>
           <Label style={styles.heading}>표시</Label>
           <View style={styles.toggleGroup}>

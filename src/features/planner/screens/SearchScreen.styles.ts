@@ -1,12 +1,6 @@
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
 
-export const frame = {
-  flex: 1,
-  width: '100%',
-  maxWidth: design.layout.contentMaxWidth,
-  alignSelf: 'center',
-} as const;
 export const searchBox = { padding: design.layout.pagePadding } as const;
 export const list = { flexGrow: 1, paddingBottom: 32 } as const;
 export const empty = {
@@ -18,9 +12,6 @@ export const empty = {
 } as const;
 export const resultContent = { flex: 1, gap: 8 } as const;
 export const date = { fontSize: design.type.small } as const;
-export function screen(theme: Theme) {
-  return { flex: 1, backgroundColor: theme.bg } as const;
-}
 export function month(theme: Theme) {
   return {
     paddingHorizontal: design.layout.pagePadding,

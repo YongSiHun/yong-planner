@@ -1,5 +1,5 @@
 import { randomUUID } from 'expo-crypto';
-import { noteLengthError } from '../../../services/schedule';
+import { dailyNoteLengthError } from '../services/noteText';
 import { parseDate, validTime } from '../../../utils/date';
 import { timeChangeClearsAlarm, updateDailyAlarms } from '../services/alarms';
 import { applyDailyNote, finalizeDailyNote } from '../services/noteItems';
@@ -29,7 +29,7 @@ export function stageDailyNote(
 
 function dailyNoteChange(date: string, text: string, replaceTimes: boolean) {
   parseDate(date);
-  const error = noteLengthError(text);
+  const error = dailyNoteLengthError(text);
 
   if (error) {
     throw new Error(error);

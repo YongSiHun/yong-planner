@@ -7,13 +7,9 @@ import {
   heading as settingsHeading,
   divider as settingsDivider,
 } from '../../../components/ui/settings.styles';
-import { layout } from '../../../components/ui/layout.styles';
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
 
-export function screen(theme: Theme) {
-  return [layout.page, { backgroundColor: theme.bg } as const] as const;
-}
 export const content = settingsContent;
 export const displaySection = section;
 export const toggleGroup = { gap: design.space.xs } as const;

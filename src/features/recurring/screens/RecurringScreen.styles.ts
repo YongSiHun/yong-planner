@@ -13,10 +13,6 @@ export function recurringRowViewStyle(theme: Theme) {
 
 export const recurringRowButtonStyle = layoutStyles.textAction;
 
-export function recurringContentKeyboardAvoidingViewStyle(theme: Theme) {
-  return [layoutStyles.page, { backgroundColor: theme.bg } as const] as const;
-}
-
 export const recurringContentScrollViewContentContainerStyle = layoutStyles.pageContent;
 
 export const recurringContentLabelStyle = { fontSize: design.type.small } as const;

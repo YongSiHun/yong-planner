@@ -1,3 +1,4 @@
+import { layout, screen } from '../../../components/ui/layout.styles';
 import { useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
@@ -48,16 +49,13 @@ export default function PlannerScreen() {
   } = usePlannerScreen();
 
   return (
-    <KeyboardAvoidingView
-      style={styles.plannerScreenKeyboardAvoidingViewStyle(theme)}
-      behavior="padding"
-    >
-      <Pressable accessible={false} onPress={dismissSelection} style={styles.surface}>
+    <KeyboardAvoidingView style={screen(theme)} behavior="padding">
+      <Pressable accessible={false} onPress={dismissSelection} style={layout.surface}>
         <SafeAreaView
-          style={styles.plannerScreenSafeAreaViewStyle(theme)}
+          style={screen(theme)}
           edges={keyboardVisible ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
         >
-          <View style={styles.frame}>
+          <View style={layout.page}>
             <PlannerHeader
               month={month}
               onMonth={(amount) => {

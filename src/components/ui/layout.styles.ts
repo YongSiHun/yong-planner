@@ -1,3 +1,4 @@
+import type { Theme } from './palette';
 import { StyleSheet } from 'react-native';
 import { design } from './tokens';
 
@@ -13,3 +14,11 @@ export const layout = StyleSheet.create({
   section: { width: '100%', gap: design.space.sm },
   textAction: { alignItems: 'flex-start', paddingHorizontal: 0 },
 });
+
+export function screen(theme: Theme) {
+  return { flex: 1, backgroundColor: theme.bg } as const;
+}
+
+export function themedPage(theme: Theme) {
+  return [layout.page, { backgroundColor: theme.bg } as const] as const;
+}

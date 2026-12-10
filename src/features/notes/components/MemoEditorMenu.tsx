@@ -12,8 +12,9 @@ export function MemoEditorMenu({ state }: { state: MemoState }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const visible = state.editorMenuOpen && state.editing !== undefined;
+  const safeWidth = width - insets.left - insets.right;
   const right =
-    Math.max(insets.right, (width - design.layout.contentMaxWidth) / 2) + design.space.sm;
+    insets.right + Math.max(0, (safeWidth - design.layout.contentMaxWidth) / 2) + design.space.sm;
 
   if (!visible) {
     return null;

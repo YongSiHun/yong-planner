@@ -13,7 +13,7 @@ import { readRecurringPlan, readException } from './recurringValidation';
 import { readSettings, readOverride } from './settingsValidation';
 
 // 복사: 검증 필드만 반영.
-export function validateData(input: unknown): PlannerData {
+export function validateData(input: unknown, parseDailyItem = readDailyItem): PlannerData {
   const root = readRecord(input);
   const recurringPlans = readUniqueList(root.recurringPlans, readRecurringPlan, (plan) => plan.id);
   const recurringIds = new Set(recurringPlans.map((plan) => plan.id));
@@ -23,7 +23,7 @@ export function validateData(input: unknown): PlannerData {
 
   return {
     memos: readUniqueList(root.memos ?? [], readMemo, (memo) => memo.id),
-    dailyPlanItems: readUniqueList(root.dailyPlanItems, readDailyItem, (item) => item.id),
+    dailyPlanItems: readUniqueList(root.dailyPlanItems, parseDailyItem, (item) => item.id),
     recurringPlans,
     recurringPlanExceptions: readUniqueList(
       root.recurringPlanExceptions,

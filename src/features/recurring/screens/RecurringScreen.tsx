@@ -1,3 +1,4 @@
+import { themedPage } from '../../../components/ui/layout.styles';
 import { randomUUID } from 'expo-crypto';
 import { useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
@@ -88,7 +89,7 @@ function RecurringContent({ initialId }: { initialId?: string }) {
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={headerHeight}
-      style={styles.recurringContentKeyboardAvoidingViewStyle(theme)}
+      style={themedPage(theme)}
     >
       <ScrollView
         ref={scrollRef}

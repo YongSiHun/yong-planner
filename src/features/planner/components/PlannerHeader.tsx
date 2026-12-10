@@ -10,18 +10,14 @@ function HeaderIcon({
   children,
   onPress,
   disabled = false,
-  edge,
-  feedback = true,
+  leading = false,
 }: {
   label: string;
   children: React.ReactNode;
   onPress(): void;
   disabled?: boolean;
-  edge?: 'left' | 'right';
-  feedback?: boolean;
+  leading?: boolean;
 }) {
-  const theme = useTheme();
-
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,7 +28,7 @@ function HeaderIcon({
         Keyboard.dismiss();
         onPress();
       }}
-      style={styles.icon(edge, theme, disabled, feedback)}
+      style={styles.icon(leading, disabled)}
     >
       {children}
     </Pressable>
@@ -60,8 +56,7 @@ export function PlannerHeader({
     <HeaderBar>
       <View style={styles.navigation}>
         <HeaderIcon
-          edge="left"
-          feedback={false}
+          leading
           label="이전 달"
           disabled={month.startsWith('0001-01')}
           onPress={() => onMonth(-1)}
@@ -88,21 +83,20 @@ export function PlannerHeader({
           </Text>
         </Pressable>
         <HeaderIcon
-          feedback={false}
           label="다음 달"
           disabled={month.startsWith('9999-12')}
           onPress={() => onMonth(1)}
         >
-          <Text style={styles.plannerHeaderTextStyle3(theme)}>›</Text>
+          <Text style={styles.monthArrow(theme)}>›</Text>
         </HeaderIcon>
       </View>
-      <HeaderIcon feedback={false} label="일정 검색" onPress={onSearch}>
+      <HeaderIcon label="일정 검색" onPress={onSearch}>
         <Feather name="search" size={design.icon.header} color={theme.accent} />
       </HeaderIcon>
-      <HeaderIcon feedback={false} label="사용 가이드 열기" onPress={onGuide}>
+      <HeaderIcon label="사용 가이드 열기" onPress={onGuide}>
         <Feather name="help-circle" size={design.icon.header} color={theme.accent} />
       </HeaderIcon>
-      <HeaderIcon feedback={false} label="메뉴 열기" onPress={onMenu}>
+      <HeaderIcon label="메뉴 열기" onPress={onMenu}>
         <Feather name="menu" size={design.icon.header} color={theme.accent} />
       </HeaderIcon>
     </HeaderBar>

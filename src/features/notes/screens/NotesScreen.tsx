@@ -1,3 +1,4 @@
+import { layout, screen } from '../../../components/ui/layout.styles';
 import { Stack } from 'expo-router';
 import { KeyboardAvoidingView, View } from 'react-native';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
@@ -26,7 +27,7 @@ export default function NotesScreen() {
 
   return (
     <NotesViewport>
-      <View style={styles.frame}>
+      <View style={layout.page}>
         <NotesNavigation state={state} />
         <NotesHeader state={state} />
         <MemoEditorMenu state={state} />
@@ -66,9 +67,9 @@ function NotesViewport({ children }: { children: React.ReactNode }) {
   const keyboardVisible = useKeyboardVisible();
 
   return (
-    <KeyboardAvoidingView style={styles.screen(theme)} behavior="padding">
+    <KeyboardAvoidingView style={screen(theme)} behavior="padding">
       <SafeAreaView
-        style={styles.screen(theme)}
+        style={screen(theme)}
         edges={keyboardVisible ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
       >
         {children}

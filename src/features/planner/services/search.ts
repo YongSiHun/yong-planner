@@ -1,3 +1,4 @@
+import { dateKey } from '../../../utils/date';
 import { memoExpired } from '../../notes/services/trash';
 import { memoFields } from '../../notes/services/memo';
 import type { HolidayService } from '../../../services/holiday';
@@ -21,19 +22,54 @@ export interface SearchResult {
   endDate?: string | null;
 }
 
+const memoSearchTexts = new WeakMap<Memo, string>();
+
+function memoSearchText(memo: Memo): string {
+  const cached = memoSearchTexts.get(memo);
+  const hasCachedText = cached !== undefined;
+
+  if (hasCachedText) {
+    return cached;
+  }
+  const text = ((memo.title ?? '') + '\n' + memo.content).toLowerCase();
+
+  memoSearchTexts.set(memo, text);
+
+  return text;
+}
+
+// As a query grows, only earlier matches can still match. Their order is unchanged.
+const dailySearchCache = new WeakMap<
+  DailyPlanItem[],
+  { needle: string; results: SearchResult[] }
+>();
+
+function searchDaily(items: DailyPlanItem[], needle: string): SearchResult[] {
+  const previous = dailySearchCache.get(items);
+  const narrowing = previous !== undefined && needle.includes(previous.needle);
+  const matches = (item: { content: string }) => item.content.toLowerCase().includes(needle);
+  const results = narrowing
+    ? previous.results.filter(matches)
+    : items.filter(matches).map(dailyResult).sort(compareResults);
+
+  dailySearchCache.set(items, { needle, results });
+
+  return results;
+}
+
 export function searchPlans(
   data: PlannerData,
   query: string,
   holidays: HolidayService,
 ): SearchResult[] {
-  const needle = query.trim().toLocaleLowerCase('ko-KR');
+  const needle = query.trim().toLowerCase();
   const empty = needle.length === 0;
 
   if (empty) {
     return [];
   }
-  const matches = (text: string) => text.toLocaleLowerCase('ko-KR').includes(needle);
-  const daily = data.dailyPlanItems.filter((item) => matches(item.content)).map(dailyResult);
+  const matches = (text: string) => text.toLowerCase().includes(needle);
+  const daily = searchDaily(data.dailyPlanItems, needle);
   // A recurring series is one result with its full period, including open-ended series.
   const recurring = data.recurringPlans.filter((plan) => matches(plan.title)).map(recurringResult);
   const plans = new Map(data.recurringPlans.map((plan) => [plan.id, plan]));
@@ -42,10 +78,14 @@ export function searchPlans(
     .flatMap((exception) => exceptionResult(exception, plans, holidays));
 
   const memos: SearchResult[] = (data.memos ?? [])
-    .filter((memo) => !memoExpired(memo) && matches((memo.title ?? '') + '\n' + memo.content))
+    .filter((memo) => !memoExpired(memo) && memoSearchText(memo).includes(needle))
     .map(memoResult);
 
-  return [...daily, ...recurring, ...exceptions, ...memos].sort(compareResults);
+  const onlyDaily = recurring.length + exceptions.length + memos.length === 0;
+
+  return onlyDaily
+    ? [...daily]
+    : [...daily, ...recurring, ...exceptions, ...memos].sort(compareResults);
 }
 
 function memoResult(memo: Memo): SearchResult {
@@ -53,7 +93,7 @@ function memoResult(memo: Memo): SearchResult {
 
   return {
     key: 'memo:' + memo.id,
-    date: memo.updatedAt.slice(0, 10),
+    date: dateKey(new Date(memo.updatedAt)),
     content: [fields.title, fields.body].filter(Boolean).join('\n'),
     time: null,
     kind: memo.deletedAt ? 'trash' : 'memo',

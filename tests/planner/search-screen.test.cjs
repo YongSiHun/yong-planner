@@ -7,6 +7,7 @@ const mock = createModuleMock(require);
 let routes, state, params;
 mock('react', hooks.react);
 mock('react-native', {
+  StyleSheet: { create: (styles) => styles },
   Keyboard: { dismiss() {} },
   Pressable: 'Pressable',
   SectionList: 'SectionList',

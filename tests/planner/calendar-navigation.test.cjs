@@ -84,3 +84,23 @@ test('marked dates open date information and copy mode keeps date selection prio
   DayDate({ ...props, holidayName: null }).props.onPress();
   assert.deepEqual(calls, []);
 });
+
+test('calendar keeps seven aligned cells in every week of four-, five- and six-week months', () => {
+  const { Calendar } = require('../../src/features/planner/components/Calendar.tsx');
+  for (const [selected, count, days] of [
+    ['2026-02-01', 4, 28],
+    ['2026-04-01', 5, 30],
+    ['2026-08-01', 6, 31],
+  ]) {
+    hooks.reset();
+    const calendar = hooks.render(() => Calendar({ selected, onSelect() {} }));
+    const rows = calendar.props.children[2];
+    assert.equal(rows.length, count);
+    const dates = rows.flatMap((row) => {
+      assert.equal(row.props.children.length, 7);
+      return row.props.children.map((cell) => cell.props.date);
+    });
+    assert.equal(dates.indexOf(selected), new Date(selected + 'T12:00:00').getDay());
+    assert.equal(dates.filter(Boolean).length, days);
+  }
+});

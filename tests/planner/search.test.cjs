@@ -114,3 +114,28 @@ test('search matches memo titles and bodies, including restorable trash but excl
   const section = groupSearchResults(results).find((section) => section.month === '메모');
   assert.equal(section.data.length, 3);
 });
+
+test('memo search displays the local edit date across the UTC midnight boundary', () => {
+  const originalZone = process.env.TZ;
+  try {
+    process.env.TZ = 'Asia/Seoul';
+    const data = emptyData();
+    data.memos = [{ id: 'night', content: 'meeting', updatedAt: '2026-12-09T16:00:00Z' }];
+    assert.equal(searchPlans(data, 'meeting', holidays)[0].date, '2026-12-10');
+  } finally {
+    if (originalZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalZone;
+  }
+});
+
+test('daily search can narrow, broaden and follow an edited snapshot', () => {
+  const data = fixture();
+  const ids = (query) => searchPlans(data, query, holidays).map((item) => item.key);
+  const all = ids('project');
+  assert.deepEqual(ids('project 다음'), ['daily:next']);
+  assert.deepEqual(ids('project'), all);
+  data.dailyPlanItems = data.dailyPlanItems.map((item) =>
+    item.id === 'next' ? { ...item, content: 'updated' } : item,
+  );
+  assert.deepEqual(ids('updated'), ['daily:next']);
+});

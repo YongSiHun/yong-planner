@@ -1,3 +1,4 @@
+import { noteLengthError, scheduleLengthError } from '../../../services/schedule';
 import { parseScheduleTimePrefix } from './time';
 
 export const NOTE_SEPARATOR = ',';
@@ -7,6 +8,20 @@ export function splitNote(text: string): string[] {
   const isEmpty = text.length === 0;
 
   return isEmpty ? [] : text.split(NOTE_SEPARATOR);
+}
+
+export function dailyNoteLengthError(text: string): string | null {
+  const error = noteLengthError(text);
+
+  if (error) {
+    const oversized = splitNote(text).some((part) =>
+      scheduleLengthError(parseScheduleTimePrefix(part).content),
+    );
+
+    return oversized ? error : null;
+  }
+
+  return null;
 }
 
 export function noteEditText(note: string, times: readonly (string | null)[]): string {
