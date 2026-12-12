@@ -2,7 +2,7 @@ const { hooks } = require('../support/planner.cjs');
 const { assert, test } = require('../support/test.cjs');
 const {
   React,
-  SelectionBar,
+  renderSelectionBar,
   applyDailyNote,
   find,
   renderSelection,
@@ -54,14 +54,13 @@ test('time modal applies mixed selected times without an overwrite notice', () =
   );
   renderSelection().toggle('2026-11-08', 0, true);
   renderSelection().toggle('2026-11-08', 1);
-  renderSelection().openTime();
+  const button = (title) =>
+    find(renderSelectionBar(), (node) => node.type === 'Button' && node.props.title === title);
+  button('시간·알람').props.onPress();
+  const timeButton = button('시간 설정');
+  assert.equal(timeButton.props.disabled, false);
+  timeButton.props.onPress();
   const selection = renderSelection();
-  const bar = SelectionBar({ count: 2, onTime: selection.openTime });
-  const timeButton = find(
-    bar,
-    (node) => node.type?.name === 'SheetAction' && node.props.title === '시간 설정',
-  );
-  assert.notEqual(timeButton.props.disabled, true);
   hooks.reset();
   hooks.beginRender();
   const dialog = TimePicker({
@@ -153,8 +152,10 @@ test('time and alarm dialogs keep controls fixed and scroll only the schedule pr
         find(list, (node) => node.props?.accessibilityLabel === '시'),
         undefined,
       );
-      assert.ok(find(controls, (node) => node.props?.accessibilityLabel === '시'));
-      assert.ok(find(controls, (node) => node.props?.accessibilityLabel === '분'));
+      for (const name of ['시', '분']) {
+        const field = find(controls, (node) => node.props?.accessibilityLabel === name);
+        assert.equal(field?.props.shape, 'pill');
+      }
       assert.ok(
         find(
           list,
@@ -203,7 +204,7 @@ test('time modal warns below the title only when the chosen time would clear an 
   assert.equal(notice.props.style.fontSize, 13);
   assert.equal(dialog.props.scrollable, false);
   const alarmNotice = render(true).props.headerNotice;
-  assert.equal(alarmNotice.props.children, '설정한 시간으로 알람이 일괄로 설정돼요');
+  assert.equal(alarmNotice.props.children, '선택한 일정의 시간과 알람을 함께 설정해요.');
   assert.deepEqual(alarmNotice.props.style, notice.props.style);
   find(dialog, (node) => node.props?.accessibilityLabel === '분').props.onChangeText('00');
   assert.equal(render().props.headerNotice, null);

@@ -36,6 +36,7 @@ export class ScheduleEditSession {
   private committedPrefix = '';
   private nextKey = 0;
 
+  // 처음 선택된 일정과 편집 항목의 안정된 키 구성.
   constructor(options: ScheduleEditOptions) {
     const initial = initialScheduleEdit(
       options.note,
@@ -60,28 +61,34 @@ export class ScheduleEditSession {
     this.draft = initial.text;
   }
 
+  // 현재 칩 목록과 활성 입력 세션 반환.
   view(): EditorSnapshot {
     return this.snapshot;
   }
 
+  // 네이티브 입력에서 검증된 최신 초안 반환.
   text(): string {
     return this.draft;
   }
 
+  // 이벤트가 현재 편집 세션에 속하는지 확인.
   isCurrent(session: number): boolean {
     return session === this.snapshot.session;
   }
 
+  // 활성 초안을 포함한 날짜 일정 문자열 생성.
   serialize(): string {
     return this.snapshot.entries
       .map((entry, index) => (index === this.snapshot.active ? this.draft : entry.content))
       .join(',');
   }
 
+  // 분할 후 수신되는 이전 네이티브 접두사 해제.
   releaseNativePrefix() {
     this.committedPrefix = '';
   }
 
+  // 입력 이벤트 순서와 길이를 검증하고 분할 여부 결정.
   change(nativeText: string, count: number, session: number): EditorChange {
     const stale = !this.isCurrent(session) || count <= this.eventCount;
 
@@ -109,6 +116,7 @@ export class ScheduleEditSession {
     return { text, split: false };
   }
 
+  // 지정한 칩을 활성화하거나 편집 위치에 새 칩 추가.
   activate(target: number, insert = false): boolean {
     const same = !insert && target === this.snapshot.active;
 
@@ -148,6 +156,7 @@ export class ScheduleEditSession {
     return native;
   }
 
+  // 쉼표로 확정된 칩과 남은 입력 항목 구성.
   private split(parts: string[]) {
     const { entries, active } = this.snapshot;
     const source = entries[active]!;
@@ -161,6 +170,7 @@ export class ScheduleEditSession {
     this.transition(next, active + replacements.length - 1);
   }
 
+  // 새 편집 항목 참조와 활성 입력으로 스냅샷 전환.
   private transition(
     entries: readonly EditorEntry[],
     active: number,
@@ -170,6 +180,7 @@ export class ScheduleEditSession {
     this.snapshot = { entries, active, session, text: this.draft };
   }
 
+  // 편집 항목을 확정하고 알람 시간의 일치 여부 반영.
   private commit(entry: EditorEntry, content: string): EditorEntry {
     const sameTime =
       parseScheduleTimePrefix(entry.content).time === parseScheduleTimePrefix(content).time;
@@ -177,6 +188,7 @@ export class ScheduleEditSession {
     return { ...entry, content, alarm: entry.alarm && sameTime };
   }
 
+  // 새 편집 칩에 고유 키와 표시 속성 부여.
   private entry(content: string, important = false, alarm = false): EditorEntry {
     return { key: this.nextKey++, content, important, alarm };
   }

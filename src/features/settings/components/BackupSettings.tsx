@@ -3,6 +3,7 @@ import { usePlanner } from '../../../stores/planner';
 import { useBackupState } from '../hooks/useBackupState';
 import { BackupSection } from './BackupSection';
 
+// 전체 백업·복원 동작과 도움말 표시.
 export function BackupSettings() {
   const actions = useBackupState();
   const isRestoring = usePlanner((state) => state.restoring);
@@ -12,26 +13,21 @@ export function BackupSettings() {
     <BackupSection
       disabled={isDisabled}
       title="데이터 백업 · 복원"
-      helpTitle="데이터 백업 방법"
+      helpTitle="백업과 복원 도움말"
       restoreLabel="JSON / ZIP 파일로 복원"
       backupLabel={actions.isBusy ? '처리 중…' : '전체 데이터 백업 (ZIP)'}
-      description="JSON은 월별 일정 또는 메모 복원, ZIP은 전체 데이터 복원입니다."
+      description="월별 일정과 메모는 JSON, 전체 데이터는 ZIP으로 복원할 수 있어요."
       onRestore={actions.handleRestore}
       onBackup={actions.handleBackup}
     >
-      <Label>1. 달력에서 백업할 월을 선택하세요.</Label>
-      <Label>2. 메뉴 → 내보내기 → JSON 파일 공유로 저장하세요.</Label>
-      <Label>메모는 전체 데이터 백업에 함께 저장됩니다.</Label>
       <Label>
-        전체 데이터 백업은 일정·메모·설정을 ZIP으로 저장합니다. 데이터가 많으면 시간이 오래 걸릴 수
-        있습니다.
+        월별 일정은 원하는 달에서 메뉴 → 이 달 일정 내보내기 → JSON 백업 공유를 선택하세요.
       </Label>
+      <Label>전체 백업 ZIP에는 일정, 반복 규칙, 메모와 설정이 들어 있어요.</Label>
       <Label>
-        파일이 보이지 않으면 파일 선택기의 탐색 메뉴에서 다운로드, 기기 저장 공간 또는 연결된
-        클라우드를 선택하세요. 클라우드 파일은 먼저 내려받아 주세요. 접근이 제한된 폴더의 백업은
-        다운로드(Android) 또는 파일 앱의 나의 iPhone/iPad·iCloud Drive(iOS)로 옮겨 주세요.
+        파일이 보이지 않으면 먼저 기기에 내려받고 다운로드 폴더나 파일 앱에서 찾아보세요.
       </Label>
-      <Label>ZIP 전체 복원은 현재의 모든 데이터를 덮어씁니다.</Label>
+      <Label>전체 복원을 하면 현재의 일정, 메모와 설정이 백업 내용으로 교체돼요.</Label>
     </BackupSection>
   );
 }

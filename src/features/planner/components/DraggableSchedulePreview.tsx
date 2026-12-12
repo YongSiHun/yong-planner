@@ -1,4 +1,6 @@
+import { useMemo, useRef, type ComponentRef } from 'react';
 import type { MonthDropLayout } from '../services/dragGeometry';
+import { NOTE_SEPARATOR } from '../services/noteText';
 import { Animated, View } from 'react-native';
 import { useTheme } from '../../../components/ui';
 import { useChipDrag } from '../hooks/useChipDrag';
@@ -12,30 +14,43 @@ type DraggablePreviewProps = SchedulePreviewProps & {
   dropLayout: MonthDropLayout;
   rowPadding: number;
   onScrollLock?(locked: boolean): void;
+  onDragChange(dragging: boolean): void;
 };
 
+// 일정 미리보기에 드래그 칩과 삽입선을 표시.
 export function DraggableSchedulePreview({
   onMove,
   onScrollLock,
+  onDragChange,
   dropLayout,
   rowPadding,
   ...props
 }: DraggablePreviewProps) {
   const theme = useTheme();
-  const drag = useChipDrag(
+  const surface = useRef<ComponentRef<typeof View>>(null);
+  const chips = useMemo(() => (props.note ? props.note.split(NOTE_SEPARATOR) : []), [props.note]);
+  const drag = useChipDrag({
+    date: props.date,
+    count: chips.length,
+    surface,
     onMove,
-    props.note.trim() ? props.note.split(',').length : 0,
-    props.date,
     onScrollLock,
+    onDragChange,
     dropLayout,
     rowPadding,
-  );
+  });
   const index = drag.index;
   const box = drag.box;
   const hasOverlay = index !== null && box !== undefined;
 
   return (
-    <View {...drag.handlers} onTouchEnd={drag.releaseArm} onTouchCancel={drag.cancel}>
+    <View
+      ref={surface}
+      collapsable={false}
+      {...drag.handlers}
+      onTouchEnd={drag.releaseArm}
+      onTouchCancel={drag.cancel}
+    >
       <SchedulePreview
         {...props}
         onArm={drag.arm}
@@ -46,17 +61,17 @@ export function DraggableSchedulePreview({
             <>
               <Animated.View
                 pointerEvents="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
                 style={styles.overlay(box, drag.offset.getTranslateTransform())}
               >
                 <ScheduleChip
-                  content={props.note.split(',')[index]!}
+                  content={chips[index] ?? ''}
                   important={props.noteImportant?.[index]}
                   alarm={props.noteAlarms?.[index]}
                   time={props.noteTimes?.[index]}
                   timeFormat={props.timeFormat}
                   selected={props.selectedIndexes?.has(index)}
-                  onPress={noop}
-                  onLongPress={noop}
                 />
               </Animated.View>
               <Animated.View
@@ -74,5 +89,3 @@ export function DraggableSchedulePreview({
     </View>
   );
 }
-
-function noop() {}

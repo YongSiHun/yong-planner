@@ -2,6 +2,7 @@ import { scheduleLengthError } from '../../../services/schedule';
 import { parseDate } from '../../../utils/date';
 import { monthSelection } from '../../planner/services/monthSelection';
 
+// 연·월·일 입력을 검증된 날짜로 조합.
 export function holidayDateSelection(value: string): { date: string | null; error: string | null } {
   const parts = value.split('-');
   const validParts = parts.length === 3;
@@ -27,12 +28,14 @@ export function holidayDateSelection(value: string): { date: string | null; erro
   }
 }
 
+// 입력 월에 맞춰 날짜 범위 검증.
 function dayError(value: string): string | null {
   const valid = /^\d{1,2}$/.test(value) && Number(value) >= 1 && Number(value) <= 31;
 
   return valid ? null : '일은 1~31 사이의 정수로 입력해 주세요.';
 }
 
+// 수동 공휴일 이름의 길이와 공백 검증.
 export function holidayNameError(value: string): string | null {
   const blank = value.length > 0 && value.trim().length === 0;
 

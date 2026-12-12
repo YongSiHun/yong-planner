@@ -11,6 +11,7 @@ export const period = { minWidth: design.touchTarget, paddingHorizontal: 0 } as 
 
 export const timePickerViewStyle2 = {
   flexDirection: 'row',
+  flexWrap: 'wrap',
   flexShrink: 0,
   alignItems: 'center',
   gap: design.space.md,
@@ -18,14 +19,21 @@ export const timePickerViewStyle2 = {
   paddingBottom: 0,
 } as const;
 
-export const timePickerViewStyle3 = { flex: 1, minWidth: 0 } as const;
+export const clockFields = {
+  flex: 1,
+  minWidth: 144,
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: design.space.sm,
+} as const;
+
+export const timeField = { flex: 1, minWidth: 0 } as const;
 
 export const timePickerInputStyle = {
   textAlign: 'center',
   fontSize: design.type.action,
   lineHeight: design.lineHeights.action,
   fontFamily: design.font.medium,
-  minHeight: design.touchTarget,
   paddingHorizontal: design.space.sm,
   paddingVertical: design.space.sm,
 } as const;
@@ -44,6 +52,7 @@ export const footer = {
 } as const;
 export const clearSlot = { flexGrow: 1, flexDirection: 'row' } as const;
 
+// 시간 설정 대상 미리보기의 크기와 배경 설정.
 export function preview(theme: Theme) {
   return {
     marginTop: design.space.sm,
@@ -66,6 +75,7 @@ export const previewScroll = {
 
 export const previewContent = { paddingRight: design.space.sm } as const;
 
+// 알람 설정 안내에 강조 색상 지정.
 export function alarmNotice(theme: Theme) {
   return {
     color: theme.red,

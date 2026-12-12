@@ -26,6 +26,7 @@ export interface MigrationDatabase {
   withTransactionAsync(task: () => Promise<void>): Promise<void>;
 }
 
+// SQLite 스키마를 현재 버전으로 갱신.
 export async function migrate(db: MigrationDatabase): Promise<void> {
   await db.execAsync(
     'PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;',
@@ -71,6 +72,7 @@ export async function migrate(db: MigrationDatabase): Promise<void> {
   });
 }
 
+// 이전 스키마에 알람 필드 추가.
 async function migrateAlarm(db: MigrationDatabase, version: number) {
   const needsAlarm = version < 5;
 

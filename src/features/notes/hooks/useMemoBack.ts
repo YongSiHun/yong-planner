@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { BackHandler, Keyboard } from 'react-native';
 import type { MemoState } from '../types/presentation';
 
+// 메모 화면에 상태별 뒤로 가기 연결.
 export function useMemoBack({
   editing,
   selecting,
@@ -19,6 +20,7 @@ export function useMemoBack({
       if (!active) {
         return;
       }
+      // 현재 상태에서 처리 가능한 뒤로 가기 실행.
       const back = () => {
         const keyboardOpen = Keyboard.isVisible();
 
@@ -38,6 +40,7 @@ export function useMemoBack({
   );
 }
 
+// 편집·메뉴·선택 상태에 맞춰 뒤로 가기 처리.
 function handleNotesBack(
   editorOpen: boolean,
   selecting: boolean,

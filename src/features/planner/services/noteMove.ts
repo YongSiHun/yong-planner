@@ -2,6 +2,7 @@ import { hasCopyConflict } from './copyTargets';
 import type { PlannerData } from '../types';
 import { dailyNoteItems, mergeNoteOrder } from './note';
 
+// 하루 일정 한 개를 표시 순서에서 이동.
 export function moveDailyNote(
   data: PlannerData,
   date: string,
@@ -38,6 +39,7 @@ export function moveDailyNote(
   };
 }
 
+// 선택한 일정 묶음을 순서를 보존해 이동.
 export function moveSelectedNotes(
   data: PlannerData,
   selected: ReadonlySet<string>,
@@ -78,6 +80,7 @@ export function moveSelectedNotes(
   );
 }
 
+// 드롭 날짜와 삽입 경계의 유효성을 검증.
 function validateMoveDestination(data: PlannerData, incoming: ReadonlySet<string>, date: string) {
   const conflict = incoming.size > 0 && hasCopyConflict(data, incoming, date);
 
@@ -86,6 +89,7 @@ function validateMoveDestination(data: PlannerData, incoming: ReadonlySet<string
   }
 }
 
+// 이동한 일정과 날짜별 표시 순서를 스냅샷에 적용.
 function applyGroupMove(
   data: PlannerData,
   date: string,
@@ -115,6 +119,7 @@ function applyGroupMove(
   };
 }
 
+// 순서 인덱스가 허용 범위에 있는지 확인.
 function validPosition(value: number, maximum: number): boolean {
   return Number.isInteger(value) && value >= 0 && value <= maximum;
 }

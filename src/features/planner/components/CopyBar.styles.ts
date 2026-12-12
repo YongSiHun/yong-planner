@@ -1,39 +1,26 @@
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
 
-export function copyBarViewStyle(theme: Theme) {
+// 복사·이동 도구 모음 배경과 여백 설정.
+export function container(theme: Theme) {
   return {
-    paddingHorizontal: design.space.sm,
-    paddingVertical: design.space.sm,
+    padding: design.space.md,
     backgroundColor: theme.bg,
     borderTopWidth: 1,
     borderTopColor: theme.line,
-    gap: design.space.sm,
+    gap: design.space.xs,
   } as const;
 }
 
-export const copyBarViewStyle2 = {
+export const heading = { fontFamily: design.font.bold } as const;
+export const actions = {
   flexDirection: 'row',
-  alignItems: 'center',
+  flexWrap: 'wrap',
+  justifyContent: 'flex-end',
   gap: design.space.sm,
 } as const;
 
-export function copyBarTextStyle(theme: Theme) {
-  return {
-    flex: 1,
-    minWidth: 0,
-    fontFamily: design.font.medium,
-    color: theme.text,
-    fontSize: design.type.small,
-    lineHeight: design.lineHeights.small,
-  } as const;
-}
-
-export const copyBarLabelStyle = {
-  fontSize: design.type.small,
-  lineHeight: design.lineHeights.small,
-} as const;
-
-export function copyBarButtonStyle(theme: Theme) {
+// 적용 버튼의 폭과 정렬 설정.
+export function apply(theme: Theme) {
   return { backgroundColor: theme.accent } as const;
 }

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Keyboard } from 'react-native';
-import { report, showDialog } from '../../../components/ui';
+import { report, showToast } from '../../../components/ui';
 import type { ExportFormat } from '../../../services/export/types';
 import { usePlanner } from '../../../stores/planner';
 import { usePlannerEditing } from '../../../stores/plannerEditing';
@@ -13,6 +13,7 @@ import { useNotificationDate } from './useNotificationDate';
 import { useSearchDate } from './useSearchDate';
 import { useExportActions } from './useExportActions';
 import { useHolidays } from './useHolidays';
+import { useAsyncOperation } from '../../../hooks/useAsyncOperation';
 import { useInlineKeyboard } from '../../../hooks/useInlineKeyboard';
 import { useMonthNavigation } from './useMonthNavigation';
 import { useNoteSelection } from './useNoteSelection';
@@ -21,10 +22,12 @@ import { usePlannerGuide } from './usePlannerGuide';
 import { useExitBack } from '../../../hooks/useExitBack';
 import { useToday } from './useToday';
 
+// 플래너 화면의 이동·입력·선택·메뉴 상태 조합.
 export function usePlannerScreen() {
   const timeFormat = usePlanner((state) => state.data.settings.timeFormat ?? '24h');
   const { flush } = usePlannerActions();
   const { exportMonth } = useExportActions();
+  const { busy: exporting, run: runExport } = useAsyncOperation();
   const error = usePlanner((state) => state.error);
   const currentDate = useToday();
   const holidays = useHolidays();
@@ -39,6 +42,7 @@ export function usePlannerScreen() {
     handleViewportLayout,
   } = useMonthNavigation();
 
+  // 드래그 중 네이티브 스크롤을 잠그거나 복구.
   const handleChipScrollLock = useCallback(
     (locked: boolean) => {
       scrollRef.current?.setNativeProps({ scrollEnabled: !locked });
@@ -57,12 +61,14 @@ export function usePlannerScreen() {
   useFocusEffect(useCallback(() => closePlannerEditor, [closePlannerEditor]));
   const [menu, setMenu] = useState<PlannerMenuType | null>(null);
   const dates = useMemo(() => monthDates(month), [month]);
+  // 일정 선택을 시작하며 입력 편집 종료.
   const beginSelection = useCallback(() => {
     Keyboard.dismiss();
     closePlannerEditor();
   }, [closePlannerEditor]);
   const selection = useNoteSelection(beginSelection);
-  const { clear: clearSelection } = selection;
+  const { clear: clearSelection, setActionGroup } = selection;
+  // 뒤로 갈 때 편집·메뉴·선택을 순서대로 닫음.
   const handleBack = useCallback(() => {
     const editing = usePlannerEditing.getState().date !== null;
 
@@ -72,7 +78,14 @@ export function usePlannerScreen() {
       return true;
     }
     const selected = useNoteSelectionStore.getState();
+    const groupOpen = selected.actionGroup !== null;
     const hasSelection = selected.active || selected.copyId !== null;
+
+    if (groupOpen) {
+      setActionGroup(null);
+
+      return true;
+    }
 
     if (hasSelection) {
       clearSelection();
@@ -81,9 +94,10 @@ export function usePlannerScreen() {
     }
 
     return false;
-  }, [clearSelection, closePlannerEditor]);
+  }, [clearSelection, closePlannerEditor, setActionGroup]);
 
   useExitBack(handleBack);
+  // 화면 여백 동작으로 선택 상태 초기화.
   const dismissSelection = useCallback(() => {
     Keyboard.dismiss();
     const active = useNoteSelectionStore.getState().active;
@@ -93,30 +107,29 @@ export function usePlannerScreen() {
     }
   }, [clearSelection]);
 
+  // 실패한 플래너 저장 다시 실행.
   function handleRetrySave() {
     void flush().catch(report);
   }
 
+  // 현재 날짜로 플래너 이동.
   function handleToday() {
     Keyboard.dismiss();
     selection.clear();
     showDate(today());
   }
 
-  async function handleExport(format: ExportFormat) {
-    try {
-      await exportMonth(month, format);
+  // 선택한 월 형식을 비동기로 내보내고 결과 안내.
+  function handleExport(format: ExportFormat) {
+    return runExport(async () => {
       setMenu(null);
-      const isClipboard = format === 'clipboard';
+      await exportMonth(month, format);
+      const copied = format === 'clipboard';
 
-      if (isClipboard) {
-        showDialog('복사 완료', '이번 달 계획을 클립보드에 복사했습니다.', undefined, {
-          dismissOnPress: true,
-        });
+      if (copied) {
+        showToast('이 달 일정을 복사했어요.');
       }
-    } catch (error) {
-      report(error);
-    }
+    });
   }
 
   return {
@@ -143,6 +156,7 @@ export function usePlannerScreen() {
     closePlannerEditor,
     menu,
     setMenu,
+    exporting,
     dates,
     selection,
     dismissSelection,

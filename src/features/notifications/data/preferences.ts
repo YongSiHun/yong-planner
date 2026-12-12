@@ -2,6 +2,7 @@ import storage from 'expo-sqlite/kv-store';
 import { defaultNotificationPreferences, type NotificationPreferences } from '../types';
 const KEY = 'notification-preferences-v1';
 
+// 기기 저장소에서 알림 설정 읽기.
 export async function loadNotificationPreferences(): Promise<NotificationPreferences> {
   const raw = await storage.getItem(KEY);
   const absent = raw === null;
@@ -21,6 +22,7 @@ export async function loadNotificationPreferences(): Promise<NotificationPrefere
   };
 }
 
+// 저장된 알림 설정 구조 검증.
 function readRecord(raw: string): Record<string, unknown> {
   try {
     const value: unknown = JSON.parse(raw);
@@ -32,12 +34,14 @@ function readRecord(raw: string): Record<string, unknown> {
   }
 }
 
+// 알림 설정을 기기에 저장.
 export async function saveNotificationPreferences(value: NotificationPreferences): Promise<void> {
   await storage.setItem(KEY, JSON.stringify(value));
 }
 
 const STARTUP_KEY = 'notification-startup-requested-v1';
 
+// 최초 알림 권한 요청 여부를 기록.
 export async function claimStartupPermissionRequest(): Promise<boolean> {
   const requested = await storage.getItem(STARTUP_KEY);
 

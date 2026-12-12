@@ -5,6 +5,7 @@ import { MemoRow } from './MemoRow';
 import type { MemoListModel } from '../types/presentation';
 import * as styles from './MemoList.styles';
 
+// 메모 목록과 추가 버튼 또는 선택 동작 표시.
 export function MemoList({ state }: { state: MemoListModel }) {
   return (
     <Pressable accessible={false} onPress={state.cancelSelection} style={styles.page}>
@@ -16,7 +17,7 @@ export function MemoList({ state }: { state: MemoListModel }) {
           selecting: state.selecting,
           disabled: state.disabled,
         }}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={styles.listContent(!state.trashOpen && !state.selecting)}
         renderItem={({ item }) => <MemoRow memo={item} state={state} />}
         ListEmptyComponent={<EmptyMemos trashOpen={state.trashOpen} />}
         ListFooterComponent={
@@ -30,6 +31,7 @@ export function MemoList({ state }: { state: MemoListModel }) {
   );
 }
 
+// 새 메모를 여는 하단 버튼 표시.
 function MemoAddButton({ state }: { state: MemoListModel }) {
   const theme = useTheme();
 
@@ -53,6 +55,7 @@ function MemoAddButton({ state }: { state: MemoListModel }) {
   );
 }
 
+// 선택 모드의 일괄 동작 표시.
 function MemoSelectionActions({ state }: { state: MemoListModel }) {
   const theme = useTheme();
   const selecting = state.selecting;
@@ -76,6 +79,7 @@ function MemoSelectionActions({ state }: { state: MemoListModel }) {
   );
 }
 
+// 목록의 선택 동작 하나를 버튼으로 표시.
 function MemoSelectionButton({
   state,
   disabled,
@@ -106,10 +110,21 @@ function MemoSelectionButton({
       style={styles.deleteAction(disabled)}
     >
       <Feather name={icon} size={design.icon.header} color={color} />
+      <Label style={styles.selectionLabel(color)}>{selectionLabel(restore, state.trashOpen)}</Label>
     </Pressable>
   );
 }
 
+// 현재 선택된 메모 수를 표시 문구로 변환.
+function selectionLabel(restore: boolean, trashOpen: boolean) {
+  if (restore) {
+    return '복구';
+  }
+
+  return trashOpen ? '영구 삭제' : '삭제';
+}
+
+// 메모나 휴지통이 비었을 때 안내 표시.
 function EmptyMemos({ trashOpen }: { trashOpen: boolean }) {
   const theme = useTheme();
 
@@ -117,7 +132,7 @@ function EmptyMemos({ trashOpen }: { trashOpen: boolean }) {
     <View style={styles.empty}>
       <Feather name="file-text" size={44} color={theme.muted} />
       <Label style={styles.emptyTitle}>
-        {trashOpen ? '휴지통이 비어 있어요' : '아직 메모가 없어요'}
+        {trashOpen ? '휴지통이 비어 있어요.' : '+ 버튼을 눌러 메모를 추가하세요.'}
       </Label>
     </View>
   );

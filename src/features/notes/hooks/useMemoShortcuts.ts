@@ -13,6 +13,7 @@ export function useMemoShortcuts({ editing, disabled, undo, redo }: MemoShortcut
     if (inactive) {
       return;
     }
+    // 메모 편집 단축키의 대상 명령 실행.
     const onKeyDown = (event: KeyboardEvent) => {
       const action = shortcutAction(event);
       const shouldUndo = action === 'undo';
@@ -34,6 +35,7 @@ export function useMemoShortcuts({ editing, disabled, undo, redo }: MemoShortcut
   }, [editing, disabled, undo, redo]);
 }
 
+// 키 조합에 대응하는 편집 명령 판별.
 function shortcutAction(event: KeyboardEvent) {
   const modifier = event.ctrlKey || event.metaKey;
 

@@ -5,14 +5,18 @@ import * as styles from './Input.styles';
 import { useTheme } from './theme';
 import { design } from './tokens';
 
+// 공통 입력 스타일과 포커스 보고를 연결.
 export function Input({
   onInputFocus,
+  shape,
   ...props
 }: TextInputProps & {
+  shape?: 'pill';
   onInputFocus?(input: ComponentRef<typeof TextInput> | null): void;
 }) {
   const theme = useTheme();
-  const [contentHeight, setContentHeight] = useState<number>(design.controlHeight);
+  const minHeight = shape === 'pill' ? styles.pillMinHeight : design.controlHeight;
+  const [contentHeight, setContentHeight] = useState<number>(minHeight);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const reportFocus = useContext(InputFocusContext);
 
@@ -30,6 +34,7 @@ export function Input({
         onInputFocus?.(null);
         props.onBlur?.(event);
       }}
+      underlineColorAndroid={props.underlineColorAndroid ?? 'transparent'}
       selectionColor={theme.accent}
       cursorColor={theme.accent}
       placeholderTextColor={theme.muted}
@@ -38,11 +43,11 @@ export function Input({
         const isMultiline = Boolean(props.multiline);
 
         if (isMultiline) {
-          setContentHeight(Math.max(design.controlHeight, event.nativeEvent.contentSize.height));
+          setContentHeight(Math.max(minHeight, event.nativeEvent.contentSize.height));
         }
         props.onContentSizeChange?.(event);
       }}
-      style={styles.input(theme, props.multiline, contentHeight, props.style)}
+      style={styles.input(theme, props.multiline, contentHeight, shape, props.style)}
     />
   );
 }

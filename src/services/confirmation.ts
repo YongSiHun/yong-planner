@@ -1,5 +1,6 @@
 import type { DialogRequest } from '../stores/dialog';
 
+// 삭제 요청에 확인·취소 동작을 구성.
 export function deleteConfirmation(
   message: string,
   onConfirm: () => void,

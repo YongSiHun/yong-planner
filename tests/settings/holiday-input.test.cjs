@@ -45,7 +45,7 @@ test('holiday date editing retains other fields and rejects decimals and letters
 
 test('invalid holidays cannot save and a one-digit edited day saves canonically without waiting for blur', () => {
   saves.length = 0;
-  find(render(), (node) => node.props?.title === '+ 공휴일 보정 추가').props.onPress();
+  find(render(), (node) => node.props?.title === '공휴일 보정 추가').props.onPress();
   const dateInput = () => find(editor(), (node) => node.type === HolidayDateInput);
   dateInput().props.onChange('2026-02-30');
   assert.equal(editor().props.footer.props.disabled, true);

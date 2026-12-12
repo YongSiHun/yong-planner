@@ -5,6 +5,7 @@ import { weekday, weekdays } from '../../../utils/date';
 import { getDateColor } from '../services/presentation';
 import * as styles from './DayDate.styles';
 
+// 날짜와 공휴일 및 복사 상태 표시.
 export function DayDate({
   date,
   holidayName,
@@ -35,6 +36,7 @@ export function DayDate({
   const color = copyTarget ? theme.onAccent : getDateColor(date, hasName, theme, theme.muted);
   const mutedSource = copying && copySource;
 
+  // 현재 복사·선택 상태에 맞춰 날짜 누르기 처리.
   function handlePress() {
     if (copying) {
       onCopyDate(date);
@@ -74,6 +76,7 @@ export function DayDate({
   );
 }
 
+// 날짜의 상태를 접근성 문구로 구성.
 function dateLabel(date: string, copying: boolean, name: string | null) {
   if (copying) {
     return date + ', 붙여넣을 날짜 선택';
@@ -85,6 +88,7 @@ function dateLabel(date: string, copying: boolean, name: string | null) {
     : date + ' ' + weekdays[weekday(date)] + '요일, 키보드 닫기';
 }
 
+// 공휴일이 있는 날짜를 점으로 표시.
 function DateDot({ visible }: { visible: boolean }) {
   const theme = useTheme();
 

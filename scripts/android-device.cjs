@@ -9,6 +9,7 @@ const { selectedDevice, withDevice } = require('./device-args.cjs');
 const exec = promisify(execFile);
 const BOOT_TIMEOUT_MS = 5 * 60 * 1000;
 
+// ADB 출력에서 기기 ID와 연결 상태 추출.
 function parseDevices(output) {
   return output.split(/\r?\n/).flatMap((line) => {
     const match = /^(\S+)\s+(device|offline|unauthorized)\b/.exec(line);
@@ -16,6 +17,7 @@ function parseDevices(output) {
   });
 }
 
+// AVD를 실행하고 로그와 종료 상태를 수집.
 function launchEmulator(command, name, logPath) {
   fs.mkdirSync(path.dirname(logPath), { recursive: true });
   const fd = fs.openSync(logPath, 'w');
@@ -61,6 +63,7 @@ async function prepareAndroidDevice(args, options = {}) {
     path.join(os.homedir(), 'AppData', 'Local', 'Android', 'Sdk');
   const adb = path.join(sdk, 'platform-tools', 'adb.exe');
   const emulator = path.join(sdk, 'emulator', 'emulator.exe');
+  // 기기 명령의 결과에서 앞뒤 공백 제거.
   const run = async (command, values) =>
     (
       await query(command, values, {
@@ -70,6 +73,7 @@ async function prepareAndroidDevice(args, options = {}) {
         env,
       })
     ).stdout.trim();
+  // 설정된 SDK의 ADB를 실행.
   const adbRun = (...values) => run(adb, values);
 
   // Expo 55 starts the server explicitly; Expo 58 relies on implicit negotiation.
@@ -132,6 +136,7 @@ async function prepareAndroidDevice(args, options = {}) {
   );
 }
 
+// 실행 중인 에뮬레이터에서 지정한 AVD 검색.
 async function findAvd(devices, name, adbRun) {
   for (const device of devices.filter((item) => item.serial.startsWith('emulator-'))) {
     try {
@@ -144,6 +149,7 @@ async function findAvd(devices, name, adbRun) {
   return undefined;
 }
 
+// 부팅 실패 이유와 로그 경로 정리.
 function bootError(message, logPath) {
   const detail = logPath ? '\n에뮬레이터 시작 로그: ' + logPath : '';
   return new Error(message + detail);

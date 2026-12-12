@@ -3,15 +3,17 @@ import { displayPlanEntry } from '../../features/planner/services/time';
 import type { PlannerData } from '../../features/planner/types';
 import { monthDates, monthLabel, weekday, weekdays } from '../../utils/date';
 import type { HolidayService } from '../holiday';
-import { csvCell, wrapText } from './text';
-export { csvCell, displayWidth, graphemes, wrapText } from './text';
+import { wrapText } from './text';
+export { displayWidth, graphemes, wrapText } from './text';
 
+// 한 날짜의 일정과 공휴일을 내보낼 문구로 변환.
 function dayContent(data: PlannerData, date: string, holidays: HolidayService): string {
   return plansForDate(data, date, holidays)
     .map((entry) => displayPlanEntry(entry, data.settings.timeFormat ?? '24h'))
     .join(', ');
 }
 
+// 월 일정의 줄바꿈을 적용한 텍스트 생성.
 export function monthTxt(
   data: PlannerData,
   month: string,
@@ -30,15 +32,5 @@ export function monthTxt(
         ),
       )
       .join('\n\n')
-  );
-}
-export function monthCsv(data: PlannerData, month: string, holidays: HolidayService): string {
-  return (
-    '\uFEFFdate,weekday,content\r\n' +
-    monthDates(month)
-      .map((date) =>
-        [date, weekdays[weekday(date)], csvCell(dayContent(data, date, holidays))].join(','),
-      )
-      .join('\r\n')
   );
 }

@@ -3,6 +3,7 @@ import { design } from '../../../components/ui/tokens';
 
 export const page = { flex: 1 } as const;
 
+// 본문 편집기의 글꼴과 여백 설정.
 export function editor(theme: Theme) {
   return {
     flex: 1,
@@ -16,6 +17,7 @@ export function editor(theme: Theme) {
   } as const;
 }
 
+// 입력 오류 안내의 색상 설정.
 export function validation(theme: Theme, error: boolean) {
   return {
     paddingHorizontal: design.layout.pagePadding,

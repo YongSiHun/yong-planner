@@ -1,9 +1,9 @@
 import { addDays } from 'date-fns';
 import type { HolidayService } from '../../../services/holiday';
 import { dateKey, parseDate } from '../../../utils/date';
-import { plansForDate } from '../../planner/services/plans';
-import { displayPlanEntry } from '../../planner/services/time';
-import type { PlanEntry, PlannerData } from '../../planner/types';
+import { dailyItemsForDate, plansForDate } from '../../planner/services/plans';
+import { displayPlanEntry, formatScheduleContent } from '../../planner/services/time';
+import type { DailyPlanItem, PlannerData } from '../../planner/types';
 import type { NotificationPlan, NotificationPreferences, PlannedNotification } from '../types';
 
 export const NOTIFICATION_PREFIX = 'yong-planner:';
@@ -11,6 +11,24 @@ export const MAX_PENDING_NOTIFICATIONS = 60;
 const SUMMARY_DAYS = 7;
 const ALARM_DAYS = 30;
 
+// 일정 ID를 기기 예약에 쓸 식별자로 변환.
+export function alarmScheduleKey(id: string) {
+  const key = 'daily:' + id;
+
+  try {
+    return encodeURIComponent(key);
+  } catch {
+    // Legacy backups can contain lone UTF-16 surrogates. Their escape is distinct from URI escapes.
+    return key
+      .split(/([\ud800-\udfff])/u)
+      .map((part, index) =>
+        index % 2 === 0 ? encodeURIComponent(part) : '%u' + part.charCodeAt(0).toString(16),
+      )
+      .join('');
+  }
+}
+
+// 기준일에서 날짜 간격을 적용.
 function dateAtOffset(now: Date, offset: number): string | null {
   const date = addDays(now, offset);
   const supported = date.getFullYear() >= 1 && date.getFullYear() <= 9999;
@@ -18,12 +36,14 @@ function dateAtOffset(now: Date, offset: number): string | null {
   return supported ? dateKey(date) : null;
 }
 
+// 일정 요약을 예약할 날짜 목록 산출.
 function datesAhead(now: Date, count: number): string[] {
   return Array.from({ length: count }, (_, offset) => dateAtOffset(now, offset)).filter(
     (date): date is string => date !== null,
   );
 }
 
+// 해당 날짜의 일정 요약 생성.
 function summaryForDate(
   data: PlannerData,
   date: string,
@@ -50,44 +70,38 @@ function summaryForDate(
   };
 }
 
-function alarmForEntry(
-  entry: PlanEntry,
-  date: string,
-  data: PlannerData,
-): PlannedNotification | null {
-  const hasTime = entry.alarm === true && entry.time !== null && entry.content.trim().length > 0;
+// 시간이 지정된 일정의 알람 계획 생성.
+function alarmForItem(item: DailyPlanItem, data: PlannerData): PlannedNotification | null {
+  const hasTime = item.alarm === true && Boolean(item.time) && item.content.trim().length > 0;
 
   if (!hasTime) {
     return null;
   }
-  const [hour, minute] = entry.time!.split(':').map(Number);
-  const at = parseDate(date);
+  const [hour, minute] = item.time!.split(':').map(Number);
+  const at = parseDate(item.date);
 
   at.setHours(hour!, minute!, 0, 0);
 
   return {
-    id: NOTIFICATION_PREFIX + 'alarm:' + date + ':' + encodeURIComponent(entry.id),
+    id: NOTIFICATION_PREFIX + 'alarm:' + item.date + ':' + alarmScheduleKey(item.id),
     kind: 'alarm',
-    date,
+    date: item.date,
     title: '일정 알람',
-    body: displayPlanEntry(entry, data.settings.timeFormat),
+    body: formatScheduleContent(item.content, item.time, data.settings.timeFormat),
     at: at.getTime(),
   };
 }
 
-function futureAlarms(
-  data: PlannerData,
-  now: Date,
-  holidays: HolidayService,
-): PlannedNotification[] {
+// 대상 기간의 일정 알람 목록 계산.
+function futureAlarms(data: PlannerData, now: Date): PlannedNotification[] {
+  // Just daily items can carry an alarm. Summaries still expand and order recurring plans.
   return datesAhead(now, ALARM_DAYS)
-    .flatMap((date) =>
-      plansForDate(data, date, holidays).map((entry) => alarmForEntry(entry, date, data)),
-    )
+    .flatMap((date) => dailyItemsForDate(data, date).map((item) => alarmForItem(item, data)))
     .filter((item): item is PlannedNotification => item !== null && item.at! > now.getTime())
     .sort((a, b) => a.at! - b.at! || a.id.localeCompare(b.id));
 }
 
+// 대상 기간의 날짜별 요약 알림 생성.
 function futureSummaries(
   data: PlannerData,
   now: Date,
@@ -103,6 +117,7 @@ function futureSummaries(
       return summaryForDate(data, date, holidays, at.getTime());
     });
 }
+// 기기 한도와 사용자 설정을 적용해 알림 계획 구성.
 export function buildNotificationPlan(
   data: PlannerData,
   preferences: NotificationPreferences,
@@ -111,7 +126,7 @@ export function buildNotificationPlan(
 ): NotificationPlan {
   const showSummary = preferences.summary;
   const summaries = showSummary ? futureSummaries(data, now, holidays) : [];
-  const alarms = preferences.alarms ? futureAlarms(data, now, holidays) : [];
+  const alarms = preferences.alarms ? futureAlarms(data, now) : [];
   const available = MAX_PENDING_NOTIFICATIONS - summaries.length;
 
   return {

@@ -1,13 +1,13 @@
 import type { PlannerData } from '../../features/planner/types';
 import { readDailyItem } from '../../services/backup/dailyValidation';
-import { validateData } from '../../services/backup';
+import { validateData, type ValidatedPlannerSnapshot } from '../../services/backup/validation';
 import { getDatabase, loadData, replaceData } from './planner';
-let previous: PlannerData | undefined;
-let previousInputMemos: PlannerData['memos'];
+let previous: ValidatedPlannerSnapshot | undefined;
 
 // Only planner snapshots use this cache. External backups are always parsed afresh.
 const dailySnapshots = new WeakMap<object, ReturnType<typeof readDailyItem>>();
 
+// SQLite 일정 행을 일정 모델로 변환.
 function readPlannerDailyItem(value: unknown) {
   const object = typeof value === 'object' && value !== null;
   const cached = object ? dailySnapshots.get(value) : undefined;
@@ -22,7 +22,7 @@ function readPlannerDailyItem(value: unknown) {
   return item;
 }
 
-// Diff: 삭제·변경 분리.
+// Remove old rows first so replacements preserve key and foreign-key constraints.
 async function synchronizeRows<T>(
   before: T[],
   after: T[],
@@ -35,16 +35,17 @@ async function synchronizeRows<T>(
   if (unchanged) {
     return;
   }
-  const previousRows = new Map(before.map((item) => [key(item), item]));
-  const currentKeys = new Set(after.map(key));
-  const removed = before.filter((item) => !currentKeys.has(key(item)));
+  const remaining = new Map(before.map((item) => [key(item), item]));
   const changed = after.filter((item) => {
-    const old = previousRows.get(key(item));
+    const id = key(item);
+    const old = remaining.get(id);
+
+    remaining.delete(id);
 
     return old !== item && JSON.stringify(old) !== JSON.stringify(item);
   });
 
-  for (const item of removed) {
+  for (const item of remaining.values()) {
     await remove(item);
   }
   for (const item of changed) {
@@ -52,14 +53,11 @@ async function synchronizeRows<T>(
   }
 }
 
+// 현재 스냅샷을 트랜잭션으로 저장.
 export async function persistData(input: PlannerData): Promise<void> {
-  // Planner edits replace the memo list whenever a memo changes.
-  const cached = input.memos && input.memos === previousInputMemos ? previous : undefined;
-  const data = cached
-    ? { ...validateData({ ...input, memos: [] }, readPlannerDailyItem), memos: cached.memos }
-    : validateData(input, readPlannerDailyItem);
+  const data = validateData(input, readPlannerDailyItem, previous);
   const db = await getDatabase();
-  const before = previous ?? (await loadData());
+  const before = previous?.data ?? (await loadData());
 
   // 저장: FK 활성 연결·직렬 큐 공유.
   await db.withTransactionAsync(async () => {
@@ -149,7 +147,9 @@ export async function persistData(input: PlannerData): Promise<void> {
           JSON.stringify(memo),
         ),
     );
-    const settingsChanged = JSON.stringify(before.settings) !== JSON.stringify(data.settings);
+    const settingsChanged =
+      before.settings !== data.settings &&
+      JSON.stringify(before.settings) !== JSON.stringify(data.settings);
 
     if (settingsChanged) {
       await db.runAsync(
@@ -158,11 +158,12 @@ export async function persistData(input: PlannerData): Promise<void> {
       );
     }
   });
-  previous = data;
-  previousInputMemos = input.memos;
+  previous = { input, data };
 }
-export async function restoreData(data: PlannerData): Promise<void> {
-  await replaceData(data);
-  previous = data;
-  previousInputMemos = undefined;
+
+// 검증된 복원 스냅샷을 데이터베이스에 적용.
+export async function restoreData(input: PlannerData): Promise<void> {
+  const data = await replaceData(input);
+
+  previous = { input, data };
 }

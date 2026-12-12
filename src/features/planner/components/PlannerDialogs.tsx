@@ -1,12 +1,13 @@
 import type { ExportFormat } from '../../../services/export/types';
 import type { TimeFormat } from '../types';
-import type { NoteSelectionModel, PlannerGuideModel } from '../types/presentation';
+import type { NoteSelectionModel, PlannerGuideModel, PlannerMenuType } from '../types/presentation';
 import { DeleteSchedules } from './DeleteSchedules';
 import { MonthPicker } from './MonthPicker';
 import { PlannerGuide } from './PlannerGuide';
-import { PlannerMenu, type PlannerMenuType } from './PlannerMenu';
+import { PlannerMenu } from './PlannerMenu';
 import { TimePicker } from './TimePicker';
 
+// 플래너의 메뉴·가이드·월 선택 대화상자 구성.
 export function PlannerDialogs({
   guide,
   selection,
@@ -14,6 +15,7 @@ export function PlannerDialogs({
   monthPickerOpen,
   month,
   menu,
+  exporting,
   onCloseMonth,
   onChooseMonth,
   onCloseMenu,
@@ -26,6 +28,7 @@ export function PlannerDialogs({
   monthPickerOpen: boolean;
   month: string;
   menu: PlannerMenuType | null;
+  exporting: boolean;
   onCloseMonth(): void;
   onChooseMonth(date: string): void;
   onCloseMenu(): void;
@@ -49,6 +52,7 @@ export function PlannerDialogs({
         <PlannerMenu
           type={menu}
           month={month}
+          exporting={exporting}
           onClose={onCloseMenu}
           onShowExport={onShowExport}
           onExport={onExport}
@@ -58,6 +62,7 @@ export function PlannerDialogs({
   );
 }
 
+// 선택한 일정의 시간·삭제 대화상자 표시.
 function SelectionDialogs({
   selection,
   timeFormat,
@@ -79,6 +84,7 @@ function SelectionDialogs({
   );
 }
 
+// 선택 상태에 맞게 시간이나 알람 설정 열기.
 function SelectedTimePicker({
   selection,
   timeFormat,
@@ -103,7 +109,7 @@ function SelectedTimePicker({
       hasExistingTime={
         selection.alarmSetting ? selection.hasSelectedAlarm : selection.hasSelectedTime
       }
-      clearTitle={selection.alarmSetting ? '알람 지우기' : '시간 지우기'}
+      clearTitle={selection.alarmSetting ? '알람 해제' : '시간 지우기'}
       format={timeFormat}
       onClose={selection.closeTime}
       onSave={selection.saveTime}

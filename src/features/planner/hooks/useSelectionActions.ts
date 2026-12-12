@@ -3,15 +3,24 @@ import { emptySelection, useNoteSelectionStore as ui } from '../../../stores/not
 import { usePlanner } from '../../../stores/planner';
 import { dailyNoteItems } from '../services/note';
 import { toggled } from '../../../utils/selection';
+import type { SelectionActionGroup } from '../types/presentation';
 import { usePlannerActions } from './usePlannerActions';
 import { useSelectionCopyActions } from './useSelectionCopyActions';
 import { useSelectionTimeActions } from './useSelectionTimeActions';
 
+// 선택 메뉴의 활성 동작 그룹 갱신.
+function setActionGroup(group: SelectionActionGroup | null) {
+  ui.setState({ actionGroup: group });
+}
+
+// 선택된 일정의 시간·이동·삭제 명령 구성.
 export function useSelectionActions(onBegin: () => void) {
   const { deleteDailyNotes, setDailyImportant, commitPlannerChanges } = usePlannerActions();
+  // 일정 선택과 하위 동작 상태 초기화.
   const clear = useCallback(() => ui.setState(emptySelection()), []);
   const copy = useSelectionCopyActions(clear);
   const time = useSelectionTimeActions(clear);
+  // 지정 날짜의 일정 선택 여부 전환.
   const toggle = useCallback(
     (date: string, index: number, begin = false) => {
       commitPlannerChanges();
@@ -38,6 +47,7 @@ export function useSelectionActions(onBegin: () => void) {
     },
     [clear, onBegin, commitPlannerChanges],
   );
+  // 삭제가 확인된 일정 목록 삭제.
   const deleteSelected = useCallback(() => {
     const pending = ui.getState().deleteIds;
     const hasPending = pending !== null;
@@ -53,6 +63,8 @@ export function useSelectionActions(onBegin: () => void) {
     ...copy,
     ...time,
     clear,
+    setActionGroup,
+    // 해당 달의 일정을 모두 선택.
     selectAll: useCallback(
       (month: string) => {
         commitPlannerChanges();
@@ -72,6 +84,7 @@ export function useSelectionActions(onBegin: () => void) {
       },
       [onBegin, commitPlannerChanges],
     ),
+    // 선택 일정의 중요 상태를 일괄 변경.
     toggleImportant: useCallback(() => {
       const selected = ui.getState().selected;
       const items = usePlanner
@@ -84,10 +97,12 @@ export function useSelectionActions(onBegin: () => void) {
     }, [clear, setDailyImportant]),
     toggle,
     deleteSelected,
+    // 선택된 일정의 삭제 확인 시작.
     requestDelete: useCallback(
       () => ui.setState({ deleteIds: new Set(ui.getState().selected) }),
       [],
     ),
+    // 일정 삭제 확인 취소.
     cancelDelete: useCallback(() => ui.setState({ deleteIds: null }), []),
   };
 }

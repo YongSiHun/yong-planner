@@ -14,11 +14,11 @@ import { usePlannerActions } from '../features/planner/hooks/usePlannerActions';
 import { usePlannerInit } from '../features/planner/hooks/usePlannerInit';
 import { usePlanner } from '../stores/planner';
 
+// 앱 초기 로딩 상태 표시.
 function LoadingScreen() {
   const { initialize } = usePlannerActions();
   const theme = useTheme();
   const error = usePlanner((state) => state.error);
-  const message = error ? '데이터를 열지 못했습니다. 기존 데이터는 유지됩니다.' : '';
 
   return (
     <View style={styles.loadingScreenViewStyle(theme)}>
@@ -29,10 +29,9 @@ function LoadingScreen() {
         style={styles.splashImage}
         resizeMode="contain"
       />
-      {error ? <Label>{message}</Label> : null}
       {error ? (
         <>
-          <Label muted>{error}</Label>
+          <Label>{error}</Label>
           <Button
             title="다시 시도"
             onPress={() => {
@@ -45,6 +44,7 @@ function LoadingScreen() {
   );
 }
 
+// 공통 화면과 화면 전환을 구성.
 function RootNavigation() {
   const theme = useTheme();
   const isReady = usePlanner((state) => state.ready);
@@ -65,12 +65,14 @@ function RootNavigation() {
   );
 }
 
+// 메모 휴지통 정리 주기를 연결.
 function MemoMaintenance() {
   useMemoRetention();
 
   return null;
 }
 
+// 테마와 초기화 상태를 앱에 적용.
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(appFonts);
   const canShowContent = fontsLoaded || fontError !== null;
@@ -105,6 +107,7 @@ export default function RootLayout() {
   );
 }
 
+// 설정과 시스템 테마로 다크 모드를 결정.
 function usesDarkTheme(setting: string, systemTheme: string | null | undefined): boolean {
   const selectedTheme = setting === 'system' ? systemTheme : setting;
 

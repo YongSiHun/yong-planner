@@ -7,6 +7,9 @@ const {
   renderInput,
   state,
 } = require('../support/planner.cjs');
+const { design } = require('../../src/components/ui/tokens.ts');
+const { pillMinHeight } = require('../../src/components/ui/Input.styles.ts');
+
 const resize = (editor, height) =>
   editor.input.props.onContentSizeChange({ nativeEvent: { contentSize: { width: 240, height } } });
 
@@ -15,8 +18,9 @@ test('multiline input grows to four lines then scrolls internally to keep the ca
   flushFrames();
   flushFrames();
   editor = renderInput('', 0);
-  assert.equal(editor.input.props.style.height, undefined);
-  assert.equal(editor.input.props.style.borderWidth, undefined);
+  assert.equal(editor.input.props.style.height, pillMinHeight);
+  assert.equal(editor.input.props.style.borderWidth, 1);
+  assert.equal(editor.input.props.style.borderRadius, design.radius.pill);
   assert.equal(editor.tree.props.style.minHeight, undefined);
   assert.equal(editor.input.props.scrollEnabled, true);
   assert.equal(editor.input.props.submitBehavior, 'newline');
@@ -31,10 +35,7 @@ test('multiline input grows to four lines then scrolls internally to keep the ca
     editor = renderInput('', 0);
     assert.equal(
       editor.input.props.style.height,
-      Math.min(
-        height,
-        require('../../src/components/ui/tokens.ts').design.lineHeights.body * 4 + 4,
-      ),
+      Math.max(pillMinHeight, Math.min(height, design.lineHeights.body * 4 + design.space.sm * 2)),
     );
     assert.equal(
       find(editor.tree, (node) => node.type?.name === 'ScheduleChip'),
@@ -53,10 +54,7 @@ test('native content height supports larger fonts without hidden measurement or 
     editor = renderInput('한글\n여러 줄', 0);
     assert.equal(
       editor.input.props.style.height,
-      Math.min(
-        height,
-        require('../../src/components/ui/tokens.ts').design.lineHeights.body * fontScale * 4 + 4,
-      ),
+      Math.min(height, design.lineHeights.body * fontScale * 4 + design.space.sm * 2),
     );
     const writes = hooks.getStateWrites();
     resize(editor, height);

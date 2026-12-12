@@ -10,6 +10,7 @@ export function useMemoInputFocus(input: RefObject<ComponentRef<typeof TextInput
   const dragged = useRef(false);
   const [allowKeyboard, setAllowKeyboard] = useState(false);
   const frame = useRef<number | null>(null);
+  // 예정된 본문 포커스 요청을 취소.
   const cancelPendingFocus = useCallback(() => {
     const pending = frame.current !== null;
 
@@ -33,6 +34,7 @@ export function useMemoInputFocus(input: RefObject<ComponentRef<typeof TextInput
     };
   }, [cancelPendingFocus]);
 
+  // 터치 시작점과 포커스 상태 기록.
   function onTouchStart(event: GestureResponderEvent) {
     const pending = cancelPendingFocus();
 
@@ -43,6 +45,7 @@ export function useMemoInputFocus(input: RefObject<ComponentRef<typeof TextInput
     dragged.current = false;
   }
 
+  // 이동 거리를 기준으로 탭과 스크롤 구분.
   function onTouchMove(event: GestureResponderEvent) {
     const alreadyDragged = dragged.current;
 
@@ -55,23 +58,29 @@ export function useMemoInputFocus(input: RefObject<ComponentRef<typeof TextInput
     dragged.current = dx * dx + dy * dy > TAP_SLOP_SQUARED;
   }
 
-  function onTouchEnd(event: GestureResponderEvent) {
-    onTouchMove(event);
-    const ignore = dragged.current || allowKeyboard;
-
-    if (ignore) {
-      return;
-    }
+  // 본문을 포커스하기 전에 키보드 입력을 허용.
+  const focusBody = useCallback(() => {
     cancelPendingFocus();
     setAllowKeyboard(true);
     input.current?.blur();
-    // showSoftInputOnFocus가 네이티브에 반영된 다음 프레임에서 다시 포커스한다.
+    // Wait one frame for showSoftInputOnFocus before moving focus from the title.
     frame.current = requestAnimationFrame(() => {
       frame.current = null;
       input.current?.focus();
     });
+  }, [cancelPendingFocus, input]);
+
+  // 이동 없이 놓았을 때 본문에 포커스.
+  function onTouchEnd(event: GestureResponderEvent) {
+    onTouchMove(event);
+    const canFocus = !dragged.current && !allowKeyboard;
+
+    if (canFocus) {
+      focusBody();
+    }
   }
 
+  // 취소된 제스처의 입력 요청 정리.
   function onTouchCancel() {
     dragged.current = true;
     const cancelled = cancelPendingFocus();
@@ -81,5 +90,5 @@ export function useMemoInputFocus(input: RefObject<ComponentRef<typeof TextInput
     }
   }
 
-  return { allowKeyboard, onTouchStart, onTouchMove, onTouchEnd, onTouchCancel };
+  return { allowKeyboard, focusBody, onTouchStart, onTouchMove, onTouchEnd, onTouchCancel };
 }

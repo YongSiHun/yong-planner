@@ -9,6 +9,7 @@ import type { NotificationPort, StoredNotification } from '../services/reconcile
 
 let runtime: Promise<typeof Notifications> | undefined;
 
+// Expo 네이티브 알림 모듈 조회.
 export async function notificationRuntime(): Promise<typeof Notifications> {
   runtime ??= import('expo-notifications').catch((error: unknown) => {
     runtime = undefined;
@@ -17,9 +18,11 @@ export async function notificationRuntime(): Promise<typeof Notifications> {
 
   return runtime;
 }
+// 알림 종류에 맞는 Android 채널 선택.
 export function channelId(kind: 'summary' | 'alarm', visible: boolean): string {
   return 'yong-' + kind + '-' + (visible ? 'public' : 'hidden') + '-v1';
 }
+// Android 알림 종류별 채널 준비.
 export async function prepareNotificationChannels(): Promise<void> {
   const android = Platform.OS === 'android';
 
@@ -46,6 +49,7 @@ export async function prepareNotificationChannels(): Promise<void> {
     bypassDnd: false,
   });
 }
+// 기기의 표시 권한과 정확한 알람 권한 조회.
 export async function readNotificationPermissions(): Promise<NotificationPermissionState> {
   const native = await notificationRuntime();
   const permission = await native.getPermissionsAsync();
@@ -59,6 +63,7 @@ export async function readNotificationPermissions(): Promise<NotificationPermiss
     lockScreen: permission.ios?.allowsDisplayOnLockScreen === true,
   };
 }
+// 시스템의 알림 권한 대화상자 요청.
 export async function askNotificationPermission(
   sound: boolean,
 ): Promise<NotificationPermissionState> {
@@ -82,6 +87,7 @@ export async function askNotificationPermission(
 
   return readNotificationPermissions();
 }
+// 정확한 알람 권한을 위한 시스템 설정 열기.
 export async function askExactAlarmPermission(): Promise<NotificationPermissionState> {
   const native = await notificationRuntime();
 
@@ -89,10 +95,12 @@ export async function askExactAlarmPermission(): Promise<NotificationPermissionS
 
   return readNotificationPermissions();
 }
+// 앱 실행 중 사용할 알림 표시 규칙 설정.
 export async function configureNotificationPresentation(): Promise<void> {
   const native = await notificationRuntime();
 
   native.setNotificationHandler({
+    // 알림별 화면 표시와 소리 동작 반환.
     handleNotification: async (notification) => {
       const alarm = notification.request.content.data?.kind === 'alarm';
 
@@ -106,6 +114,7 @@ export async function configureNotificationPresentation(): Promise<void> {
   });
 }
 
+// 기기 알림 레코드를 앱 모델로 변환.
 function stored(request: Notifications.NotificationRequest): StoredNotification {
   const fingerprint = request.content.data?.fingerprint;
 
@@ -115,6 +124,7 @@ function stored(request: Notifications.NotificationRequest): StoredNotification 
   };
 }
 
+// 예약 계획을 네이티브 알림 트리거로 변환.
 function triggerFor(
   native: typeof Notifications,
   item: PlannedNotification,
@@ -134,17 +144,23 @@ function triggerFor(
     delivery: preferences.exact && item.kind === 'alarm' ? 'alarmClock' : 'bestEffort',
   };
 }
+// 기기의 예약·표시·삭제 동작을 어댑터로 구성.
 export async function createNativeNotificationPort(
   preferences: NotificationPreferences,
 ): Promise<NotificationPort> {
   const native = await notificationRuntime();
 
   return {
+    // 대기 중인 예약 목록 조회.
     pending: async () => (await native.getAllScheduledNotificationsAsync()).map(stored),
+    // 알림 센터에 표시된 알림 목록 조회.
     presented: async () =>
       (await native.getPresentedNotificationsAsync()).map((item) => stored(item.request)),
+    // 지정한 기기 알림 예약 취소.
     cancel: (id) => native.cancelScheduledNotificationAsync(id),
+    // 지정한 표시 알림을 알림 센터에서 제거.
     dismiss: (id) => native.dismissNotificationAsync(id),
+    // 알림을 기기에 예약.
     schedule: async (item, fingerprint) => {
       await native.scheduleNotificationAsync({
         identifier: item.id,
@@ -165,14 +181,17 @@ export async function createNativeNotificationPort(
     },
   };
 }
+// 시스템 앱 알림 설정 열기.
 export function openSystemNotificationSettings(): Promise<void> {
   return Linking.openSettings();
 }
 
+// 즉시 알림에 플랫폼별 트리거 적용.
 function immediateTrigger(channel: string): Notifications.NotificationTriggerInput {
   return Platform.OS === 'android' ? { channelId: channel } : null;
 }
 
+// 알림 권한 요청이 필요한지 확인.
 function needsNotificationPrompt(permission: NotificationPermissionState, sound: boolean): boolean {
   return !permission.granted || (sound && !permission.sound);
 }

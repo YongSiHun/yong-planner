@@ -10,6 +10,7 @@ import { holidayDateSelection, holidayNameError } from '../services/holidayValid
 import { HolidayDateInput } from './HolidayDateInput';
 import * as styles from './HolidayOverrides.styles';
 
+// 수동 공휴일 추가와 삭제 화면 표시.
 export function HolidayOverrides() {
   const theme = useTheme();
   const { saveHolidayOverride, removeHolidayOverride } = usePlannerActions();
@@ -21,6 +22,7 @@ export function HolidayOverrides() {
   const validationError = validation.error ?? holidayNameError(name);
   const invalid = validationError !== null;
 
+  // 입력한 날짜와 이름을 확인하고 공휴일 저장.
   function handleSave() {
     if (invalid) {
       return;
@@ -38,7 +40,7 @@ export function HolidayOverrides() {
     <View style={styles.section}>
       <Label style={styles.heading}>공휴일 보정</Label>
       <Label muted style={styles.description}>
-        라이브러리에 없는 임시공휴일을 추가하거나 특정 날짜의 공휴일을 해제할 수 있습니다.
+        임시공휴일을 추가하거나 달력에 표시된 공휴일을 해제할 수 있어요.
       </Label>
 
       {overrides.map((override) => (
@@ -57,7 +59,7 @@ export function HolidayOverrides() {
 
       <Button
         labelSize={buttonLabelSize}
-        title="+ 공휴일 보정 추가"
+        title="공휴일 보정 추가"
         style={styles.addButton(theme)}
         onPress={() => setEditorOpen(true)}
       />
@@ -83,7 +85,7 @@ export function HolidayOverrides() {
             accessibilityLabel="공휴일 이름"
             value={name}
             onChangeText={setName}
-            placeholder="임시공휴일 이름 · 비우면 공휴일 해제"
+            placeholder="공휴일 이름 (비우면 공휴일 해제)"
           />
           {validationError ? (
             <Label style={styles.validation(theme)}>{validationError}</Label>

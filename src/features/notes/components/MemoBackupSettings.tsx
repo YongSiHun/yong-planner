@@ -2,6 +2,7 @@ import { Label } from '../../../components/ui';
 import { BackupSection } from '../../settings/components/BackupSection';
 import { useMemoBackupState } from '../hooks/useMemoBackupState';
 
+// 메모 전용 백업과 가져오기 메뉴 표시.
 export function MemoBackupSettings() {
   const actions = useMemoBackupState();
 

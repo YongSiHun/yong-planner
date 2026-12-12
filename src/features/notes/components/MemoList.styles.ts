@@ -14,16 +14,19 @@ export const empty = {
 
 export const emptyTitle = { ...sectionHeading, marginTop: design.space.sm } as const;
 
-export const listContent = {
-  flexGrow: 1,
-  paddingHorizontal: 0,
-  paddingBottom: design.floatingActionSize + design.layout.pagePadding * 2,
-} as const;
+// 목록 내 여백과 빈 상태 배치 설정.
+export function listContent(hasAddButton: boolean) {
+  return {
+    flexGrow: 1,
+    paddingBottom: hasAddButton ? design.floatingActionSize + design.layout.pagePadding * 2 : 0,
+  } as const;
+}
 
 export const listFooter = { flexGrow: 1 } as const;
 
 export const blankSpace = { flex: 1, minHeight: design.touchTarget } as const;
 
+// 하단의 선택 동작 배치 설정.
 export function selectionBar(theme: Theme) {
   return {
     flexDirection: 'row',
@@ -36,6 +39,7 @@ export function selectionBar(theme: Theme) {
   } as const;
 }
 
+// 삭제 동작에 위험 색상 적용.
 export function deleteAction(disabled: boolean) {
   return {
     flex: 1,
@@ -49,6 +53,12 @@ export function deleteAction(disabled: boolean) {
   } as const;
 }
 
+// 선택 개수 글자 스타일 설정.
+export function selectionLabel(color: string) {
+  return { color, fontFamily: design.font.medium } as const;
+}
+
+// 메모 추가 버튼의 위치와 배경 설정.
 export function floatingAction(theme: Theme, disabled: boolean) {
   return {
     position: 'absolute',

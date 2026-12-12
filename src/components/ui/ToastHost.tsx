@@ -5,6 +5,7 @@ import { useToastStore } from '../../stores/toast';
 import { useTheme } from './index';
 import * as styles from './ToastHost.styles';
 
+// 현재 토스트를 지정 시간 동안 표시.
 export function ToastHost() {
   const theme = useTheme();
   const message = useToastStore((state) => state.message);

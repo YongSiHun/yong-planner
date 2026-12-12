@@ -15,10 +15,12 @@ export const layout = StyleSheet.create({
   textAction: { alignItems: 'flex-start', paddingHorizontal: 0 },
 });
 
+// 화면 배경과 크기를 테마로 설정.
 export function screen(theme: Theme) {
   return { flex: 1, backgroundColor: theme.bg } as const;
 }
 
+// 공통 페이지의 너비와 안쪽 여백 설정.
 export function themedPage(theme: Theme) {
   return [layout.page, { backgroundColor: theme.bg } as const] as const;
 }

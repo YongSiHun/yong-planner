@@ -7,8 +7,8 @@ let data, shared, picked, writes;
 const usePlanner = (select) => select(usePlanner.getState());
 usePlanner.getState = () => ({ ready: true, data });
 mock('../../src/stores/planner.ts', { usePlanner });
+mock('../../src/data/export/backupFiles.ts', { chooseBackup: async () => picked });
 mock('../../src/data/export/files.ts', {
-  chooseBackup: async () => picked,
   shareFile: async (...args) => {
     shared = args;
   },

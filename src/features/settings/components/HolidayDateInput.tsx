@@ -8,6 +8,7 @@ const dateFields = [
   { label: '일', placeholder: 'DD', length: 2 },
 ];
 
+// 수동 공휴일의 연·월·일 입력 표시.
 export function HolidayDateInput({
   date,
   onChange,
@@ -17,6 +18,7 @@ export function HolidayDateInput({
 }) {
   const parts = date.split('-');
 
+  // 입력한 날짜 한 부분을 갱신하고 다음 필드로 연결.
   function changePart(index: number, value: string) {
     const numeric = /^\d*$/.test(value) && value.length <= dateFields[index]!.length;
 
@@ -29,6 +31,7 @@ export function HolidayDateInput({
     onChange(next.join('-'));
   }
 
+  // 날짜 부분을 정해진 자릿수로 맞춤.
   function padPart(index: number) {
     const value = parts[index]!;
     const hasValue = value.length > 0;

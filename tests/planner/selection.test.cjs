@@ -4,7 +4,7 @@ const {
   DayDate,
   ScheduleChip,
   SchedulePreview,
-  SelectionBar,
+  renderSelectionBar,
   applyDailyNote,
   buttonTitles,
   find,
@@ -207,19 +207,22 @@ test('selecting a chip only changes colors and never adds a checkmark or changes
   assert.ok(selectedBorder);
 });
 
-test('selection toolbar keeps the same five actions for single and multiple selections', () => {
-  for (const count of [1, 3]) {
-    const tree = SelectionBar({ count });
-    assert.deepEqual(buttonTitles(tree), [
-      '시간 설정',
-      '일정 복사',
-      '잘라내기',
-      '알람 설정',
-      '삭제',
-    ]);
-    assert.equal(
-      find(tree, (node) => node.type === 'Label' || node.type === 'Dialog'),
-      undefined,
-    );
-  }
+test('the selection panel shows three groups and keeps selection when returning from a group', () => {
+  let id = 0;
+  const date = '2026-11-08';
+  state.plannerData = applyDailyNote(state.plannerData, date, '회의,운동', () => String(++id));
+  renderSelection().toggle(date, 0, true);
+  const findButton = (tree, title) =>
+    find(tree, (node) => node.type === 'Button' && node.props.title === title);
+  const root = renderSelectionBar();
+  assert.deepEqual(buttonTitles(root), ['시간·알람', '복사·이동', '더보기']);
+  findButton(root, '더보기').props.onPress();
+  const more = renderSelectionBar();
+  assert.deepEqual(buttonTitles(more), ['이 달 전체 선택', '중요 표시', '삭제']);
+  find(more, (node) => node.props?.label === '선택 작업 목록으로 돌아가기').props.onPress();
+  assert.equal(renderSelection().selected.size, 1);
+  findButton(renderSelectionBar(), '더보기').props.onPress();
+  findButton(renderSelectionBar(), '이 달 전체 선택').props.onPress();
+  assert.equal(renderSelection().selected.size, 2);
+  assert.deepEqual(buttonTitles(renderSelectionBar()), ['시간·알람', '복사·이동', '더보기']);
 });

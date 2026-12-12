@@ -13,6 +13,7 @@ export const headingRow = layout.row;
 export const row = { ...layout.row, minHeight: design.touchTarget } as const;
 export const footer = { ...row, marginTop: design.space.lg } as const;
 
+// 설정 그룹의 구분선 스타일 설정.
 export function divider(theme: Theme) {
   return {
     width: '100%',
@@ -36,6 +37,7 @@ export const button = {
 } as const;
 export const option = { ...button, flex: 1 } as const;
 
+// 테마에 맞는 강조 버튼 배경 설정.
 export function filledButton(theme: Theme) {
   return { ...button, backgroundColor: theme.selected } as const;
 }

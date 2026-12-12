@@ -5,6 +5,7 @@ import { ensurePermission } from './notificationPermissions';
 
 let startupPermission: Promise<void> | undefined;
 
+// 초기 실행에서 알림 권한 요청을 한 번 처리.
 export function requestStartupNotificationPermission(): Promise<void> {
   startupPermission ??= runPreferenceChange(async () => {
     const firstRequest = await claimStartupPermissionRequest();

@@ -16,6 +16,7 @@ const themeOptions = [
   { value: 'dark', label: '다크' },
 ] as const;
 
+// 앱 테마 선택 버튼과 현재 값 표시.
 export function ThemeSettings() {
   const { setTheme } = usePlannerActions();
   const selectedTheme = usePlanner((state) => state.data.settings.theme);

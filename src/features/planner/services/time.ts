@@ -1,5 +1,6 @@
 import type { DailyPlanItem, PlanEntry, TimeFormat } from '../types';
 
+// 저장된 시각을 12시간제 또는 24시간제로 표시.
 export function formatScheduleTime(
   time: string | null | undefined,
   format: TimeFormat = '24h',
@@ -15,6 +16,7 @@ export function formatScheduleTime(
   return hourLabel(hour, format) + minutes;
 }
 
+// 시간제에 맞는 시와 오전·오후 표기 구성.
 function hourLabel(hour: number, format: TimeFormat): string {
   const is24 = format === '24h';
 
@@ -26,6 +28,7 @@ function hourLabel(hour: number, format: TimeFormat): string {
   return period + (hour % 12 || 12) + '시';
 }
 
+// 시간 표시와 내용을 하나의 일정 문자열로 결합.
 export function formatScheduleContent(
   content: string,
   time: string | null | undefined,
@@ -52,6 +55,7 @@ export function formatSchedulePreview(
     .join('\n');
 }
 
+// 날짜 목록에 표시할 일정 시간과 내용 구성.
 export function displayPlanEntry(entry: PlanEntry, format: TimeFormat = '24h'): string {
   const rawPrefix = entry.time ? Number(entry.time.slice(0, 2)) + entry.time.slice(2) + ' ' : '';
   const hasLegacyPrefix =
@@ -61,6 +65,7 @@ export function displayPlanEntry(entry: PlanEntry, format: TimeFormat = '24h'): 
   return formatScheduleContent(content, entry.time, format);
 }
 
+// 시·분 입력을 제한 범위 안의 숫자로 변환.
 function clockNumber(text: string, minimum: number, maximum: number): number | null {
   const value = Number(text);
   const valid = /^\d{1,2}$/.test(text) && value >= minimum && value <= maximum;
@@ -68,6 +73,7 @@ function clockNumber(text: string, minimum: number, maximum: number): number | n
   return valid ? value : null;
 }
 
+// 12시간제 시각과 오전·오후를 24시간제 시로 변환.
 function canonicalHour(text: string, period: 'am' | 'pm', format: TimeFormat): number | null {
   const is12 = format === '12h';
   const hour = clockNumber(text, is12 ? 1 : 0, is12 ? 12 : 23);
@@ -80,6 +86,7 @@ function canonicalHour(text: string, period: 'am' | 'pm', format: TimeFormat): n
   return is12 ? (hour % 12) + Number(period === 'pm') * 12 : hour;
 }
 
+// 시·분 필드로 저장할 시간 문자열 생성.
 export function timeFromFields(
   hour: string,
   minute: string,
@@ -97,6 +104,7 @@ export function timeFromFields(
   return String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0');
 }
 
+// 일정 텍스트 앞에서 저장 가능한 시각 분리.
 export function parseScheduleTimePrefix(text: string): { content: string; time?: string } {
   const match =
     /^(?:([01]?\d|2[0-3]):([0-5]?\d)|([01]?\d|2[0-3])시(?:\s*([0-5]?\d)분)?)\s+([\s\S]*\S[\s\S]*)$/.exec(
@@ -113,6 +121,7 @@ export function parseScheduleTimePrefix(text: string): { content: string; time?:
   return { content: match[5]!, time: hour.padStart(2, '0') + ':' + minute.padStart(2, '0') };
 }
 
+// 시·분 필드 입력을 지정 범위로 제한.
 export function boundedClockInput(
   text: string,
   previous: string,

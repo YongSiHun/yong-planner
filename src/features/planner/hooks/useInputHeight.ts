@@ -1,38 +1,43 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { TextInputContentSizeChangeEvent } from 'react-native';
 
-// Native measures wrapping and font scaling; React only updates when the height changes.
-export function useInputHeight(maxHeight: number) {
-  const [height, setHeight] = useState<number>();
-  const currentHeight = useRef<number | undefined>(undefined);
+// 줄바꿈과 글꼴 배율에 맞춰 입력창 높이를 조절.
+export function useInputHeight(minHeight: number, maxHeight: number) {
+  const [height, setHeight] = useState(minHeight);
+  const measuredHeight = useRef(0);
+
+  // 높이 범위를 벗어난 글자는 입력창 내부에서 스크롤.
+  const clampHeight = useCallback(
+    (measured: number) => Math.max(minHeight, Math.min(measured, maxHeight)),
+    [minHeight, maxHeight],
+  );
+
+  // 겉보기 높이가 달라질 때만 화면을 갱신.
   const handleContentSize = useCallback(
     (event: TextInputContentSizeChangeEvent) => {
       const next = Math.ceil(event.nativeEvent.contentSize.height);
-      const previous = currentHeight.current;
       const valid = Number.isFinite(next) && next > 0;
 
       if (!valid) {
         return;
       }
-      currentHeight.current = next;
-      const height = Math.min(next, maxHeight);
-      const changed = previous === undefined || Math.min(previous, maxHeight) !== height;
+      const previous = clampHeight(measuredHeight.current);
+      const height = clampHeight(next);
+      const changed = previous !== height;
+
+      measuredHeight.current = next;
 
       if (changed) {
         setHeight(height);
       }
     },
-    [maxHeight],
+    [clampHeight],
   );
 
+  // 글꼴 배율 변경 시 마지막 네이티브 측정값을 적용.
   useLayoutEffect(() => {
-    const measured = currentHeight.current;
-    const available = measured !== undefined;
-
-    if (available) {
-      setHeight(Math.min(measured, maxHeight));
-    }
-  }, [maxHeight]);
+    setHeight(clampHeight(measuredHeight.current));
+  }, [clampHeight]);
 
   return { height, handleContentSize };
 }

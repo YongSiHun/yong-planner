@@ -3,6 +3,7 @@ import type { DailyPlanItem } from '../types';
 type IndexedItem = { item: DailyPlanItem; position: number };
 const itemIndexes = new WeakMap<DailyPlanItem[], Map<string, IndexedItem>>();
 
+// 일정 ID로 원본 위치와 항목을 찾는 인덱스 캐시.
 function itemIndex(items: DailyPlanItem[]) {
   const cached = itemIndexes.get(items);
 
@@ -16,6 +17,7 @@ function itemIndex(items: DailyPlanItem[]) {
   return index;
 }
 
+// 선택 ID를 원래 일정 순서의 항목 목록으로 변환.
 export function selectedDailyItems(
   items: DailyPlanItem[] | undefined,
   selected: ReadonlySet<string>,
@@ -32,6 +34,7 @@ export function selectedDailyItems(
     .map((entry) => entry.item);
 }
 
+// 두 날짜 선택 집합의 ID가 같은지 확인.
 function sameIds(before: ReadonlySet<string> | undefined, after: ReadonlySet<string>): boolean {
   return before?.size === after.size && [...after].every((id) => before.has(id));
 }

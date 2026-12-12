@@ -1,7 +1,8 @@
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
 
-export function screenPressableStyle(theme: Theme, isToday: boolean) {
+// 날짜 행 배경과 드래그 표시 순서 설정.
+export function screenPressableStyle(theme: Theme, isToday: boolean, dragging: boolean) {
   return {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -9,6 +10,7 @@ export function screenPressableStyle(theme: Theme, isToday: boolean) {
     borderBottomWidth: 0.5,
     borderBottomColor: theme.line,
     backgroundColor: isToday ? theme.selected : 'transparent',
+    zIndex: Number(dragging),
   } as const;
 }
 
@@ -20,6 +22,7 @@ export const screenViewStyle2 = {
   flexWrap: 'wrap',
 } as const;
 
+// 반복 일정 예외 설명에 보조 텍스트 적용.
 export function screenTextStyle(theme: Theme) {
   return {
     fontFamily: design.font.regular,

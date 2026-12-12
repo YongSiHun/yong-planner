@@ -12,6 +12,7 @@ const orderedNotes = new WeakMap<
   { order: DailyPlanOrder | undefined; result: DailyPlanItem[] }
 >();
 
+// 날짜별 일정을 표시 순서로 조회하고 캐시.
 export function dailyNoteItems(data: PlannerData, date: string): DailyPlanItem[] {
   const items = dailyItemsForDate(data, date);
   const empty = items.length === 0;
@@ -33,6 +34,7 @@ export function dailyNoteItems(data: PlannerData, date: string): DailyPlanItem[]
   return result;
 }
 
+// 날짜의 개별 일정을 커스텀 순서로 정렬.
 function sortedDailyNotes(items: DailyPlanItem[], custom: string[] | undefined): DailyPlanItem[] {
   const byId = new Map(items.map((item) => [item.id, item]));
   const entries = items.map((item) => ({
@@ -47,6 +49,7 @@ function sortedDailyNotes(items: DailyPlanItem[], custom: string[] | undefined):
   return reconcileOrder(entries, custom).map((entry) => byId.get(entry.sourceId)!);
 }
 
+// 일정 텍스트 변경을 저장 항목과 순서에 반영.
 export function applyDailyNote(
   data: PlannerData,
   date: string,
@@ -115,6 +118,7 @@ export function mergeNoteOrder(previous: string[], dailyIds: string[]): string[]
   return [...replaced, ...dailyIds.slice(index)];
 }
 
+// 저장된 일정과 입력 결과가 같은지 비교.
 function matchesSavedNote(
   item: DailyPlanItem,
   content: string,
@@ -128,6 +132,7 @@ function matchesSavedNote(
   return item.content === content && unchangedTime;
 }
 
+// 입력과 기존 메타데이터를 바탕으로 저장할 시간 결정.
 function parsedTime(
   time: string | undefined,
   replaceTimes: boolean,
@@ -148,6 +153,7 @@ function parsedTime(
   return { time, ...(clearAlarm ? { alarm: undefined } : {}) };
 }
 
+// 새 일정의 정렬 기준이 될 마지막 생성 시각 계산.
 function latestForNewItems(data: PlannerData, preserved: (DailyPlanItem | undefined)[]): number {
   const hasNewItem = preserved.some((item) => item === undefined);
 
@@ -161,6 +167,7 @@ function latestForNewItems(data: PlannerData, preserved: (DailyPlanItem | undefi
   );
 }
 
+// 편집 종료 시 빈 임시 일정과 순서를 정리.
 export function finalizeDailyNote(data: PlannerData, date: string): PlannerData {
   const existing = dailyItemsForDate(data, date);
   const committed = new Map(existing.map((item) => [item.id, committedItem(item)]));
@@ -180,6 +187,7 @@ export function finalizeDailyNote(data: PlannerData, date: string): PlannerData 
   };
 }
 
+// 개별 일정의 입력 흔적을 정리해 확정.
 function committedItem(item: DailyPlanItem): DailyPlanItem | null {
   const content = item.content.trim();
   const empty = content.length === 0;
@@ -191,6 +199,7 @@ function committedItem(item: DailyPlanItem): DailyPlanItem | null {
   return content === item.content ? item : { ...item, content };
 }
 
+// 날짜의 입력 완료 항목과 삭제된 ID 구성.
 function committedItems(
   item: DailyPlanItem,
   committed: ReadonlyMap<string, DailyPlanItem | null>,
@@ -201,6 +210,7 @@ function committedItems(
   return empty ? [] : [next ?? item];
 }
 
+// 날짜의 표시 순서에서 제거된 일정 ID 정리.
 function committedOrder(
   order: DailyPlanOrder,
   date: string,
@@ -217,6 +227,7 @@ function committedOrder(
   return unchanged ? order : { ...order, itemIds };
 }
 
+// 새 일정은 생성하고 기존 일정의 변경 필드는 갱신.
 function updatedNote(
   previous: DailyPlanItem | undefined,
   date: string,

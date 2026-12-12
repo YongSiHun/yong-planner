@@ -1,3 +1,4 @@
+// 허프먼 코드의 비트 순서 뒤집기.
 function reversed(value: number, count: number) {
   let result = 0;
 
@@ -10,6 +11,7 @@ function reversed(value: number, count: number) {
 
 export { reversed };
 
+// 길이표로 정규 허프먼 코드를 구성.
 export function codes(sizes: number[]) {
   const counts = new Array<number>(16).fill(0);
   const next = new Array<number>(16).fill(0);
@@ -39,6 +41,7 @@ export class Writer {
   private buffer = 0;
   private count = 0;
 
+  // 지정 비트 수를 출력 바이트에 추가.
   bits(value: number, size: number) {
     this.buffer |= value << this.count;
     this.count += size;
@@ -49,6 +52,7 @@ export class Writer {
     }
   }
 
+  // 허프먼 기호를 코드의 비트로 기록.
   private write(value: number) {
     const full = this.at === this.output.length;
 
@@ -61,6 +65,7 @@ export class Writer {
     this.output[this.at++] = value;
   }
 
+  // 남은 비트를 기록하고 출력 배열 반환.
   finish() {
     const remaining = this.count > 0;
 
@@ -75,8 +80,10 @@ export class Writer {
 export class Reader {
   private bit = 0;
 
+  // 압축 입력과 비트 읽기 위치 초기화.
   constructor(private input: Uint8Array) {}
 
+  // 압축 입력에서 지정 비트 수 읽기.
   bits(size: number) {
     const truncated = this.bit + size > this.input.length * 8;
 
@@ -93,6 +100,7 @@ export class Reader {
     return value;
   }
 
+  // 다음 바이트 경계로 읽기 위치 이동.
   align() {
     this.bit = Math.ceil(this.bit / 8) * 8;
   }
@@ -100,6 +108,7 @@ export class Reader {
 
 export type Tree = Map<number, number>;
 
+// 코드 길이 배열을 허프먼 탐색 트리로 변환.
 export function tree(sizes: number[]): Tree {
   const values = codes(sizes);
   const result: Tree = new Map();
@@ -115,6 +124,7 @@ export function tree(sizes: number[]): Tree {
   return result;
 }
 
+// 압축 비트를 따라 다음 허프먼 기호 읽기.
 export function symbol(reader: Reader, table: Tree): number {
   let value = 0;
 

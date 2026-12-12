@@ -9,21 +9,29 @@ const fileShares = [];
 let copied;
 let writeFailure;
 const mock = createModuleMock(require);
+mock('expo-crypto', { randomUUID: require('node:crypto').randomUUID });
 mock('expo-file-system', {
+  Directory: class {
+    constructor(parent, name) {
+      this.uri = (parent.uri ?? parent) + '/' + name;
+    }
+    create() {}
+    delete() {}
+    list() {
+      return [];
+    }
+  },
   File: class {
     constructor(directory, name) {
       this.name = name;
-      this.uri = name ? directory + '/' + name : directory;
+      this.uri = name ? (directory.uri ?? directory) + '/' + name : directory;
       files.push(this);
     }
     get size() {
       return content.get(this.uri)?.length ?? 0;
     }
-    async text() {
-      return content.get(this.uri).toString('utf8');
-    }
-    async bytes() {
-      return content.get(this.uri);
+    open() {
+      return { readBytes: async (limit) => content.get(this.uri).subarray(0, limit), close() {} };
     }
     create() {}
     store(value) {
@@ -37,6 +45,7 @@ mock('expo-file-system', {
     }
   },
   Paths: { cache: 'cache' },
+  FileMode: { ReadOnly: 'r' },
 });
 mock('expo-sharing', {
   isAvailableAsync: async () => true,
@@ -48,6 +57,7 @@ mock('expo-sharing', {
 mock('expo-clipboard', {
   setStringAsync: async (text) => {
     copied = text;
+    return true;
   },
 });
 mock('expo-document-picker', {
@@ -56,7 +66,8 @@ mock('expo-document-picker', {
     return picked;
   },
 });
-const { exportMonth, chooseBackup, exportFullBackup } = require('../../src/data/export/files.ts');
+const { exportMonth, exportFullBackup } = require('../../src/data/export/files.ts');
+const { chooseBackup } = require('../../src/data/export/backupFiles.ts');
 const { emptyData } = require('../../src/features/planner/types/index.ts');
 function fixture() {
   return {
@@ -164,9 +175,19 @@ test('restore controller routes notes, months and whole backups without crossing
   assert.deepEqual(restoredData.settings, { theme: 'system' });
 });
 
+test('each share gets its own URI even when the user sees the same filename', async () => {
+  await exportMonth(fixture(), '2026-11-07', 'json');
+  await exportMonth(fixture(), '2026-11-07', 'json');
+  assert.equal(files[0].name, files[1].name);
+  assert.notEqual(fileShares[0].uri, fileShares[1].uri);
+});
+
 test('failed file writes reject the export without opening the share sheet', async () => {
   writeFailure = new Error('disk full');
-  await assert.rejects(exportMonth(fixture(), '2026-11-01', 'json'), /disk full/);
+  await assert.rejects(
+    exportMonth(fixture(), '2026-11-01', 'json'),
+    (error) => error.cause === writeFailure && !error.message.includes('disk full'),
+  );
   assert.equal(fileShares.length, 0);
 });
 

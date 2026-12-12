@@ -7,6 +7,7 @@ const noop = () => {};
 function createSelection() {
   return {
     active: false,
+    actionGroup: null,
     selected: new Set(),
     deleteIds: null,
     timeId: null,
@@ -269,10 +270,14 @@ function renderSelection() {
   return hooks.render(() => useNoteSelection(() => {}));
 }
 
+function renderSelectionBar(month = '2026-11-01') {
+  return SelectionBar({ month, selection: renderSelection() });
+}
+
 function buttonTitles(node) {
   if (!node) return [];
   if (Array.isArray(node)) return node.flatMap(buttonTitles);
-  if (node.type === 'Button' || node.type?.name === 'SheetAction') return [node.props.title];
+  if (node.type === 'Button') return [node.props.title];
   return buttonTitles(node.props?.children);
 }
 
@@ -295,7 +300,7 @@ module.exports = {
   React,
   ScheduleChip,
   SchedulePreview,
-  SelectionBar,
+  renderSelectionBar,
   applyDailyNote,
   buttonTitles,
   changeInput,

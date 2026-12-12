@@ -12,6 +12,7 @@ if (process.platform === 'win32') {
 const cli = require.resolve('expo/bin/cli');
 const requestedArgs = process.argv.slice(2);
 
+// Android 실행 인수를 Expo CLI로 전달.
 function runExpo(args) {
   return new Promise((resolve) => {
     // Keep stdout attached to the terminal so Metro's interactive UI still works.
@@ -34,6 +35,7 @@ function runExpo(args) {
   });
 }
 
+// SDK와 기기 상태를 준비한 뒤 앱 실행.
 async function main() {
   const args =
     process.platform === 'win32'

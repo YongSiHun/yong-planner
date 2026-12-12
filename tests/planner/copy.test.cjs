@@ -3,7 +3,7 @@ const { assert, test } = require('../support/test.cjs');
 const {
   DayDate,
   DayRow,
-  SelectionBar,
+  renderSelectionBar,
   applyDailyNote,
   find,
   renderSelection,
@@ -94,12 +94,10 @@ test('multiple selected schedules enable copying and append behind existing targ
   state.plannerData = applyDailyNote(state.plannerData, '2026-11-09', '기존', () => 'existing');
   renderSelection().toggle('2026-11-08', 0, true);
   renderSelection().toggle('2026-11-08', 1);
-  const selection = renderSelection();
-  const bar = SelectionBar({ count: 2, onCopy: selection.openCopy });
-  const copy = find(
-    bar,
-    (node) => node.type?.name === 'SheetAction' && node.props.title === '일정 복사',
-  );
+  const button = (title) =>
+    find(renderSelectionBar(), (node) => node.type === 'Button' && node.props.title === title);
+  button('복사·이동').props.onPress();
+  const copy = button('복사');
   assert.equal(copy.props.disabled, false);
   copy.props.onPress();
   assert.equal(renderSelection().active, false);

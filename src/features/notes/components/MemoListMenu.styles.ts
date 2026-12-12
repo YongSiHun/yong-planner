@@ -23,6 +23,7 @@ export function sortValue(theme: Theme, selected = false) {
 
 export const sortOptions = { gap: design.space.xs } as const;
 
+// 활성 정렬 옵션의 색과 터치 영역 설정.
 export function sortOption(theme: Theme, selected: boolean, disabled: boolean) {
   return buttonStyle(false, selected, theme, disabled, {
     minHeight: design.controlHeight,

@@ -22,6 +22,7 @@ export function memoTitle(memo: Memo): string {
   return memo.content.slice(0, lineEnd).replace(/\r$/, '');
 }
 
+// 저장된 메모에서 제목과 본문 추출.
 export function memoFields(memo: Memo | null | undefined): MemoDraft {
   if (!memo) {
     return { title: '', body: '' };
@@ -36,6 +37,7 @@ export function memoFields(memo: Memo | null | undefined): MemoDraft {
   return { title: memoTitle(memo), body: legacyBody(memo.content, lineEnd) };
 }
 
+// 구형 메모의 저장 형태에서 본문 분리.
 function legacyBody(content: string, lineEnd: number): string {
   const singleLine = lineEnd < 0;
 

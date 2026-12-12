@@ -58,8 +58,19 @@ beforeEach(() => {
 test('dedicated search screen renders a scrolling section list and search field across all months', () => {
   const tree = Screen();
   assert.equal(tree.type, 'SafeAreaView');
-  const input = find(tree, (node) => node.type === 'Input');
-  assert.equal(input.props.placeholder, '일정과 메모 검색 (휴지통 포함)');
+  const field = find(tree, (node) => node.type?.name === 'SearchField');
+  let query;
+  const search = field.type({
+    ...field.props,
+    onChange: (value) => {
+      query = value;
+    },
+  });
+  const input = find(search, (node) => node.type === 'Input');
+  assert.equal(input.props.placeholder, '일정이나 메모 검색');
+  const clear = find(search, (node) => node.props?.label === '검색어 지우기');
+  clear.props.onPress();
+  assert.equal(query, '');
   const list = find(tree, (node) => node.type === 'SectionList');
   assert.deepEqual(list.props.sections, state.sections);
   assert.equal(list.props.keyboardShouldPersistTaps, 'handled');

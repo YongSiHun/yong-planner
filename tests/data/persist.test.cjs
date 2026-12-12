@@ -8,6 +8,7 @@ const {
 } = require('../../src/database/migrations/index.ts');
 const { replaceRows } = require('../../src/database/repositories/transactions.ts');
 const { emptyData } = require('../../src/features/planner/types/index.ts');
+const { validateData } = require('../../src/services/backup/validation.ts');
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec(
   'PRAGMA foreign_keys = ON;' +
@@ -48,7 +49,11 @@ const mock = createModuleMock(require);
 mock('../../src/database/repositories/planner.ts', {
   getDatabase: async () => database,
   loadData: async () => emptyData(),
-  replaceData: (data) => database.withTransactionAsync(() => replaceRows(database, data)),
+  replaceData: async (input) => {
+    const data = validateData(input);
+    await database.withTransactionAsync(() => replaceRows(database, data));
+    return data;
+  },
 });
 const { persistData, restoreData } = require('../../src/database/repositories/persist.ts');
 const plan = {
@@ -223,6 +228,16 @@ test('notes persist, update and delete alongside schedules and survive a failed 
   assert.deepEqual(JSON.parse(sqlite.prepare('SELECT payload FROM memos').get().payload), updated);
   await persistData({ ...base, memos: [] });
   assert.equal(sqlite.prepare('SELECT count(*) AS count FROM memos').get().count, 0);
+});
+
+test('persisted snapshot reuse rechecks exceptions when their parent list changes', async () => {
+  const data = await seed();
+  await persistData({ ...data, settings: { theme: 'dark' } });
+  await assert.rejects(persistData({ ...data, recurringPlans: [] }), /반복 예외/);
+  assert.equal(
+    sqlite.prepare('SELECT count(*) AS count FROM recurring_plan_exceptions').get().count,
+    1,
+  );
 });
 
 test('memo trash metadata survives SQLite persistence, restoration, and permanent expiry removal', async () => {

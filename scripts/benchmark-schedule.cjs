@@ -6,7 +6,9 @@ const { scheduleLengthError } = require('../src/services/schedule.ts');
 const edits = 200;
 const rounds = 7;
 const texts = Array.from({ length: edits }, (_, index) => '한글 입력 '.repeat((index % 20) + 1));
+// 실행 시간 표본의 중앙값 계산.
 const median = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+// 기존 방식과 활성 입력만 처리하는 방식의 비용 측정.
 function measure(create) {
   return median(
     Array.from({ length: rounds }, () => {

@@ -1,5 +1,6 @@
 import type { DayRowProps } from '../types/presentation';
 
+// 화면에 영향을 주는 항목 필드만 비교.
 function sameItems<T>(before: T[], after: T[], keys: (keyof T)[]): boolean {
   return (
     before === after ||
@@ -32,6 +33,7 @@ const VALUE_KEYS = [
   'onInputLayout',
 ] as const;
 
+// 날짜 행을 다시 렌더할 변경이 있는지 확인.
 export function areDayRowsEqual(before: DayRowProps, after: DayRowProps): boolean {
   const sameValues = VALUE_KEYS.every((key) => before[key] === after[key]);
   const sameRecurring = sameItems(before.recurring, after.recurring, [

@@ -5,6 +5,7 @@ interface DateColors {
   blue: string;
 }
 
+// 오늘과 휴일·요일에 맞는 날짜 텍스트 색상 결정.
 export function getDateColor(
   date: string,
   isHoliday: boolean,

@@ -8,6 +8,7 @@ import type { MemoOperation } from '../types/presentation';
 import { useMemoActions } from './useMemoActions';
 import { useMemoHistory } from './useMemoHistory';
 
+// 메모 편집 초안·기록·저장 상태 관리.
 export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
   const draftId = useRef<string | null>(null);
   const actions = useMemoActions();
@@ -16,6 +17,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
   const { title, content } = history;
   const [editorMenuOpen, setEditorMenuOpen] = useState(false);
 
+  // 선택한 메모나 새 메모를 편집에 로드.
   function open(memo: Memo | null) {
     if (disabled) {
       return;
@@ -27,12 +29,14 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     reset(fields);
   }
 
+  // 초안과 편집 UI 상태 초기화.
   function resetEditor() {
     setEditing(undefined);
     reset({ title: '', body: '' });
     setEditorMenuOpen(false);
   }
 
+  // 메모 편집을 닫고 입력 상태 정리.
   function closeEditor() {
     const running = isRunning();
 
@@ -60,6 +64,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     ]);
   }
 
+  // 현재 메모 초안을 검증하고 저장.
   async function save() {
     const trashed = editing?.deletedAt !== undefined;
 
@@ -73,6 +78,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     });
   }
 
+  // 편집 중인 메모의 삭제 확인 요청.
   function requestEditorDelete() {
     const cannotDelete = disabled || editing === undefined;
 
@@ -93,6 +99,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     });
   }
 
+  // 삭제가 확정된 메모를 휴지통으로 이동.
   async function deleteEditingMemo(id: string | undefined) {
     const saved = id !== undefined;
 
@@ -101,6 +108,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     }
   }
 
+  // 편집 동작 메뉴 열기.
   function openEditorMenu() {
     if (disabled) {
       return;
@@ -117,6 +125,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     resetEditor,
     ...history,
     openEditorMenu,
+    // 편집 동작 메뉴 닫기.
     closeEditorMenu: () => setEditorMenuOpen(false),
     requestEditorDelete,
     validationError: memoInputError(content, title),

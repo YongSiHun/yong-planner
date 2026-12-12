@@ -51,7 +51,10 @@ test('controller flush includes edits arriving while a prior save is in flight',
 test('failed save retains in-memory input for retry and restore remains atomic', async () => {
   saveDailyNote('2026-11-07', '유지할 입력');
   fail = true;
-  await assert.rejects(flushPlanner(), /write failed/);
+  await assert.rejects(
+    flushPlanner(),
+    (error) => /저장하지 못했어요/.test(error.message) && error.cause?.message === 'write failed',
+  );
   assert.equal(usePlanner.getState().data.dailyPlanItems[0].content, '유지할 입력');
   assert.equal(usePlanner.getState().dirty, true);
   await flushPlanner();

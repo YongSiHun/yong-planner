@@ -1,5 +1,6 @@
 import { noteEditText, splitNote } from './noteText';
 
+// 저장된 일정의 활성 편집 항목과 초깃값 구성.
 export function initialScheduleEdit(
   note: string,
   times: readonly (string | null)[],

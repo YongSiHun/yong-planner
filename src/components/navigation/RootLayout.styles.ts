@@ -2,6 +2,7 @@ import { AppHeader } from './AppHeader';
 import type { Theme } from '../ui/palette';
 import { design } from '../ui/tokens';
 
+// 로딩 표시를 가운데 정렬.
 export function loadingScreenViewStyle(theme: Theme) {
   return {
     flex: 1,
@@ -12,6 +13,7 @@ export function loadingScreenViewStyle(theme: Theme) {
   } as const;
 }
 
+// 앱 스택 배경과 전환 옵션 설정.
 export function rootNavigationStackScreenOptions(theme: Theme) {
   return {
     header: AppHeader,
@@ -28,6 +30,7 @@ export function rootNavigationStackScreenOptions(theme: Theme) {
   } as const;
 }
 
+// 테마에 맞는 상태 표시줄 스타일 선택.
 export function rootLayoutStatusBarStyle(isDarkTheme: boolean) {
   return isDarkTheme ? 'light' : 'dark';
 }

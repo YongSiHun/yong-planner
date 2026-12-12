@@ -43,6 +43,7 @@ const actions = {
   removeHolidayOverride,
 };
 
+// 플래너 화면에 일정·설정·저장 명령 노출.
 export function usePlannerActions() {
   return actions;
 }

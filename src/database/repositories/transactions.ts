@@ -3,6 +3,7 @@ export interface WriteDatabase {
   execAsync(sql: string): Promise<void>;
   runAsync(sql: string, ...params: (string | number | null)[]): Promise<unknown>;
 }
+// JSON 저장 행을 바인딩된 SQL로 다시 기록.
 export async function replaceRows(tx: WriteDatabase, data: PlannerData): Promise<void> {
   await tx.execAsync(
     'DELETE FROM recurring_plan_exceptions; DELETE FROM recurring_plans; DELETE FROM daily_plan_items; DELETE FROM daily_plan_orders; DELETE FROM settings; DELETE FROM holiday_overrides; DELETE FROM memos;',
@@ -35,6 +36,7 @@ export async function replaceRows(tx: WriteDatabase, data: PlannerData): Promise
   await tx.runAsync("INSERT INTO settings VALUES ('app', ?)", JSON.stringify(data.settings));
 }
 
+// 일정 행을 바인딩된 SQL로 추가.
 async function insertDailyRows(
   tx: WriteDatabase,
   items: PlannerData['dailyPlanItems'],
@@ -53,6 +55,7 @@ async function insertDailyRows(
   }
 }
 
+// 메모 행을 바인딩된 SQL로 추가.
 async function insertMemoRows(tx: WriteDatabase, data: PlannerData) {
   for (const memo of data.memos ?? []) {
     await tx.runAsync('INSERT INTO memos VALUES (?, ?)', memo.id, JSON.stringify(memo));

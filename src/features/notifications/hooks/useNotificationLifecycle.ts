@@ -10,6 +10,7 @@ import {
   subscribeNotificationDates,
 } from '../controllers/notifications';
 
+// 알림에서 열린 날짜로 플래너 이동.
 function openDate(value: unknown): void {
   const text = typeof value === 'string';
 
@@ -24,6 +25,7 @@ function openDate(value: unknown): void {
     });
   } catch {}
 }
+// 앱 알림 구독과 초기 설정을 화면 수명에 연결.
 export function useNotificationLifecycle(): void {
   const navigation = useRootNavigationState();
   const navigationRef = useNavigationContainerRef();

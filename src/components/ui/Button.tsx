@@ -17,6 +17,7 @@ interface ButtonProps {
   labelSize?: number;
 }
 
+// 접근성 상태와 누르기 동작을 버튼에 연결.
 export function Button({
   title,
   onPress,

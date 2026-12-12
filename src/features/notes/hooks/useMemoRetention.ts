@@ -4,6 +4,7 @@ import { usePlanner } from '../../../stores/planner';
 import { MEMO_RETENTION_MS } from '../services/trash';
 import { useMemoActions } from './useMemoActions';
 
+// 휴지통 자동 정리와 앱 복귀 시점 연결.
 export function useMemoRetention() {
   const memos = usePlanner((state) => state.data.memos);
   const ready = usePlanner((state) => state.ready && !state.restoring);
@@ -13,6 +14,7 @@ export function useMemoRetention() {
     if (!ready) {
       return;
     }
+    // 저장 상태를 확인하고 만료 메모 정리.
     const purge = () => {
       void purgeMemoTrash().catch(() => {});
     };
@@ -24,6 +26,7 @@ export function useMemoRetention() {
       Infinity,
     );
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // 다음 만료일에 휴지통 정리 예약.
     const schedule = () => {
       const delay = nextExpiry - Date.now();
       const hasDeadline = Number.isFinite(delay);

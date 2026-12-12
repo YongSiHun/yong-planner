@@ -3,6 +3,7 @@ import { flushPlanner, updatePlanner } from '../../planner/controllers/persisten
 import { updateDailyAlarms } from '../../planner/services/alarms';
 import { removeAlarmNotifications } from './notificationSync';
 
+// 일정 알람 상태와 기기 예약을 해제.
 export async function clearScheduleAlarms(ids?: ReadonlySet<string>): Promise<void> {
   const state = usePlanner.getState();
   const unavailable = !state.ready || state.restoring;

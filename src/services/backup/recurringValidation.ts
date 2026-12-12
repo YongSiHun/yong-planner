@@ -15,6 +15,7 @@ import {
   readOptionalTime,
 } from './readers';
 
+// 복원할 반복 일정의 휴일 처리 방식 검증.
 function readHolidayPolicy(value: unknown): HolidayPolicy {
   const isPolicy = value === 'include' || value === 'exclude' || value === 'only';
 
@@ -23,6 +24,7 @@ function readHolidayPolicy(value: unknown): HolidayPolicy {
   return value;
 }
 
+// 반복 요일 값의 범위를 검증.
 function readWeekday(value: unknown): number {
   const isWeekday =
     typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 6;
@@ -32,6 +34,7 @@ function readWeekday(value: unknown): number {
   return value;
 }
 
+// 반복 요일 목록을 검증하고 중복 검사.
 function readWeekdays(value: unknown, policy: HolidayPolicy): number[] {
   const days = readArray(value).map(readWeekday);
 
@@ -44,6 +47,7 @@ function readWeekdays(value: unknown, policy: HolidayPolicy): number[] {
   return days;
 }
 
+// 반복 종료일과 시작일의 순서 검증.
 function readEndDate(value: unknown, startDate: string): string | null {
   const hasNoEndDate = value === null;
 
@@ -59,6 +63,7 @@ function readEndDate(value: unknown, startDate: string): string | null {
   return endDate;
 }
 
+// 반복 일정 백업의 규칙과 기간 검증.
 export function readRecurringPlan(value: unknown): RecurringPlan {
   const plan = readRecord(value);
   const startDate = readDate(plan.startDate);
@@ -75,6 +80,7 @@ export function readRecurringPlan(value: unknown): RecurringPlan {
   };
 }
 
+// 값이 있으면 예외 일정 제목을 검증.
 function readOptionalTitle(value: unknown): string | undefined {
   const isMissing = value === undefined;
 
@@ -85,6 +91,7 @@ function readOptionalTitle(value: unknown): string | undefined {
   return readTitle(value);
 }
 
+// 반복 일정 예외의 날짜와 취소·수정 값 검증.
 export function readException(value: unknown, recurringIds: Set<string>): RecurringPlanException {
   const exception = readRecord(value);
   const recurringPlanId = readIdentifier(exception.recurringPlanId);

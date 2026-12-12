@@ -1,23 +1,32 @@
-import { layout as layoutStyles } from '../../../components/ui/layout.styles';
-import { design } from '../../../components/ui/tokens';
 import type { Theme } from '../../../components/ui/palette';
+import { design } from '../../../components/ui/tokens';
 
-export function recurringRowViewStyle(theme: Theme) {
-  return {
-    paddingBottom: design.space.lg,
-    gap: design.space.sm,
-    borderBottomWidth: 1,
-    borderColor: theme.line,
-  } as const;
-}
-
-export const recurringRowButtonStyle = layoutStyles.textAction;
-
-export const recurringContentScrollViewContentContainerStyle = layoutStyles.pageContent;
-
-export const recurringContentLabelStyle = { fontSize: design.type.small } as const;
-
-export const recurringContentLabelStyle2 = {
-  paddingVertical: design.space.lg,
-  fontSize: design.type.small,
+export const listHeader = {
+  padding: design.layout.pagePadding,
+  paddingBottom: design.space.md,
 } as const;
+
+export const list = {
+  paddingHorizontal: design.layout.pagePadding,
+  paddingBottom: design.layout.bottomSpace,
+  gap: design.space.sm,
+  flexGrow: 1,
+} as const;
+export const details = { flex: 1, minWidth: 0, gap: design.space.xs } as const;
+export const planTitle = { fontFamily: design.font.bold } as const;
+export const empty = { textAlign: 'center', paddingVertical: design.space.lg } as const;
+
+// 반복 일정 카드의 배경과 테두리 설정.
+export function plan(theme: Theme) {
+  return ({ pressed }: import('react-native').PressableStateCallbackType) =>
+    ({
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: design.space.md,
+      borderWidth: 1,
+      borderColor: theme.line,
+      borderRadius: design.radius.medium,
+      backgroundColor: pressed ? theme.selected : theme.bg,
+      padding: design.space.md,
+    }) as const;
+}

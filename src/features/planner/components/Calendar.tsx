@@ -19,6 +19,8 @@ import * as styles from './Calendar.styles';
 interface CalendarProps {
   selected: string;
   onSelect(date: string): void;
+  minimum?: string;
+  maximum?: string;
 }
 interface CalendarCellProps extends CalendarProps {
   date: string | null;
@@ -26,6 +28,7 @@ interface CalendarCellProps extends CalendarProps {
   holidays: HolidayService;
 }
 
+// 달력의 요일 머리글 표시.
 function WeekdayHeading({ day }: { day: number }) {
   const theme = useTheme();
   const weekendColors: Record<number, string> = { 0: theme.red, 6: theme.blue };
@@ -38,10 +41,13 @@ function WeekdayHeading({ day }: { day: number }) {
   );
 }
 
+// 날짜·휴일·일정 여부와 선택 상태 표시.
 function CalendarDate({
   date,
   selected,
   holidays,
+  minimum,
+  maximum,
   onSelect,
 }: Omit<CalendarCellProps, 'index' | 'date'> & { date: string }) {
   const theme = useTheme();
@@ -60,6 +66,7 @@ function CalendarDate({
         accessibilityLabel={date + holidayDescription + planDescription}
         textColor={color}
         selected={date === selected}
+        disabled={!isSelectableDate(date, minimum, maximum)}
         onPress={() => onSelect(date)}
         style={styles.calendarDateButtonStyle(isToday, theme)}
       />
@@ -69,6 +76,7 @@ function CalendarDate({
   );
 }
 
+// 날짜가 있으면 버튼, 빈칸이면 여백을 표시.
 function CalendarCell({ date, index, ...props }: CalendarCellProps) {
   const hasDate = date !== null;
 
@@ -79,7 +87,13 @@ function CalendarCell({ date, index, ...props }: CalendarCellProps) {
   return <CalendarDate date={date} {...props} />;
 }
 
-export function Calendar({ selected, onSelect }: CalendarProps) {
+// 날짜가 선택 가능한 기간 안에 있는지 확인.
+function isSelectableDate(date: string, minimum?: string, maximum?: string) {
+  return date >= (minimum ?? '0001-01-01') && date <= (maximum ?? '9999-12-31');
+}
+
+// 선택할 월의 달력과 오늘 버튼 표시.
+export function Calendar({ selected, minimum, maximum, onSelect }: CalendarProps) {
   const [month, setMonth] = useState(selected);
   const holidays = useHolidays();
   const dates = useMemo(() => monthDates(month), [month]);
@@ -92,6 +106,7 @@ export function Calendar({ selected, onSelect }: CalendarProps) {
     );
   }, [dates]);
 
+  // 이전 달이나 다음 달을 달력에 표시.
   function handleMonthChange(amount: number) {
     const next = safeShiftMonth(month, amount);
 
@@ -103,12 +118,7 @@ export function Calendar({ selected, onSelect }: CalendarProps) {
     setMonth(next);
   }
 
-  function handleTodayPress() {
-    const currentDate = today();
-
-    setMonth(currentDate);
-    onSelect(currentDate);
-  }
+  const currentDate = today();
 
   return (
     <View>
@@ -132,6 +142,8 @@ export function Calendar({ selected, onSelect }: CalendarProps) {
               date={date}
               index={index}
               selected={selected}
+              minimum={minimum}
+              maximum={maximum}
               onSelect={onSelect}
               holidays={holidays}
             />
@@ -139,7 +151,11 @@ export function Calendar({ selected, onSelect }: CalendarProps) {
         </View>
       ))}
 
-      <Button title="오늘" onPress={handleTodayPress} />
+      <Button
+        title="오늘"
+        disabled={!isSelectableDate(currentDate, minimum, maximum)}
+        onPress={() => onSelect(currentDate)}
+      />
     </View>
   );
 }

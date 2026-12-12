@@ -7,6 +7,7 @@ const { selectedDevice, withDevice } = require('./device-args.cjs');
 const exec = promisify(execFile);
 const BOOT_TIMEOUT_MS = 5 * 60 * 1000;
 
+// 사용할 수 있는 iOS 시뮬레이터 목록 읽기.
 function availableSimulators(inventory) {
   return Object.entries(inventory.devices).flatMap(([runtime, devices]) => {
     if (!runtime.includes('.SimRuntime.iOS-')) return [];
@@ -14,12 +15,14 @@ function availableSimulators(inventory) {
   });
 }
 
+// 시뮬레이터 명령의 출력 수집.
 function createRecorder(logPath) {
   fs.mkdirSync(path.dirname(logPath), { recursive: true });
   fs.writeFileSync(logPath, '');
   return (message) => fs.appendFileSync(logPath, message + '\n');
 }
 
+// 선택된 iOS 시뮬레이터 준비.
 async function prepareIosDevice(args, options = {}) {
   const {
     platform = process.platform,
@@ -38,6 +41,7 @@ async function prepareIosDevice(args, options = {}) {
   if (target === null || target === 'generic') return args;
   const logPath = path.join(process.cwd(), '.cache', 'ios-simulator.log');
   const record = customRecord || createRecorder(logPath);
+  // 옵션과 시간 제한을 적용해 명령 실행.
   const run = async (command, values, timeout = 15000) => {
     record('$ ' + [command, ...values].join(' '));
     try {
@@ -91,6 +95,7 @@ async function prepareIosDevice(args, options = {}) {
   }
 }
 
+// 기본 iOS 시뮬레이터 선택.
 async function defaultSimulator(devices, run) {
   try {
     const udid = await run('defaults', ['read', 'com.apple.iphonesimulator', 'CurrentDeviceUDID']);

@@ -1,15 +1,19 @@
 import Feather from '@expo/vector-icons/Feather';
+import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Label, useTheme } from '../../../components/ui';
 import type { Memo } from '../../planner/types';
-import { memoFields } from '../services/memo';
+import { memoFields, type MemoDraft } from '../services/memo';
 import type { MemoRowModel } from '../types/presentation';
 import * as styles from './MemoRow.styles';
 
+// 메모 제목·본문과 선택 상태 표시.
 export function MemoRow({ memo, state }: { memo: Memo; state: MemoRowModel }) {
   const theme = useTheme();
   const selected = state.selected.has(memo.id);
+  const fields = useMemo(() => memoFields(memo), [memo]);
 
+  // 선택 상태에 맞춰 메모를 열거나 선택 전환.
   function press() {
     const selecting = state.selecting;
 
@@ -24,7 +28,7 @@ export function MemoRow({ memo, state }: { memo: Memo; state: MemoRowModel }) {
   return (
     <Pressable
       accessibilityRole={state.selecting ? 'checkbox' : 'button'}
-      accessibilityLabel={memoFields(memo).title || '제목 없음'}
+      accessibilityLabel={fields.title || '제목 없음'}
       accessibilityState={{ checked: selected, disabled: state.disabled }}
       disabled={state.disabled}
       onPress={press}
@@ -32,11 +36,12 @@ export function MemoRow({ memo, state }: { memo: Memo; state: MemoRowModel }) {
       style={styles.memoRow(theme, selected)}
     >
       <SelectionMark selected={selected} visible={state.selecting} />
-      <MemoPreview memo={memo} />
+      <MemoPreview memo={memo} fields={fields} />
     </Pressable>
   );
 }
 
+// 메모 행의 선택 여부 표시.
 function SelectionMark({ selected, visible }: { selected: boolean; visible: boolean }) {
   const theme = useTheme();
 
@@ -51,9 +56,9 @@ function SelectionMark({ selected, visible }: { selected: boolean; visible: bool
   );
 }
 
-function MemoPreview({ memo }: { memo: Memo }) {
+// 메모 본문의 목록 미리보기 표시.
+function MemoPreview({ memo, fields }: { memo: Memo; fields: MemoDraft }) {
   const theme = useTheme();
-  const fields = memoFields(memo);
 
   return (
     <View style={styles.rowContent}>

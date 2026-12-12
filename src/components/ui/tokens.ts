@@ -25,6 +25,7 @@ export const design = {
   rowMinHeight: 38,
 } as const;
 
+// 글자 크기에 대응하는 줄 높이 조회.
 export function lineHeightForSize(size: number): number {
   const heights: Record<number, number> = {
     [design.type.caption]: design.lineHeights.caption,

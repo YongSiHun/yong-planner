@@ -2,6 +2,7 @@ import type { ViewStyle } from 'react-native';
 import type { Theme } from './palette';
 import { design, lineHeightForSize } from './tokens';
 
+// 선택·위험·간결 상태에 맞춰 버튼을 꾸밈.
 export function button(
   compact: boolean,
   selected: boolean,
@@ -27,6 +28,7 @@ export function button(
     ] as const;
 }
 
+// 버튼 상태에 맞는 텍스트 스타일 설정.
 export function buttonLabel(
   textColor: string | undefined,
   danger: boolean,
@@ -45,6 +47,7 @@ export function buttonLabel(
   } as const;
 }
 
+// 눌림과 비활성 상태의 투명도 결정.
 function getButtonOpacity(isDisabled: boolean, isPressed: boolean): number {
   if (isDisabled) {
     return 0.4;

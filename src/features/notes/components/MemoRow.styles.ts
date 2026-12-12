@@ -10,6 +10,7 @@ export const timestamp = {
   marginTop: 0,
 } as const;
 
+// 메모 행의 선택 배경과 안쪽 여백 설정.
 export function memoRow(theme: Theme, selected: boolean) {
   return ({ pressed }: import('react-native').PressableStateCallbackType) =>
     ({
@@ -24,6 +25,7 @@ export function memoRow(theme: Theme, selected: boolean) {
     }) as const;
 }
 
+// 목록에 표시할 메모 제목 스타일 설정.
 export function memoTitle(theme: Theme) {
   return {
     color: theme.text,
@@ -33,6 +35,7 @@ export function memoTitle(theme: Theme) {
   } as const;
 }
 
+// 본문 미리보기의 글꼴과 색상 설정.
 export function preview(theme: Theme) {
   return {
     color: theme.muted,
@@ -42,6 +45,7 @@ export function preview(theme: Theme) {
   } as const;
 }
 
+// 선택 표시의 색과 위치 설정.
 export function selectionMark(theme: Theme, selected: boolean) {
   return {
     width: 24,

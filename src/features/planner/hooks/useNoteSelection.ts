@@ -7,6 +7,7 @@ import { createSelectedDateIndex, selectedDailyItems } from '../services/selecti
 // 조회 모델 전담; 명령은 Store 구독 없음.
 export function useNoteSelection(onBegin: () => void) {
   const active = useNoteSelectionStore((state) => state.active);
+  const actionGroup = useNoteSelectionStore((state) => state.actionGroup);
   const selected = useNoteSelectionStore((state) => state.selected);
   const data = usePlanner((state) => (selected.size > 0 ? state.data.dailyPlanItems : undefined));
   const items = useMemo(() => selectedDailyItems(data, selected), [data, selected]);
@@ -34,6 +35,7 @@ export function useNoteSelection(onBegin: () => void) {
     hasSelectedAlarm,
     hasSelectedTime,
     allImportant,
+    actionGroup,
     copySourceDate,
     active,
     selected,

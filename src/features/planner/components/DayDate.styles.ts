@@ -1,12 +1,8 @@
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
 
-export function dayDatePressableStyle(
-  copyTarget: boolean,
-  theme: Theme,
-
-  disabled: boolean,
-) {
+// 날짜 셀의 터치 영역과 선택 표시 설정.
+export function dayDatePressableStyle(copyTarget: boolean, theme: Theme, disabled: boolean) {
   return {
     width: 56,
     minHeight: design.touchTarget,
@@ -21,11 +17,8 @@ export function dayDatePressableStyle(
   } as const;
 }
 
-export function dayDateTextStyle(
-  color: string,
-
-  isToday: boolean,
-) {
+// 날짜 숫자에 상태별 색과 글꼴 적용.
+export function dayDateTextStyle(color: string, isToday: boolean) {
   return {
     color,
     fontSize: design.type.date + 1,
@@ -37,6 +30,7 @@ export function dayDateTextStyle(
   } as const;
 }
 
+// 요일 글자의 크기와 색 설정.
 export function dayDateTextStyle2(color: string) {
   return {
     color,
@@ -47,6 +41,7 @@ export function dayDateTextStyle2(color: string) {
   } as const;
 }
 
+// 날짜 옆 상태 점의 크기와 색 설정.
 export function dateDotViewStyle(theme: Theme) {
   return {
     position: 'absolute',
@@ -59,10 +54,12 @@ export function dateDotViewStyle(theme: Theme) {
   } as const;
 }
 
+// 이동 대상 선택 가능 여부에 맞춰 투명도 지정.
 function copyDateOpacity(disabled: boolean) {
   return disabled ? 0.5 : 1;
 }
 
+// 오늘 날짜에 굵은 글꼴 적용.
 function dateFont(isToday: boolean) {
   return isToday ? design.font.bold : design.font.medium;
 }

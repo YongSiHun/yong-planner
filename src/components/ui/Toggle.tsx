@@ -3,6 +3,7 @@ import { Animated, Pressable, View } from 'react-native';
 import { useTheme } from './index';
 import * as styles from './Toggle.styles';
 
+// 접근성 상태가 있는 스위치를 표시.
 export function Toggle({
   value,
   disabled = false,

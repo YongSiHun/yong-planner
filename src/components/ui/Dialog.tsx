@@ -7,8 +7,10 @@ import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { InputFocusContext } from './InputFocusContext';
 import * as styles from './Dialog.styles';
 import { ToastHost } from './ToastHost';
-import { Label, useTheme } from './index';
+import { Label } from './Label';
+import { useTheme } from './theme';
 
+// 대화상자 오버레이와 닫기 동작 구성.
 export function Dialog({
   title,
   headerNotice,
@@ -64,7 +66,14 @@ export function Dialog({
               accessibilityViewIsModal
               accessible={false}
               onPress={dismissOnPress ? onClose : undefined}
-              style={styles.dialogViewStyle(theme, height, maxWidth, paddingVertical, contentGap)}
+              style={styles.dialogViewStyle(
+                theme,
+                height,
+                maxWidth,
+                paddingVertical,
+                contentGap,
+                keyboardVisible,
+              )}
             >
               <DialogHeading
                 title={title}
@@ -78,7 +87,7 @@ export function Dialog({
               <DialogBody scrollable={scrollable} showsScrollIndicator={showsScrollIndicator}>
                 {children}
               </DialogBody>
-              {footer ? <View style={styles.dialogViewStyle2}>{footer}</View> : null}
+              {footer ? <View style={styles.dialogFooter}>{footer}</View> : null}
             </Surface>
             <ToastHost />
           </SafeAreaView>
@@ -88,6 +97,7 @@ export function Dialog({
   );
 }
 
+// 대화상자 제목과 닫기 버튼 표시.
 function DialogHeading({
   title,
   notice,
@@ -131,6 +141,7 @@ function DialogHeading({
   );
 }
 
+// 스크롤 여부에 따라 본문 배치.
 function DialogBody({
   children,
   scrollable,

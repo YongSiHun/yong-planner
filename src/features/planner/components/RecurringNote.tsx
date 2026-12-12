@@ -1,9 +1,10 @@
 import { memo, type ComponentRef } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { Button, useTheme } from '../../../components/ui';
+import { Pressable, Text, View, type TextInput } from 'react-native';
+import { Button, Input, useTheme } from '../../../components/ui';
 import { useRecurringNote } from '../hooks/useRecurringNote';
 import type { PlanEntry } from '../types';
 import * as styles from './RecurringNote.styles';
+// 해당 날짜 반복 일정의 표시와 인라인 편집 구성.
 export const RecurringNote = memo(function RecurringNote({
   entry,
   date,
@@ -18,8 +19,6 @@ export const RecurringNote = memo(function RecurringNote({
   const theme = useTheme();
   const {
     displayContent,
-    titleInput,
-    timeInput,
     editing,
     title,
     changeTitle,
@@ -48,41 +47,29 @@ export const RecurringNote = memo(function RecurringNote({
     );
   }
 
-  const inputStyle = styles.recurringNoteInput(theme);
+  const inputProps = { onInputFocus, onLayout: onInputLayout, shape: 'pill' } as const;
 
   return (
     <View style={styles.recurringNoteViewStyle}>
-      <TextInput
-        ref={titleInput}
-        onFocus={() => onInputFocus(titleInput.current)}
-        onBlur={() => onInputFocus(null)}
-        onLayout={onInputLayout}
-        selectionColor={theme.accent}
-        cursorColor={theme.accent}
-        accessibilityLabel="이 날짜 반복 일정 제목"
+      <Input
+        {...inputProps}
+        accessibilityLabel="이 날짜 일정 이름"
+        placeholder="일정 이름 입력"
         value={title}
         onChangeText={changeTitle}
-        style={inputStyle}
         multiline
       />
-      <TextInput
-        ref={timeInput}
-        onFocus={() => onInputFocus(timeInput.current)}
-        onBlur={() => onInputFocus(null)}
-        onLayout={onInputLayout}
-        accessibilityLabel="이 날짜 시간"
+      <Input
+        {...inputProps}
+        accessibilityLabel="이 날짜 일정 시간"
         value={time}
         onChangeText={setTime}
-        placeholder="HH:mm · 비우면 시간 없음"
-        placeholderTextColor={theme.muted}
-        selectionColor={theme.accent}
-        cursorColor={theme.accent}
-        style={inputStyle}
+        placeholder="예) 08:30 (선택)"
       />
       <View style={styles.recurringNoteViewStyle2}>
         <Button compact title="저장" onPress={save} />
         <Button compact title="닫기" onPress={close} />
-        <Button compact title="이 날짜 취소" danger onPress={cancel} />
+        <Button compact title="이 날짜 일정 취소" danger onPress={cancel} />
         <Button compact title="전체 수정" onPress={openSeries} />
       </View>
     </View>

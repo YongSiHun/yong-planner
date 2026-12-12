@@ -8,7 +8,7 @@ import {
   prepareNotificationChannels,
   readNotificationPermissions,
 } from '../data/native';
-import { NOTIFICATION_PREFIX, buildNotificationPlan } from '../services/plan';
+import { NOTIFICATION_PREFIX, alarmScheduleKey, buildNotificationPlan } from '../services/plan';
 import { reconcileNotifications } from '../services/reconcile';
 import type { NotificationPreferences } from '../types';
 import type { PlannerData } from '../../planner/types';
@@ -18,6 +18,7 @@ const queue = new WriteQueue();
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
+// 현재 일정과 권한으로 기기 알림 예약을 갱신.
 async function synchronize(): Promise<void> {
   await initializeNotifications();
   const planner = usePlanner.getState();
@@ -40,6 +41,7 @@ async function synchronize(): Promise<void> {
   ui.setState({ permission, count: plan.pending.length, truncated: plan.truncated, error: null });
 }
 
+// 알림 동기화를 큐에 넣어 순서대로 실행.
 export function syncNotifications(): Promise<void> {
   clearTimeout(timer);
 
@@ -48,6 +50,7 @@ export function syncNotifications(): Promise<void> {
   });
 }
 
+// 연속된 알림 변경을 묶어 재예약.
 function scheduleSync(force = false): void {
   clearTimeout(timer);
   const preferences = ui.getState().preferences;
@@ -66,6 +69,7 @@ function scheduleSync(force = false): void {
   }, 1000);
 }
 
+// 일정 변경과 시간 경과를 알림 동기화에 연결.
 export function startNotificationSync(): () => void {
   let disposed = false;
 
@@ -95,6 +99,7 @@ export function startNotificationSync(): () => void {
   };
 }
 
+// 시스템 권한으로 실제 적용할 알림 설정 계산.
 function effectivePreferences(
   preferences: NotificationPreferences,
   permission: { granted: boolean; exact: boolean },
@@ -108,6 +113,7 @@ function effectivePreferences(
   };
 }
 
+// 활성 알림이 있을 때 예약 갱신 완료를 기다림.
 export function flushEnabledNotifications(): Promise<void> {
   const preferences = ui.getState().preferences;
   const enabled =
@@ -118,6 +124,7 @@ export function flushEnabledNotifications(): Promise<void> {
   return enabled ? syncNotifications() : Promise.resolve();
 }
 
+// 대상 알람을 기기 예약과 알림 목록에서 제거.
 export function removeAlarmNotifications(ids?: ReadonlySet<string>): Promise<void> {
   clearTimeout(timer);
 
@@ -143,18 +150,21 @@ export function removeAlarmNotifications(ids?: ReadonlySet<string>): Promise<voi
     });
 }
 
+// 앱 소유 알람 중 지정된 일정의 식별자 판별.
 function alarmMatcher(ids: ReadonlySet<string> | undefined) {
-  const suffixes = ids && new Set([...ids].map((id) => encodeURIComponent('daily:' + id)));
+  const suffixes = ids && new Set([...ids].map(alarmScheduleKey));
 
   return (id: string) =>
     id.startsWith(NOTIFICATION_PREFIX + 'alarm:') &&
     (!suffixes || suffixes.has(id.slice(id.lastIndexOf(':') + 1)));
 }
 
+// 일정 요약 알림 활성 여부 조회.
 function displayEnabled(preferences: NotificationPreferences): boolean {
   return preferences.summary;
 }
 
+// 알림을 다시 계산해야 하는 일정 변경 판별.
 function notificationDataChanged(current: PlannerData, previous: PlannerData): boolean {
   const keys = [
     'dailyPlanItems',

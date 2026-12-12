@@ -5,8 +5,10 @@ import { CopyBar } from './CopyBar';
 import * as styles from './PlannerFooter.styles';
 import { SelectionBar } from './SelectionBar';
 
+// 현재 모드에 맞는 플래너 하단 동작 표시.
 export function PlannerFooter({
   selection,
+  month,
   keyboardVisible,
   onToday,
 }: {
@@ -21,7 +23,7 @@ export function PlannerFooter({
   if (isCopying) {
     return (
       <CopyBar
-        content={selection.selectedItems.map((item) => item.content).join(', ')}
+        itemCount={selection.selectedItems.length}
         cutting={selection.cutting}
         count={selection.copyDates.size}
         onCopy={selection.copySelected}
@@ -32,16 +34,7 @@ export function PlannerFooter({
   const isSelecting = selection.active;
 
   if (isSelecting) {
-    return (
-      <SelectionBar
-        count={selection.selected.size}
-        onCopy={selection.openCopy}
-        onCut={selection.openCut}
-        onTime={selection.openTime}
-        onAlarm={selection.toggleAlarm}
-        onDelete={selection.requestDelete}
-      />
-    );
+    return <SelectionBar month={month} selection={selection} />;
   }
   if (keyboardVisible) {
     return null;
@@ -50,6 +43,7 @@ export function PlannerFooter({
   return <TodayButton onPress={onToday} />;
 }
 
+// 오늘 날짜로 이동하는 버튼 표시.
 function TodayButton({ onPress }: { onPress(): void }) {
   const theme = useTheme();
 
@@ -62,7 +56,7 @@ function TodayButton({ onPress }: { onPress(): void }) {
         onPress={onPress}
         style={styles.todayButtonPressableStyle(theme)}
       >
-        <Text style={styles.todayButtonTextStyle(theme)}>오늘 날짜로 이동</Text>
+        <Text style={styles.todayButtonTextStyle(theme)}>오늘로 이동</Text>
       </Pressable>
     </View>
   );

@@ -5,6 +5,7 @@ export { inflate } from './inflate';
 
 const literalCodes = codes(fixedLengths);
 
+// 길이·거리 배열에서 값에 맞는 코드 조회.
 function rangeCode(value: number, bases: number[]) {
   let index = bases.length - 1;
 
@@ -15,10 +16,12 @@ function rangeCode(value: number, bases: number[]) {
   return index;
 }
 
+// DEFLATE 고정 허프먼 기호를 출력.
 function emit(writer: Writer, value: number) {
   writer.bits(literalCodes[value]!, fixedLengths[value]!);
 }
 
+// 앞서 본 바이트와 현재 위치의 일치 길이 계산.
 function matchLength(input: Uint8Array, at: number, previous: number): number {
   const unavailable = previous < 0 || at - previous > 32768;
 
@@ -35,6 +38,7 @@ function matchLength(input: Uint8Array, at: number, previous: number): number {
   return length;
 }
 
+// 반복 구간을 길이·거리 코드로 출력.
 function emitMatch(writer: Writer, length: number, distance: number) {
   const lengthCode = rangeCode(length, lengths);
   const distanceCode = rangeCode(distance, distances);
@@ -45,6 +49,7 @@ function emitMatch(writer: Writer, length: number, distance: number) {
   writer.bits(distance - distances[distanceCode]!, distanceBits[distanceCode]!);
 }
 
+// 리터럴 또는 일치 구간을 압축 스트림에 기록.
 function token(input: Uint8Array, at: number, last: Int32Array, writer: Writer) {
   const key = ((input[at]! * 251 + (input[at + 1] ?? 0)) * 251 + (input[at + 2] ?? 0)) & 65535;
   const previous = last[key]!;
@@ -62,6 +67,7 @@ function token(input: Uint8Array, at: number, last: Int32Array, writer: Writer) 
   return at + length;
 }
 
+// 입력 바이트를 DEFLATE 고정 코드로 압축.
 export function deflate(input: Uint8Array): Uint8Array {
   const writer = new Writer();
   const last = new Int32Array(65536).fill(-1);

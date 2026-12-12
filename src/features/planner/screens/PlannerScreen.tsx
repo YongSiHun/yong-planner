@@ -13,6 +13,7 @@ import * as styles from './PlannerScreen.styles';
 
 const NO_SELECTED_IDS: ReadonlySet<string> = new Set();
 
+// 월 일정 목록과 입력·선택·메뉴 동작을 화면에 배치.
 export default function PlannerScreen() {
   const theme = useTheme();
   const [footerHeight, setFooterHeight] = useState(0);
@@ -40,6 +41,7 @@ export default function PlannerScreen() {
     closePlannerEditor,
     menu,
     setMenu,
+    exporting,
     dates,
     selection,
     dismissSelection,
@@ -60,6 +62,7 @@ export default function PlannerScreen() {
               month={month}
               onMonth={(amount) => {
                 dismissSelection();
+                closePlannerEditor();
                 handleMonthChange(amount);
               }}
               onChooseMonth={() => {
@@ -72,7 +75,6 @@ export default function PlannerScreen() {
               }}
               onSearch={() => {
                 dismissSelection();
-                Keyboard.dismiss();
                 router.push('/search');
               }}
               onGuide={() => {
@@ -81,7 +83,7 @@ export default function PlannerScreen() {
               }}
             />
             {error ? (
-              <Button compact title="저장 실패 · 다시 저장" danger onPress={handleRetrySave} />
+              <Button compact title="저장 다시 시도" danger onPress={handleRetrySave} />
             ) : null}
             <ScrollView
               key={month.slice(0, 7)}
@@ -146,6 +148,7 @@ export default function PlannerScreen() {
               monthPickerOpen={monthPickerOpen}
               month={month}
               menu={menu}
+              exporting={exporting}
               onCloseMonth={() => setMonthPickerOpen(false)}
               onChooseMonth={(date) => {
                 Keyboard.dismiss();

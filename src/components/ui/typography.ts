@@ -18,6 +18,7 @@ const weightFaces: Record<string, string> = {
   '900': fontFaces.bold,
 };
 
+// 굵기에 대응하는 글꼴 선택.
 export function fontForWeight(weight?: TextStyle['fontWeight']): string {
   return weightFaces[String(weight ?? '400')] ?? fontFaces.regular;
 }

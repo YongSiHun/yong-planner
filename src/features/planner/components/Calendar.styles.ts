@@ -9,12 +9,14 @@ export const weekdayHeadingViewStyle = {
   paddingVertical: design.space.sm,
 } as const;
 
+// 요일 머리글의 색과 정렬 설정.
 export function weekdayHeadingLabelStyle(color: string) {
   return { color } as const;
 }
 
 export const calendarDateViewStyle = { flex: 1, minWidth: 0, padding: 1 } as const;
 
+// 선택과 오늘 상태에 맞는 날짜 버튼 배경 설정.
 export function calendarDateButtonStyle(isToday: boolean, theme: Theme) {
   return {
     paddingHorizontal: 0,
@@ -26,6 +28,7 @@ export function calendarDateButtonStyle(isToday: boolean, theme: Theme) {
   } as const;
 }
 
+// 날짜 셀의 일정 표시 스타일 설정.
 export function calendarDateViewStyle2(theme: Theme) {
   return {
     position: 'absolute',

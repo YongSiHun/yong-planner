@@ -4,12 +4,14 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 export function useNativeInputBuffer(initialText: string, onRelease: () => void) {
   const [buffer, setBuffer] = useState(() => ({ text: initialText, replacing: false }));
   const replacement = useRef<typeof buffer | null>(null);
+  // 네이티브 입력값에 필요한 보정 예약.
   const replace = useCallback((text: string) => {
     const next = { text, replacing: true };
 
     replacement.current = next;
     setBuffer(next);
   }, []);
+  // 입력을 수용하고 필요한 경우에만 보정.
   const accept = useCallback(
     (nativeText: string, nextText: string) => {
       const transformed = nativeText !== nextText;

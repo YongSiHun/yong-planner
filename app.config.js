@@ -60,6 +60,7 @@ const appConfig = {
   },
 };
 
+// Android CMake 경로 길이 옵션 적용.
 function withCmakePathLimit(config) {
   return withGradleProperties(config, (modConfig) => {
     const propertyName = 'expo.android.cmakeObjectPathMax';
@@ -78,6 +79,7 @@ function withCmakePathLimit(config) {
   });
 }
 
+// 앱 빌드 번호 계산.
 function getBuildNumber(value) {
   const hasBuildNumber = value !== undefined;
 
@@ -97,6 +99,7 @@ function getBuildNumber(value) {
   return buildNumber;
 }
 
+// 플랫폼 설정과 빌드 플러그인을 Expo에 전달.
 module.exports = function configureApp({ config }) {
   config = { ...config, ...appConfig };
   const nativeConfig = withCmakePathLimit(config);

@@ -1,8 +1,8 @@
-import { themedPage } from '../../../components/ui/layout.styles';
+import { screen, themedPage } from '../../../components/ui/layout.styles';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { styles as layoutStyles, useTheme } from '../../../components/ui';
+import { useTheme } from '../../../components/ui';
 import { AppInfo } from '../components/AppInfo';
 import { MemoBackupSettings } from '../../notes/components/MemoBackupSettings';
 import { BackupSettings } from '../components/BackupSettings';
@@ -11,6 +11,7 @@ import { ThemeSettings } from '../components/ThemeSettings';
 import { TimeFormatSettings } from '../components/TimeFormatSettings';
 import * as styles from '../../../components/ui/settings.styles';
 
+// 테마·시간 표기·공휴일·백업 설정 표시.
 export default function SettingsScreen() {
   const theme = useTheme();
 
@@ -18,7 +19,7 @@ export default function SettingsScreen() {
   const memoSettings = scope === 'notes';
 
   return (
-    <SafeAreaView style={layoutStyles.surface} edges={['left', 'right', 'bottom']}>
+    <SafeAreaView style={screen(theme)} edges={['left', 'right', 'bottom']}>
       <ScrollView style={themedPage(theme)} contentContainerStyle={styles.content}>
         {memoSettings ? (
           <>

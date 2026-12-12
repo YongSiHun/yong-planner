@@ -6,6 +6,7 @@ import { usePlannerActions } from '../../planner/hooks/usePlannerActions';
 import { formatScheduleContent } from '../../planner/services/time';
 import * as styles from './TimeFormatSettings.styles';
 
+// 12시간제·24시간제 선택 상태 표시.
 export function TimeFormatSettings() {
   const { setTimeFormat } = usePlannerActions();
   const format = usePlanner((state) => state.data.settings.timeFormat ?? '24h');

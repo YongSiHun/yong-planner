@@ -37,7 +37,7 @@ function preference(title) {
     (node) => node.type?.name === 'PreferenceSwitch' && node.props.title === title,
   );
 }
-function renderSwitch(title = '상태바에 표시') {
+function renderSwitch(title = '오늘 일정 알림') {
   return hooks.render(() => {
     const element = preference(title);
     return find(element.type(element.props), (node) => node.type?.name === 'Toggle');
@@ -65,7 +65,7 @@ test('a pending save reflects the tapped value immediately without disabling the
   renderSwitch().props.onValueChange(true);
   state.busy = true;
   assert.equal(renderSwitch().props.value, true);
-  assert.equal(preference('상태바에 표시').props.disabled, false);
+  assert.equal(preference('오늘 일정 알림').props.disabled, false);
   assert.equal(preference('잠금 화면에 표시'), undefined);
   state.preferences.summary = true;
   finish();
@@ -86,7 +86,7 @@ test('an unsaved preference returns to its persisted value after the action repo
 });
 test('toggle remains enabled and accessible after a value change', async () => {
   const toggle = renderSwitch();
-  assert.equal(toggle.props.accessibilityLabel, '상태바에 표시');
+  assert.equal(toggle.props.accessibilityLabel, '오늘 일정 알림');
   toggle.props.onValueChange(true);
   assert.equal(renderSwitch().props.disabled, false);
   assert.equal(renderSwitch().props.value, true);

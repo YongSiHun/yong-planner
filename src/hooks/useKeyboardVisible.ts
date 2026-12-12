@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Keyboard, Platform } from 'react-native';
 
+// 시스템 이벤트로 키보드 표시 상태 조회.
 export function useKeyboardVisible() {
   const [visible, setVisible] = useState(() => Keyboard.isVisible());
 

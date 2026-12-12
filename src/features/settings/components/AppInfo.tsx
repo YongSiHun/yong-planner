@@ -12,6 +12,7 @@ import { Button, Label, design, report, useTheme } from '../../../components/ui'
 import { Dialog } from '../../../components/ui/Dialog';
 import * as styles from './AppInfo.styles';
 
+// 앱과 버전 정보 표시.
 export function AppInfo() {
   const theme = useTheme();
   const [licenseOpen, setLicenseOpen] = useState(false);

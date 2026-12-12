@@ -6,6 +6,7 @@ export interface HolidayService {
   getHolidayName(date: string): string | null;
 }
 
+// 지정한 연도의 공휴일 이름을 날짜에 매핑.
 function collectYearHolidays(holidays: Holidays, year: string): Map<string, string> {
   const entries = new Map<string, string>();
   const publicHolidays = holidays
@@ -27,6 +28,7 @@ function collectYearHolidays(holidays: Holidays, year: string): Map<string, stri
 let holidays: Holidays | undefined;
 const years = new Map<string, Map<string, string>>();
 
+// 연도별 공휴일 조회 결과를 재사용.
 function getYear(year: string): Map<string, string> {
   const cachedYear = years.get(year);
   const hasCachedYear = cachedYear !== undefined;
@@ -52,9 +54,11 @@ function getYear(year: string): Map<string, string> {
   return entries;
 }
 
+// 기본 공휴일과 사용자 변경을 조회할 서비스 생성.
 export function createHolidayService(overrides: HolidayOverride[] = []): HolidayService {
   const customHolidays = new Map(overrides.map((override) => [override.date, override.name]));
 
+  // 날짜의 사용자 지정 또는 기본 공휴일 이름 반환.
   function getHolidayName(date: string): string | null {
     const hasOverride = customHolidays.has(date);
 
@@ -65,5 +69,8 @@ export function createHolidayService(overrides: HolidayOverride[] = []): Holiday
     return getYear(date.slice(0, 4)).get(date) ?? null;
   }
 
-  return { getHolidayName, isHoliday: (date) => getHolidayName(date) !== null };
+  return {
+    getHolidayName,
+    /* 지정한 날짜의 공휴일 여부 확인. */ isHoliday: (date) => getHolidayName(date) !== null,
+  };
 }

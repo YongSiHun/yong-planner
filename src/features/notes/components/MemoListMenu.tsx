@@ -8,6 +8,7 @@ import { Dialog } from '../../../components/ui/Dialog';
 import type { MemoState } from '../types/presentation';
 import * as styles from './MemoListMenu.styles';
 
+// 목록에서 메모 메뉴를 여는 진입점 제공.
 export function MemoListMenu({ state }: { state: MemoState }) {
   const visible = state.listMenuOpen;
 
@@ -18,6 +19,7 @@ export function MemoListMenu({ state }: { state: MemoState }) {
   return <MemoMenuDialog state={state} />;
 }
 
+// 정렬·휴지통·백업 동작을 대화상자에 배치.
 function MemoMenuDialog({ state }: { state: MemoState }) {
   const [choosingSort, setChoosingSort] = useState(false);
   const title = choosingSort ? '메모 정렬' : '메모 메뉴';
@@ -73,7 +75,9 @@ function MemoMenuDialog({ state }: { state: MemoState }) {
 
 type SortChoicesModel = Pick<MemoState, 'sort' | 'disabled' | 'setSort' | 'closeListMenu'>;
 
+// 현재 정렬 기준과 선택지 표시.
 function MemoSortChoices({ state }: { state: SortChoicesModel }) {
+  // 정렬 기준을 적용하고 선택 메뉴를 닫음.
   function select(value: MemoState['sort']) {
     state.setSort(value);
     state.closeListMenu();
@@ -98,6 +102,7 @@ function MemoSortChoices({ state }: { state: SortChoicesModel }) {
   );
 }
 
+// 정렬 항목 하나와 선택 상태 표시.
 function MemoSortOption({
   label,
   selected,

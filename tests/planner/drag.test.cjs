@@ -35,8 +35,24 @@ const boxes = new Map([
   [1, { x: 86, y: 0, width: 80, height: 30 }],
   [2, { x: 0, y: 36, width: 100, height: 30 }],
 ]);
-function createSession(...args) {
-  const session = new ChipDragSession(...args);
+const previewOrigin = { x: 84, y: 235 };
+
+// 칩 영역 좌표로 네이티브 터치 이벤트를 생성.
+function touchAt(x = 40, y = 15, identifier = '0') {
+  const touch = { identifier, pageX: previewOrigin.x + x, pageY: previewOrigin.y + y };
+  return { nativeEvent: { ...touch, touches: [touch], locationX: 3, locationY: 2 } };
+}
+
+// 지정한 좌표에서 드래그 대기.
+function armAt(session, index = 0, x, y) {
+  session.arm(index, touchAt(x, y).nativeEvent, previewOrigin);
+}
+
+// 한 날짜에서 드래그할 수 있는 세션 구성.
+function createSession(publish, canDrag = () => true) {
+  const session = new ChipDragSession(publish, (index) =>
+    canDrag(index) ? String(index) : undefined,
+  );
   session.setTargetResolver((x, y) => {
     const target = dropTarget(session.boxes, x, y);
     return target && { ...target, date: 'source' };
@@ -112,6 +128,7 @@ test('drop marker follows chip halves and wrapped rows using the actual drop bou
   assert.deepEqual(dropTarget(boxes, 2, 15), { boundary: 0, x: -3, y: 0, height: 30 });
   assert.deepEqual(dropTarget(boxes, 150, 15), { boundary: 2, x: 169, y: 0, height: 30 });
   assert.deepEqual(dropTarget(boxes, 90, 50), { boundary: 3, x: 103, y: 36, height: 30 });
+  assert.deepEqual(dropTarget(boxes, 160, 50), { boundary: 3, x: 103, y: 36, height: 30 });
   assert.equal(dropTarget(new Map(), 0, 0), null);
 });
 
@@ -122,23 +139,24 @@ test('drag marker updates without React renders and releases at the indicated bo
   session.setOnMove((...args) => moves.push(args));
   boxes.forEach((box, index) => session.record(index, { nativeEvent: { layout: box } }));
   const handlers = session.pan.config;
-  assert.equal(handlers.onMoveShouldSetPanResponderCapture(), false);
-  session.arm(0);
-  assert.equal(handlers.onMoveShouldSetPanResponderCapture(null, { dx: 1, dy: 0 }), true);
-  handlers.onPanResponderGrant();
-  handlers.onPanResponderMove(null, { dx: 110, dy: 0 });
+  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), false);
+  armAt(session);
+  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt(41, 15)), true);
+  handlers.onPanResponderGrant(touchAt(41, 15));
+  assert.deepEqual(session.offset.value, { x: 1, y: 0 });
+  handlers.onPanResponderMove(touchAt(150, 15));
   assert.deepEqual(session.markerOffset.value, { x: 169, y: 0 });
   assert.equal(session.markerHeight.value, 30);
-  handlers.onPanResponderMove(null, { dx: 50, dy: 36 });
+  handlers.onPanResponderMove(touchAt(90, 51));
   assert.deepEqual(session.markerOffset.value, { x: 103, y: 36 });
   assert.equal(snapshots.length, 1);
   assert.equal(moves.length, 0);
   session.releaseArm();
-  handlers.onPanResponderRelease(null, { dx: 50, dy: 36 });
+  handlers.onPanResponderRelease(touchAt(90, 51));
   assert.deepEqual(moves, [[0, 3, 'source']]);
   assert.equal(session.markerHeight.value, 0);
   assert.equal(snapshots.at(-1), null);
-  assert.equal(handlers.onMoveShouldSetPanResponderCapture(), false);
+  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), false);
   session.setCount(1);
   assert.equal(session.boxes.size, 1);
 });
@@ -148,8 +166,8 @@ test('cancelling a drag hides its insertion marker without changing order', () =
   const session = createSession(() => {});
   session.setOnMove((...args) => moves.push(args));
   session.record(0, { nativeEvent: { layout: boxes.get(0) } });
-  session.arm(0);
-  session.pan.config.onPanResponderGrant();
+  armAt(session);
+  session.pan.config.onPanResponderGrant(touchAt());
   assert.equal(session.markerHeight.value, 30);
   session.pan.config.onPanResponderTerminate();
   assert.equal(session.markerHeight.value, 0);
@@ -168,20 +186,20 @@ test('only selected chips can start or complete a drag', () => {
   const handlers = session.pan.config;
   for (const selection of [new Set(), new Set([1])]) {
     selected = selection;
-    session.arm(0);
-    assert.equal(handlers.onMoveShouldSetPanResponderCapture(), false);
+    armAt(session);
+    assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), false);
   }
   selected = new Set([0, 1]);
-  session.arm(0);
-  assert.equal(handlers.onMoveShouldSetPanResponderCapture(), true);
-  handlers.onPanResponderGrant();
+  armAt(session);
+  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), true);
+  handlers.onPanResponderGrant(touchAt());
   selected = new Set([1]);
-  handlers.onPanResponderRelease(null, { dx: 110, dy: 0 });
+  handlers.onPanResponderRelease(touchAt(150, 15));
   assert.deepEqual(moves, []);
   selected = new Set([0]);
-  session.arm(0);
-  handlers.onPanResponderGrant();
-  handlers.onPanResponderRelease(null, { dx: 110, dy: 0 });
+  armAt(session);
+  handlers.onPanResponderGrant(touchAt());
+  handlers.onPanResponderRelease(touchAt(150, 15));
   assert.deepEqual(moves, [[0, 2, 'source']]);
 });
 
@@ -192,16 +210,16 @@ test('arming a long press locks native scrolling before the first move and resto
   session.setOnScrollLock((locked) => locks.push(locked));
   session.setOnMove((...args) => moves.push(args));
   boxes.forEach((box, index) => session.record(index, { nativeEvent: { layout: box } }));
-  session.arm(0);
+  armAt(session);
   assert.deepEqual(locks, [true]);
-  session.arm(0);
+  armAt(session);
   assert.deepEqual(locks, [true]);
   const handlers = session.pan.config;
-  assert.equal(handlers.onMoveShouldSetPanResponderCapture(), true);
-  handlers.onPanResponderGrant();
+  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), true);
+  handlers.onPanResponderGrant(touchAt());
   session.releaseArm();
   assert.deepEqual(locks, [true]);
-  handlers.onPanResponderRelease(null, { dx: 110, dy: 0 });
+  handlers.onPanResponderRelease(touchAt(150, 15));
   assert.deepEqual(moves, [[0, 2, 'source']]);
   assert.deepEqual(locks, [true, false]);
 });
@@ -213,17 +231,17 @@ test('long press without movement, interruption and unmount all unlock scrolling
   session.setOnScrollLock((locked) => locks.push(locked));
   session.setOnMove((...args) => moves.push(args));
   session.record(0, { nativeEvent: { layout: boxes.get(0) } });
-  session.arm(0);
+  armAt(session);
   session.releaseArm();
   assert.deepEqual(locks, [true, false]);
-  session.arm(0);
-  session.pan.config.onPanResponderGrant();
+  armAt(session);
+  session.pan.config.onPanResponderGrant(touchAt());
   session.pan.config.onPanResponderTerminate();
   assert.deepEqual(locks, [true, false, true, false]);
-  session.arm(0);
+  armAt(session);
   session.cancel();
   assert.deepEqual(locks, [true, false, true, false, true, false]);
-  session.arm(99);
+  armAt(session, 99);
   assert.equal(locks.length, 6);
   assert.deepEqual(moves, []);
 });
@@ -237,23 +255,20 @@ test('rejected gestures and failed drops restore scrolling', () => {
   );
   session.setOnScrollLock((locked) => locks.push(locked));
   session.record(0, { nativeEvent: { layout: boxes.get(0) } });
-  session.arm(0);
+  armAt(session);
   allowed = false;
-  session.pan.config.onPanResponderGrant();
+  session.pan.config.onPanResponderGrant(touchAt());
   assert.deepEqual(locks, [true, false]);
   allowed = true;
-  session.arm(0);
+  armAt(session);
   session.pan.config.onPanResponderReject();
   assert.deepEqual(locks, [true, false, true, false]);
-  session.arm(0);
-  session.pan.config.onPanResponderGrant();
+  armAt(session);
+  session.pan.config.onPanResponderGrant(touchAt());
   session.setOnMove(() => {
     throw new Error('drop failed');
   });
-  assert.throws(
-    () => session.pan.config.onPanResponderRelease(null, { dx: 100, dy: 0 }),
-    /drop failed/,
-  );
+  assert.throws(() => session.pan.config.onPanResponderRelease(touchAt(140, 15)), /drop failed/);
   assert.deepEqual(locks, [true, false, true, false, true, false]);
 });
 
@@ -270,16 +285,20 @@ test('unmounting a day while its chip is armed releases the native scroll lock',
   });
   const { useChipDrag } = require('../../src/features/planner/hooks/useChipDrag.ts');
   const locks = [];
+  const surface = {
+    current: { measure: (callback) => callback(0, 0, 250, 80, previewOrigin.x, previewOrigin.y) },
+  };
   const drag = hooks.render(() =>
-    useChipDrag(
-      () => assert.fail('unexpected move'),
-      2,
+    useChipDrag({
       date,
-      (locked) => locks.push(locked),
-    ),
+      count: 2,
+      surface,
+      onMove: () => assert.fail('unexpected move'),
+      onScrollLock: (locked) => locks.push(locked),
+    }),
   );
   drag.record(0, { nativeEvent: { layout: boxes.get(0) } });
-  drag.arm(0);
+  drag.arm(0, touchAt());
   assert.deepEqual(locks, [true]);
   hooks.unmount();
   assert.deepEqual(locks, [true, false]);
@@ -293,7 +312,7 @@ test('dragging selected chips inserts the block at the marker on another date', 
     [destination, { y: 120, height: 100 }],
   ]);
   const layout = new MonthDropLayout(rows);
-  const session = new ChipDragSession(() => {});
+  const session = new ChipDragSession(() => {}, String);
   session.setTargetResolver((x, y) => layout.resolve(source, x, y, 2));
   session.record(0, { nativeEvent: { layout: { x: 0, y: 4, width: 200, height: 60 } } });
   layout.register(destination, boxes, boxes.size);
@@ -313,13 +332,13 @@ test('dragging selected chips inserts the block at the marker on another date', 
   session.setOnMove((from, boundary, date) => {
     controller.moveDailyNote(source, from, boundary, date, selected);
   });
-  session.arm(0);
+  armAt(session, 0, 12, 34);
   const handlers = session.pan.config;
-  handlers.onPanResponderGrant();
-  const gesture = { dx: -17, dy: 81 };
-  handlers.onPanResponderMove(null, gesture);
+  handlers.onPanResponderGrant(touchAt(18, 39));
+  const gesture = touchAt(83, 115);
+  handlers.onPanResponderMove(gesture);
   assert.deepEqual(session.markerOffset.value, { x: 83, y: 100 });
-  handlers.onPanResponderRelease(null, gesture);
+  handlers.onPanResponderRelease(gesture);
   assert.deepEqual(
     dailyNoteItems(data, destination).map((item) => item.id),
     ['4', '1', '3', '5', '6'],
@@ -332,4 +351,48 @@ test('dragging selected chips inserts the block at the marker on another date', 
   layout.register(destination, new Map(), 0);
   assert.equal(layout.resolve(source, 10, 140, 2).boundary, 0);
   assert.equal(layout.resolve(source, 10, 240, 2), null);
+});
+
+test('dragging by a chip edge keeps that grip and uses the actual release point', () => {
+  const moves = [];
+  const session = createSession(() => {});
+  session.setOnMove((...args) => moves.push(args));
+  boxes.forEach((box, index) => session.record(index, { nativeEvent: { layout: box } }));
+  const handlers = session.pan.config;
+  armAt(session, 0, 77, 6);
+  handlers.onPanResponderGrant(touchAt(119, 8));
+  assert.deepEqual(session.offset.value, { x: 42, y: 2 });
+  assert.deepEqual(session.markerOffset.value, { x: 83, y: 0 });
+  handlers.onPanResponderRelease(touchAt(132, 8));
+  assert.deepEqual(moves, [[0, 2, 'source']]);
+});
+
+test('a second finger cannot move the anchor or commit a drag', () => {
+  const session = createSession(() => {});
+  session.setOnMove(() => assert.fail('unexpected move'));
+  session.record(0, { nativeEvent: { layout: boxes.get(0) } });
+  armAt(session);
+  const handlers = session.pan.config;
+  handlers.onPanResponderGrant(touchAt(50, 15));
+  handlers.onPanResponderMove(touchAt(110, 30, '1'));
+  assert.deepEqual(session.offset.value, { x: 10, y: 0 });
+  handlers.onPanResponderRelease(touchAt(110, 30, '1'));
+  assert.equal(session.markerHeight.value, 0);
+});
+
+test('a changed schedule at the source index cancels the drop', () => {
+  let selected = 'original-schedule';
+  const session = new ChipDragSession(
+    () => {},
+    () => selected,
+  );
+  session.setOnMove(() => assert.fail('unexpected move'));
+  session.setTargetResolver(() => ({ date: 'destination', boundary: 1, x: 0, y: 0, height: 30 }));
+  session.record(0, { nativeEvent: { layout: boxes.get(0) } });
+  armAt(session);
+  const handlers = session.pan.config;
+  handlers.onPanResponderGrant(touchAt());
+  selected = 'different-schedule';
+  handlers.onPanResponderRelease(touchAt(110, 15));
+  assert.equal(session.markerHeight.value, 0);
 });

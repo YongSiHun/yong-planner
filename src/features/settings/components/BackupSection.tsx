@@ -24,6 +24,7 @@ type BackupSectionProps = {
   children: ReactNode;
 };
 
+// 백업 섹션과 실행 상태 표시.
 export function BackupSection({
   disabled,
   title,

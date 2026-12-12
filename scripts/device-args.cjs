@@ -1,3 +1,4 @@
+// CLI 인수에서 기기 선택 값 추출.
 function selectedDevice(args) {
   const inline = args.find((arg) => arg.startsWith('--device='));
   if (inline) return inline.slice('--device='.length);
@@ -7,6 +8,7 @@ function selectedDevice(args) {
   return value && !value.startsWith('-') ? value : null;
 }
 
+// 기기 옵션에 확인된 ID를 반영.
 function withDevice(args, serial) {
   const result = args.filter((arg, index) => {
     if (arg.startsWith('--device=')) return false;

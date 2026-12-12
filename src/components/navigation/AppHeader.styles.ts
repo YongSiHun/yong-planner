@@ -12,17 +12,29 @@ export const bar = {
   paddingLeft: design.space.md,
 } as const;
 export const heading = { flex: 1, minWidth: 0, justifyContent: 'center' } as const;
-export const actions = { flexDirection: 'row', alignItems: 'center', minWidth: 36 } as const;
-export const back = {
-  width: 36,
-  height: HEADER_HEIGHT,
-  alignItems: 'flex-start',
+export const actions = { flexDirection: 'row', alignItems: 'center' } as const;
+const iconTarget = {
+  width: design.touchTarget,
+  minHeight: design.touchTarget,
+  flexShrink: 0,
+  alignItems: 'center',
   justifyContent: 'center',
-  paddingLeft: 6,
+  borderRadius: design.radius.medium,
 } as const;
+
+// 헤더 아이콘의 터치 영역 설정.
+export function iconButton(theme: Theme, disabled: boolean) {
+  return ({ pressed }: import('react-native').PressableStateCallbackType) => ({
+    ...iconTarget,
+    opacity: disabled ? 0.4 : 1,
+    backgroundColor: pressed ? theme.selected : 'transparent',
+  });
+}
+// 안전 영역에 헤더 배경 적용.
 export function safeArea(theme: Theme) {
   return { backgroundColor: theme.bg } as const;
 }
+// 헤더에 배경과 너비 적용.
 export function surface(theme: Theme) {
   return {
     backgroundColor: theme.bg,
@@ -30,6 +42,7 @@ export function surface(theme: Theme) {
     borderBottomColor: theme.line,
   } as const;
 }
+// 헤더 제목 글꼴과 색 설정.
 export function title(theme: Theme) {
   return {
     color: theme.accent,

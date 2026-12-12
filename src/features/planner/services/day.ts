@@ -2,6 +2,7 @@ import type { HolidayService } from '../../../services/holiday';
 import type { PlannerData } from '../types';
 import { dateDependencies, exceptionsForDate, plansForDate } from './plans';
 
+// 날짜별 일정·예외·공휴일 표시 모델 구성.
 function buildDay(data: PlannerData, date: string, holidays: HolidayService) {
   const entries = plansForDate(data, date, holidays);
   const daily = entries.filter((entry) => entry.kind === 'daily');

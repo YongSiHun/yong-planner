@@ -1,6 +1,7 @@
 import type { Theme } from './palette';
 import { design } from './tokens';
 
+// 안전 영역을 고려해 토스트 위치 설정.
 export function position(bottom: number) {
   return {
     position: 'absolute',
@@ -13,6 +14,7 @@ export function position(bottom: number) {
   } as const;
 }
 
+// 토스트 문구의 배경과 글자 스타일 설정.
 export function message(theme: Theme) {
   return {
     backgroundColor: theme.text,

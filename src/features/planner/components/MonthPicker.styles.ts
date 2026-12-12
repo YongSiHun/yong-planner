@@ -25,6 +25,7 @@ export const unit = {
   fontFamily: design.font.medium,
 } as const;
 
+// 월 선택 오류 문구 색상 설정.
 export function validation(theme: Theme) {
   return {
     color: theme.red,
@@ -34,6 +35,7 @@ export function validation(theme: Theme) {
   } as const;
 }
 
+// 월 이동 버튼의 크기와 배치 설정.
 export function moveAction(theme: Theme) {
   return { ...filledButton(theme), alignSelf: 'flex-end' } as const;
 }

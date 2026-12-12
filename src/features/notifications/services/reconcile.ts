@@ -12,9 +12,11 @@ export interface NotificationPort {
   dismiss(id: string): Promise<void>;
   schedule(item: PlannedNotification, fingerprint: string): Promise<void>;
 }
+// 예약 내용을 비교할 지문 생성.
 export function notificationFingerprint(item: PlannedNotification, mode: string): string {
   return JSON.stringify([item, mode]);
 }
+// 기기 알림을 계획대로 추가·갱신·취소.
 export async function reconcileNotifications(
   port: NotificationPort,
   plan: NotificationPlan,
@@ -36,6 +38,7 @@ export async function reconcileNotifications(
   await reconcileSummary(port, plan.summary, mode);
 }
 
+// 표시된 일정 요약의 변경 사항 동기화.
 async function reconcileSummary(
   port: NotificationPort,
   summary: PlannedNotification | null,
@@ -61,6 +64,7 @@ async function reconcileSummary(
   await port.schedule(summary, fingerprint);
 }
 
+// 알림 명령을 마친 후 실패한 결과를 전달.
 async function completeOperations(tasks: Promise<void>[]): Promise<void> {
   const results = await Promise.allSettled(tasks);
   const failure = results.find((result) => result.status === 'rejected');

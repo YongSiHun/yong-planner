@@ -1,1 +1,2 @@
 export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+export const MAX_ZIP_BACKUP_BYTES = MAX_BACKUP_BYTES + 1024 * 1024;

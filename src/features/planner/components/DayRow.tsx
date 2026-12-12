@@ -12,6 +12,7 @@ import { RecurringNote } from './RecurringNote';
 import { ScheduleInput } from './ScheduleInput';
 import { areDayRowsEqual } from '../services/dayRowComparison';
 
+// 날짜별 일정 표시·편집·반복 예외를 배치.
 export const DayRow = memo(function DayRow({
   date,
   note,
@@ -43,6 +44,7 @@ export const DayRow = memo(function DayRow({
 }: DayRowProps) {
   const theme = useTheme();
   const { saveException, moveDailyNote } = usePlannerActions();
+  // 선택된 일정을 드롭 경계로 이동.
   const handleMove = useCallback(
     (from: number, boundary: number, destination: string) => {
       const selected = useNoteSelectionStore.getState().selected;
@@ -60,24 +62,28 @@ export const DayRow = memo(function DayRow({
     [date, moveDailyNote, noteIds],
   );
   const [infoOpen, setInfoOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [initialSlot, setInitialSlot] = useState<number | undefined>();
   const selectedIndexes = new Set(
     noteIds.flatMap((id, index) => (selectedIds.has(id) ? [index] : [])),
   );
   const [initialIndex, setInitialIndex] = useState<number | undefined>();
 
+  // 지정한 칩을 일정 편집창에서 열기.
   function startEditing(index?: number) {
     setInitialSlot(undefined);
     setInitialIndex(index);
     onEdit(date);
   }
 
+  // 지정한 칩 경계에 새 일정 입력창 열기.
   function startInsertion(boundary: number) {
     setInitialSlot(boundary);
     setInitialIndex(undefined);
     onEdit(date);
   }
 
+  // 복사 대상을 지정하거나 편집 포커스 해제.
   function handleDayPress() {
     if (copying) {
       onCopyDate(date);
@@ -88,10 +94,12 @@ export const DayRow = memo(function DayRow({
     Keyboard.dismiss();
   }
 
+  // 입력이 끝난 날짜의 편집 내용 저장.
   function handleBlur() {
     onFinish(date);
   }
 
+  // 날짜 행의 세로 위치와 높이 전달.
   function handleLayout(event: LayoutChangeEvent) {
     const { y, height: rowHeight } = event.nativeEvent.layout;
 
@@ -103,7 +111,7 @@ export const DayRow = memo(function DayRow({
       accessible={false}
       onPress={handleDayPress}
       onLayout={handleLayout}
-      style={styles.screenPressableStyle(theme, isToday)}
+      style={styles.screenPressableStyle(theme, isToday, dragging)}
     >
       <DayDate
         date={date}
@@ -139,6 +147,7 @@ export const DayRow = memo(function DayRow({
             dropLayout={dropLayout}
             rowPadding={styles.screenViewStyle.paddingVertical}
             onScrollLock={onChipScrollLock}
+            onDragChange={setDragging}
             onOutsidePress={onOutsidePress}
             date={date}
             note={note}
@@ -185,6 +194,7 @@ export const DayRow = memo(function DayRow({
   );
 }, areDayRowsEqual);
 
+// 복사 대상 선택 중 일정 터치 제한.
 function bodyPointerEvents(copying: boolean) {
   return copying ? 'none' : 'auto';
 }

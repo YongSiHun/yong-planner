@@ -19,6 +19,7 @@ const actions = {
   setMemoSort,
 };
 
+// 메모 화면에서 사용할 명령 노출.
 export function useMemoActions() {
   return actions;
 }

@@ -11,6 +11,7 @@ export const item = {
   paddingHorizontal: design.space.lg,
   paddingVertical: design.space.sm,
 } as const;
+// 메모 편집 메뉴 항목의 배치 설정.
 export function menu(theme: Theme, top: number, right: number) {
   return {
     position: 'absolute',
@@ -26,6 +27,7 @@ export function menu(theme: Theme, top: number, right: number) {
     boxShadow: `0px 4px 16px ${theme.scrim}`,
   } as const;
 }
+// 삭제 문구에 위험 색상 적용.
 export function deleteText(theme: Theme) {
   return {
     color: theme.red,

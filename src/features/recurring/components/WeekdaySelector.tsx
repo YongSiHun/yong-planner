@@ -12,11 +12,20 @@ const weekdayPresets = [
   { label: '주말', days: [0, 6] },
 ];
 
-export function WeekdaySelector({ plan, onChange }: { plan: RecurringPlan; onChange: ChangePlan }) {
+// 반복 요일을 선택할 버튼과 선택 상태 표시.
+export function WeekdaySelector({
+  plan,
+  onChange,
+  disabled,
+}: {
+  plan: RecurringPlan;
+  onChange: ChangePlan;
+  disabled: boolean;
+}) {
   const usesHolidaysOnly = plan.holidayPolicy === 'only';
 
   if (usesHolidaysOnly) {
-    return <Label muted>요일과 관계없이 대한민국 공휴일에 반복합니다.</Label>;
+    return null;
   }
 
   return (
@@ -27,6 +36,11 @@ export function WeekdaySelector({ plan, onChange }: { plan: RecurringPlan; onCha
           <Button
             key={preset.label}
             title={preset.label}
+            disabled={disabled}
+            selected={
+              preset.days.length === plan.weekdays.length &&
+              preset.days.every((day) => plan.weekdays.includes(day))
+            }
             onPress={() => onChange({ weekdays: preset.days })}
           />
         ))}
@@ -38,6 +52,7 @@ export function WeekdaySelector({ plan, onChange }: { plan: RecurringPlan; onCha
             key={day}
             style={styles.weekday}
             title={label}
+            disabled={disabled}
             selected={plan.weekdays.includes(day)}
             onPress={() => onChange({ weekdays: toggleWeekday(plan.weekdays, day) })}
           />

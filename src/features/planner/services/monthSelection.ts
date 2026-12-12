@@ -1,3 +1,4 @@
+// 연·월 필드를 검증하고 이동할 날짜 구성.
 export function monthSelection(year: string, month: string) {
   const yearError = integerError(year, 9999, '연도는 1~9999 사이의 정수로 입력해 주세요.');
   const monthError = integerError(month, 12, '월은 1~12 사이의 정수로 입력해 주세요.');
@@ -7,6 +8,7 @@ export function monthSelection(year: string, month: string) {
   return { yearError, monthError, date };
 }
 
+// 정수 입력이 허용 범위에 있는지 확인.
 function integerError(value: string, maximum: number, message: string): string | null {
   const digits = /^\d+$/.test(value);
   const number = Number(value);

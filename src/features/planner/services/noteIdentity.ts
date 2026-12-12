@@ -1,5 +1,6 @@
 import type { DailyPlanItem } from '../types';
 
+// 편집 전 내용과 대조해 일정 ID 및 메타데이터 유지.
 export function preserveNoteItems(
   existing: DailyPlanItem[],
   contents: string[],
@@ -13,6 +14,7 @@ export function preserveNoteItems(
   );
 }
 
+// 앞부터 내용이 같은 일정 개수 계산.
 function sharedPartPrefix(before: string[], after: string[]): number {
   let index = 0;
   const maximum = Math.min(before.length, after.length);
@@ -24,6 +26,7 @@ function sharedPartPrefix(before: string[], after: string[]): number {
   return index;
 }
 
+// 뒤부터 내용이 같은 일정 개수 계산.
 function sharedPartSuffix(before: string[], after: string[], prefix: number): number {
   let length = 0;
   const maximum = Math.min(before.length, after.length) - prefix;
@@ -38,6 +41,7 @@ function sharedPartSuffix(before: string[], after: string[], prefix: number): nu
   return length;
 }
 
+// 삽입과 삭제를 고려해 원래 저장된 일정 조회.
 function existingNoteForIndex(
   existing: DailyPlanItem[],
   index: number,

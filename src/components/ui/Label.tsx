@@ -5,6 +5,7 @@ import * as styles from './Label.styles';
 import { useTheme } from './theme';
 import { design } from './tokens';
 
+// 테마에 맞는 텍스트 레이블 표시.
 export function Label({
   children,
   muted = false,

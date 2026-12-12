@@ -5,6 +5,7 @@ import { Button, design, Label, useTheme } from '../../../components/ui';
 import { Dialog } from '../../../components/ui/Dialog';
 import * as styles from './PlannerGuide.styles';
 
+// 가이드의 한 단계와 사용 동작 표시.
 function GuideStep({ title, children }: { title: string; children: ReactNode }) {
   const theme = useTheme();
 
@@ -16,6 +17,7 @@ function GuideStep({ title, children }: { title: string; children: ReactNode }) 
   );
 }
 
+// 플래너 입력·선택·이동 사용법 표시.
 export function PlannerGuide({
   onClose,
   dontShowAgain,
@@ -36,28 +38,22 @@ export function PlannerGuide({
       }
     >
       <View style={styles.guideContent}>
-        <GuideStep title="1. 눌러서 작성">
+        <GuideStep title="일정 적기">
           <Label muted style={styles.plannerGuideLabelStyle}>
-            일정 칸이나 칩을 누르면 하루 일정을 텍스트로 수정해요. 자동으로 저장돼요.
+            빈 칸을 누르면 일정을 추가하고, 기존 일정을 누르면 수정할 수 있어요. 변경 내용은
+            자동으로 저장돼요.
           </Label>
         </GuideStep>
-        <GuideStep title="2. 쉼표(,)로 나누기">
+        <GuideStep title="쉼표로 일정 나누기">
           <SplitExample />
           <Label muted style={styles.plannerGuideLabelStyle}>
-            쉼표로 일정을 구분하고 엔터로 줄바꿈해요. 입력을 마치면 칩으로 표시돼요.
+            쉼표(,)로 일정을 나누세요. 한 일정 안에서 줄을 바꾸려면 줄바꿈 키를 누르세요.
           </Label>
         </GuideStep>
-        <GuideStep title="3. 일정 복사">
+        <GuideStep title="여러 일정 정리하기">
           <Label muted style={styles.plannerGuideLabelStyle}>
-            {'칩 길게 누르기 > 일정 복사 > 날짜 선택 > 복사'}
-          </Label>
-          <Label muted style={styles.plannerGuideLabelStyle}>
-            월을 넘겨서도 복사 가능해요.
-          </Label>
-        </GuideStep>
-        <GuideStep title="4. 공유">
-          <Label muted style={styles.plannerGuideLabelStyle}>
-            우측 메뉴 → 내보내기에서 공유하거나 복사하세요.
+            일정을 길게 누른 뒤 다른 일정도 선택하세요. 아래 메뉴에서 시간이나 알람을 설정하고, 다른
+            날짜로 복사하거나 옮길 수 있어요.
           </Label>
         </GuideStep>
       </View>
@@ -65,6 +61,7 @@ export function PlannerGuide({
   );
 }
 
+// 쉼표로 일정을 나누는 예제 표시.
 function SplitExample() {
   const theme = useTheme();
 
@@ -88,6 +85,7 @@ function SplitExample() {
   );
 }
 
+// 사용법 닫기와 다시 보지 않기 표시.
 function GuideFooter({
   onClose,
   checked,

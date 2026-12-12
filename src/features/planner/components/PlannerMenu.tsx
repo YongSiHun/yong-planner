@@ -4,87 +4,78 @@ import { Button, design } from '../../../components/ui';
 import { Dialog } from '../../../components/ui/Dialog';
 import type { ExportFormat } from '../../../services/export/types';
 import { monthLabel } from '../../../utils/date';
+import type { PlannerMenuType } from '../types/presentation';
 import * as styles from './PlannerMenu.styles';
 
-import type { PlannerMenuType } from '../types/presentation';
-export type { PlannerMenuType } from '../types/presentation';
+const destinations = [
+  { title: '반복 일정', path: '/recurring' },
+  { title: '메모', path: '/notes' },
+  { title: '알림', path: '/notifications' },
+  { title: '설정', path: '/settings' },
+] as const;
+
+const exportOptions = [
+  { title: '일정 텍스트 복사', format: 'clipboard' },
+  { title: 'JSON 백업 공유', format: 'json' },
+] as const;
 
 interface PlannerMenuProps {
   type: PlannerMenuType;
   month: string;
+  exporting: boolean;
   onClose(): void;
   onShowExport(): void;
   onExport(format: ExportFormat): void;
 }
 
-export function PlannerMenu({ type, month, onClose, onShowExport, onExport }: PlannerMenuProps) {
+// 현재 플래너 메뉴와 내보내기 항목 표시.
+export function PlannerMenu({
+  type,
+  month,
+  exporting,
+  onClose,
+  onShowExport,
+  onExport,
+}: PlannerMenuProps) {
   const isNavigationMenu = type === 'menu';
   const title = isNavigationMenu ? '메뉴' : monthLabel(month) + ' 내보내기';
 
-  function handleNavigate(path: '/settings' | '/notifications' | '/notes') {
-    onClose();
-    router.push(path);
-  }
+  const actions = isNavigationMenu
+    ? [
+        ...destinations.map(({ title, path }) => ({
+          title,
+          // 선택한 화면으로 이동.
+          onPress: () => {
+            onClose();
+            router.push(path);
+          },
+        })),
+        { title: '이 달 일정 내보내기', onPress: onShowExport },
+      ]
+    : exportOptions.map(({ title, format }) => ({
+        title,
+        /* 선택한 파일 형식으로 월 일정 내보내기. */ onPress: () => onExport(format),
+      }));
+  const disabled = !isNavigationMenu && exporting;
 
   return (
     <Dialog
       title={title}
       onClose={onClose}
       showHeader={!isNavigationMenu}
-      titleSize={design.type.title}
-      maxWidth={isNavigationMenu ? design.layout.menuMaxWidth - 6 : undefined}
-      paddingVertical={isNavigationMenu ? design.space.md - 3 : undefined}
+      maxWidth={isNavigationMenu ? design.layout.menuMaxWidth : undefined}
     >
-      <View style={styles.plannerMenuViewStyle}>
-        {isNavigationMenu ? (
-          <>
-            <Button
-              bold
-              labelSize={design.type.action}
-              style={styles.plannerMenuButtonStyle}
-              title="내보내기"
-              onPress={onShowExport}
-            />
-            <Button
-              bold
-              labelSize={design.type.action}
-              style={styles.plannerMenuButtonStyle}
-              title="메모"
-              onPress={() => handleNavigate('/notes')}
-            />
-            <Button
-              bold
-              labelSize={design.type.action}
-              style={styles.plannerMenuButtonStyle}
-              title="알림"
-              onPress={() => handleNavigate('/notifications')}
-            />
-            <Button
-              bold
-              labelSize={design.type.action}
-              style={styles.plannerMenuButtonStyle}
-              title="설정"
-              onPress={() => handleNavigate('/settings')}
-            />
-          </>
-        ) : (
-          <>
-            <Button
-              bold
-              labelSize={design.type.action}
-              style={styles.plannerMenuButtonStyle}
-              title="내용 복사"
-              onPress={() => onExport('clipboard')}
-            />
-            <Button
-              bold
-              labelSize={design.type.action}
-              style={styles.plannerMenuButtonStyle}
-              title="JSON 파일 공유"
-              onPress={() => onExport('json')}
-            />
-          </>
-        )}
+      <View style={styles.items}>
+        {actions.map(({ title, onPress }) => (
+          <Button
+            key={title}
+            bold
+            style={styles.item}
+            title={title}
+            disabled={disabled}
+            onPress={onPress}
+          />
+        ))}
       </View>
     </Dialog>
   );

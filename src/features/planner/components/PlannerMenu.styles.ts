@@ -1,13 +1,9 @@
 import { design } from '../../../components/ui/tokens';
 
-export const plannerMenuViewStyle = {
-  gap: design.space.sm,
-  paddingVertical: design.space.xs,
-} as const;
+export const items = { gap: design.space.xs } as const;
 
-export const plannerMenuButtonStyle = {
-  minHeight: design.touchTarget,
-  alignItems: 'center',
-  paddingHorizontal: 0,
-  paddingVertical: design.space.sm,
+export const item = {
+  minHeight: design.controlHeight,
+  alignItems: 'flex-start',
+  paddingHorizontal: design.space.sm,
 } as const;

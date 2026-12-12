@@ -2,7 +2,7 @@ import { pruneMemoTrash } from '../../notes/services/trash';
 import { emptySelection, useNoteSelectionStore } from '../../../stores/noteSelection';
 import { persistData, restoreData } from '../../../database/repositories/persist';
 import { loadData } from '../../../database/repositories/planner';
-import { validateData } from '../../../services/backup';
+import { validateData } from '../../../services/backup/validation';
 import { usePlanner } from '../../../stores/planner';
 import { type PlannerData } from '../types';
 import { WriteQueue } from '../../../services/WriteQueue';
@@ -35,16 +35,19 @@ export function stagePlannerChange(
   draftTimer = setTimeout(commitPlannerChanges, 250);
 }
 
+// 대기 중인 초안을 최신 스냅샷에 적용.
 function applyPendingChanges(data: PlannerData): PlannerData {
   return [...pendingChanges.values()].reduce((current, change) => change(current), data);
 }
 
+// 대기 중인 편집을 플래너 상태에 반영.
 export function commitPlannerChanges(): void {
   updatePlanner((data) => data);
 }
 
 let initializing: Promise<void> | undefined;
 
+// 저장소에서 플래너 데이터를 한 번에 로드.
 export const initializePlanner = () => {
   const isReady = usePlanner.getState().ready;
 
@@ -64,7 +67,9 @@ export const initializePlanner = () => {
       usePlanner.setState({ data, ready: true, error: null });
     })
     .catch((error: unknown) => {
-      usePlanner.setState({ error: String(error) });
+      usePlanner.setState({
+        error: '데이터를 열지 못했어요. 앱이 최신 버전인지 확인한 뒤 다시 시도해 주세요.',
+      });
       throw error;
     })
     .finally(() => {
@@ -74,6 +79,7 @@ export const initializePlanner = () => {
   return initializing;
 };
 
+// 변경을 상태에 반영하고 SQLite 저장을 예약.
 export const updatePlanner = (change: (data: PlannerData) => PlannerData, immediate = false) => {
   const state = usePlanner.getState();
   const isUnavailable = !state.ready || state.restoring;
@@ -104,6 +110,7 @@ export const updatePlanner = (change: (data: PlannerData) => PlannerData, immedi
   }, 500);
 };
 
+// 저장 큐를 통해 최신 플래너 스냅샷을 확정.
 export const flushPlanner = async () => {
   commitPlannerChanges();
   clearTimeout(timer);
@@ -127,16 +134,17 @@ export const flushPlanner = async () => {
         });
       }
     } catch (error) {
-      usePlanner.setState({
-        error: '저장하지 못했습니다. 입력은 유지되어 있습니다. 다시 저장해 주세요.',
-      });
-      throw error;
+      const message = '변경 사항을 저장하지 못했어요. 다시 저장해 주세요.';
+
+      usePlanner.setState({ error: message });
+      throw new Error(message, { cause: error });
     } finally {
       usePlanner.setState({ saving: false });
     }
   });
 };
 
+// 유효한 백업을 트랜잭션으로 복원하고 상태 동기화.
 export const restorePlanner = async (input: unknown) => {
   const data = pruneMemoTrash(validateData(input));
   const isRestoring = usePlanner.getState().restoring;

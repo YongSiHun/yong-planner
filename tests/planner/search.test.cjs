@@ -112,7 +112,11 @@ test('search matches memo titles and bodies, including restorable trash but excl
   );
   assert.equal(results.find((result) => result.memoId === 'trash').kind, 'trash');
   const section = groupSearchResults(results).find((section) => section.month === '메모');
-  assert.equal(section.data.length, 3);
+  assert.equal(section.data.length, 2);
+  assert.equal(
+    groupSearchResults(results).find((group) => group.month === '휴지통').data[0].memoId,
+    'trash',
+  );
 });
 
 test('memo search displays the local edit date across the UTC midnight boundary', () => {

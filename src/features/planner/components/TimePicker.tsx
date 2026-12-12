@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Button, Input, Label, useTheme } from '../../../components/ui';
 import { Dialog } from '../../../components/ui/Dialog';
@@ -8,6 +8,7 @@ import { boundedClockInput, formatSchedulePreview, timeFromFields } from '../ser
 import type { DailyPlanItem, TimeFormat } from '../types';
 import * as styles from './TimePicker.styles';
 
+// 일정 시간과 알람의 편집 대화상자 표시.
 export function TimePicker({
   item,
   items = [item],
@@ -40,6 +41,7 @@ export function TimePicker({
   const time = timeFromFields(hour, minute, period, format);
   const is12 = format === '12h';
   const hasTime = hasExistingTime ?? Boolean(item.time);
+  const preview = useMemo(() => formatSchedulePreview(items, format), [items, format]);
 
   return (
     <Dialog
@@ -79,7 +81,7 @@ export function TimePicker({
           style={styles.previewScroll}
           contentContainerStyle={styles.previewContent}
         >
-          <Label>{formatSchedulePreview(items, format)}</Label>
+          <Label>{preview}</Label>
         </ScrollView>
       </View>
       <View style={styles.timePickerViewStyle2}>
@@ -101,39 +103,45 @@ export function TimePicker({
             />
           </View>
         ) : null}
-        <View style={styles.timePickerViewStyle3}>
-          <Input
-            accessibilityLabel="시"
-            value={hour}
-            onChangeText={(value) =>
-              setHour(boundedClockInput(value, hour, is12 ? 1 : 0, is12 ? 12 : 23))
-            }
-            keyboardType="number-pad"
-            style={styles.timePickerInputStyle}
-          />
+        <View style={styles.clockFields}>
+          <View style={styles.timeField}>
+            <Input
+              shape="pill"
+              accessibilityLabel="시"
+              value={hour}
+              onChangeText={(value) =>
+                setHour(boundedClockInput(value, hour, is12 ? 1 : 0, is12 ? 12 : 23))
+              }
+              keyboardType="number-pad"
+              style={styles.timePickerInputStyle}
+            />
+          </View>
+          <Label style={styles.timeUnit}>시</Label>
+          <View style={styles.timeField}>
+            <Input
+              shape="pill"
+              accessibilityLabel="분"
+              value={minute}
+              onChangeText={(value) => setMinute(boundedClockInput(value, minute, 0, 59))}
+              keyboardType="number-pad"
+              style={styles.timePickerInputStyle}
+            />
+          </View>
+          <Label style={styles.timeUnit}>분</Label>
         </View>
-        <Label style={styles.timeUnit}>시</Label>
-        <View style={styles.timePickerViewStyle3}>
-          <Input
-            accessibilityLabel="분"
-            value={minute}
-            onChangeText={(value) => setMinute(boundedClockInput(value, minute, 0, 59))}
-            keyboardType="number-pad"
-            style={styles.timePickerInputStyle}
-          />
-        </View>
-        <Label style={styles.timeUnit}>분</Label>
       </View>
     </Dialog>
   );
 }
 
+// 저장된 시간에서 입력할 시 값을 추출.
 function initialHour(time: string | null | undefined, format: TimeFormat): string {
   const hour = Number(time?.slice(0, 2) ?? 9);
 
   return String(format === '12h' ? hour % 12 || 12 : hour);
 }
 
+// 알람 설정과 제거 시 필요한 안내 표시.
 function renderAlarmNotice(
   items: readonly DailyPlanItem[],
   time: string | null,
@@ -141,7 +149,9 @@ function renderAlarmNotice(
   theme: Theme,
 ) {
   if (alarmSetting) {
-    return <Label style={styles.alarmNotice(theme)}>설정한 시간으로 알람이 일괄로 설정돼요</Label>;
+    return (
+      <Label style={styles.alarmNotice(theme)}>선택한 일정의 시간과 알람을 함께 설정해요.</Label>
+    );
   }
   const visible = time !== null && items.some((item) => timeChangeClearsAlarm(item, time));
 

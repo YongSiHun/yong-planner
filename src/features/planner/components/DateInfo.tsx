@@ -4,6 +4,7 @@ import { Dialog } from '../../../components/ui/Dialog';
 import { monthLabel } from '../../../utils/date';
 import * as styles from './DateInfo.styles';
 
+// 날짜와 휴일 정보를 대화상자로 표시.
 export function DateInfo({ date, name, onClose }: { date: string; name: string; onClose(): void }) {
   const theme = useTheme();
 

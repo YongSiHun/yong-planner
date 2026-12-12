@@ -10,6 +10,7 @@ export function splitNote(text: string): string[] {
   return isEmpty ? [] : text.split(NOTE_SEPARATOR);
 }
 
+// 쉼표로 나뉜 일정 내용의 항목별 길이 확인.
 export function dailyNoteLengthError(text: string): string | null {
   const error = noteLengthError(text);
 
@@ -24,6 +25,7 @@ export function dailyNoteLengthError(text: string): string | null {
   return null;
 }
 
+// 저장된 시간과 내용으로 편집할 텍스트 구성.
 export function noteEditText(note: string, times: readonly (string | null)[]): string {
   return splitNote(note)
     .map((content, index) => {

@@ -94,10 +94,26 @@ test('notes restore merges IDs without changing schedules or settings; month exp
   assert.deepEqual(parseBackup(createBackup(current, '2026-11')).memos, []);
 });
 
+test('explicit backup scopes must be recognized before restoration', () => {
+  const backup = JSON.parse(createBackup(emptyData()));
+  assert.throws(() => parseBackup(JSON.stringify({ ...backup, kind: 'other' })), /백업 종류/);
+  assert.equal(parseBackup(JSON.stringify({ ...backup, kind: 'full' })).kind, 'full');
+});
+
 test('raw decompression rejects unsafe allocation sizes before reading compressed data', () => {
   for (const size of [-1, NaN, Infinity, 0.5, 50 * 1024 * 1024 + 1]) {
     assert.throws(() => inflate(new Uint8Array(), size), /50MB/);
   }
+});
+
+test('ZIP rejects damaged local entry metadata before reading the JSON payload', () => {
+  const zip = zipJson('{"test":true}');
+  const withWrongName = Uint8Array.from(zip);
+  withWrongName[30] ^= 1;
+  assert.throws(() => unzipJson(withWrongName), /파일 이름/);
+  const withWrongSize = Uint8Array.from(zip);
+  withWrongSize[18] ^= 1;
+  assert.throws(() => unzipJson(withWrongSize), /파일 크기 또는 체크섬/);
 });
 
 test('ZIP directory length fields cannot point outside the central directory', () => {

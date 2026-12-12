@@ -5,7 +5,9 @@ import { report } from '../components/ui';
 export function useAsyncOperation(unavailable = false) {
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
+  // 비동기 동작이 이미 실행 중인지 확인.
   const isRunning = useCallback(() => running.current, []);
+  // 중복 실행을 잠그고 완료나 오류 뒤 잠금 해제.
   const run = useCallback(
     async (action: () => Promise<void>) => {
       const blocked = running.current || unavailable;

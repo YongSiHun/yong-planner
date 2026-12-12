@@ -1,7 +1,7 @@
 const { hooks } = require('../support/planner.cjs');
 const { assert, test } = require('../support/test.cjs');
 const {
-  SelectionBar,
+  renderSelectionBar,
   applyDailyNote,
   find,
   renderSelection,
@@ -24,12 +24,10 @@ test('alarm modal applies and aligns all selected schedule times without an over
     ),
   };
   for (const index of [0, 1, 2]) renderSelection().toggle('2026-11-08', index, index === 0);
-  const selection = renderSelection();
-  const bar = SelectionBar({ count: 3, onAlarm: selection.toggleAlarm });
-  const alarmButton = find(
-    bar,
-    (node) => node.type?.name === 'SheetAction' && node.props.title === '알람 설정',
-  );
+  const button = (title) =>
+    find(renderSelectionBar(), (node) => node.type === 'Button' && node.props.title === title);
+  button('시간·알람').props.onPress();
+  const alarmButton = button('알람 설정');
   assert.equal(alarmButton.props.disabled, false);
   alarmButton.props.onPress();
   const opened = renderSelection();

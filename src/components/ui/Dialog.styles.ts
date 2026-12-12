@@ -3,6 +3,7 @@ import type { Theme } from './palette';
 
 export const dialogKeyboardAvoidingViewStyle = { flex: 1 } as const;
 
+// 대화상자 안전 영역과 배경 설정.
 export function dialogSafeAreaViewStyle(theme: Theme, keyboardVisible = false) {
   return {
     flex: 1,
@@ -21,12 +22,14 @@ export const dialogPressableStyle = {
   right: 0,
 } as const;
 
+// 대화상자 본문 크기와 여백 설정.
 export function dialogViewStyle(
   theme: Theme,
   height?: number,
   maxWidth: number = design.layout.dialogMaxWidth,
   paddingVertical?: number,
   contentGap: number = design.space.md,
+  keyboardVisible = false,
 ) {
   return {
     backgroundColor: theme.bg,
@@ -36,7 +39,7 @@ export function dialogViewStyle(
     padding: design.space.lg,
     paddingVertical,
     height,
-    maxHeight: '85%',
+    maxHeight: keyboardVisible ? '100%' : '85%',
     gap: contentGap,
     width: '100%',
     maxWidth,
@@ -48,7 +51,7 @@ export const dialogScrollViewStyle = { flexGrow: 0, flexShrink: 1, width: '100%'
 
 export const dialogScrollViewContentContainerStyle = { gap: design.space.sm } as const;
 
-export const dialogViewStyle2 = { width: '100%' } as const;
+export const dialogFooter = { width: '100%' } as const;
 
 export const dialogHeadingViewStyle = {
   flexDirection: 'row',
@@ -58,6 +61,7 @@ export const dialogHeadingViewStyle = {
 
 export const dialogHeadingContent = { flex: 1, minWidth: 0, gap: design.space.xs } as const;
 
+// 제목 스타일 설정.
 export function dialogHeadingLabelStyle(size: number = design.type.title) {
   return {
     fontSize: size,
@@ -102,6 +106,7 @@ export const fixedBody = {
 
 const compactHeadingClose = { marginVertical: -design.space.sm } as const;
 
+// 닫기 아이콘 색 설정.
 export function dialogHeadingCloseStyle(compact: boolean) {
   return [dialogHeadingPressableStyle, compact && compactHeadingClose];
 }

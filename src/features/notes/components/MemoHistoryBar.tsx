@@ -5,6 +5,7 @@ import { useTheme } from '../../../components/ui';
 import type { MemoHistoryBarModel } from '../types/presentation';
 import * as styles from './MemoHistoryBar.styles';
 
+// 되돌리기와 다시 실행 버튼 표시.
 export const MemoHistoryBar = memo(function MemoHistoryBar({
   disabled,
   readOnly,
@@ -37,6 +38,7 @@ export const MemoHistoryBar = memo(function MemoHistoryBar({
   );
 });
 
+// 기록 명령 하나를 아이콘과 연결.
 function HistoryButton({
   label,
   icon,

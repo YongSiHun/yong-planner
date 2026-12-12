@@ -1,29 +1,23 @@
-import { useScheduleText } from '../../../hooks/useScheduleText';
 import { useState, type ComponentRef } from 'react';
-import { View, type TextInput } from 'react-native';
-import {
-  Button,
-  Input,
-  Label,
-  styles as layoutStyles,
-  report,
-  showDialog,
-  useTheme,
-} from '../../../components/ui';
+import { Keyboard, View, type TextInput } from 'react-native';
+import { Button, Input, Label, styles as layout, useTheme } from '../../../components/ui';
+import { Dialog } from '../../../components/ui/Dialog';
+import { useScheduleText } from '../../../hooks/useScheduleText';
 import { Calendar } from '../../planner/components/Calendar';
-import { usePlannerActions } from '../../planner/hooks/usePlannerActions';
 import type { RecurringPlan } from '../../planner/types';
-import * as styles from './RecurringForm.styles';
-import { WeekdaySelector } from './WeekdaySelector';
+import { useRecurringDraft } from '../hooks/useRecurringDraft';
+import type { CalendarField } from '../types';
 import { DateFields } from './RecurringDateFields';
-import { type CalendarField } from '../types';
+import { WeekdaySelector } from './WeekdaySelector';
+import * as styles from './RecurringForm.styles';
 
 const holidayPolicies = [
-  { value: 'include', label: '관계없음' },
+  { value: 'include', label: '공휴일 포함' },
   { value: 'exclude', label: '공휴일 제외' },
   { value: 'only', label: '공휴일만' },
 ] as const;
 
+// 반복 일정 이름·시간·요일·기간 양식 표시.
 export function RecurringForm({
   initial,
   onClose,
@@ -36,117 +30,134 @@ export function RecurringForm({
   onInputLayout(): void;
 }) {
   const theme = useTheme();
-  const { saveRecurring, flush } = usePlannerActions();
-  const [draft, setDraft] = useState(initial);
+  const state = useRecurringDraft(initial, onClose);
+  const { draft, disabled } = state;
   const [calendar, setCalendar] = useState<CalendarField | null>(null);
-  const changeTitle = useScheduleText((title) => handleChange({ title }));
-  const [hasChanges, setHasChanges] = useState(false);
-  const hasExistingTitle = initial.title.length > 0;
-  const title = hasExistingTitle ? '반복 일정 수정' : '반복 일정 추가';
-  const calendarTitle = calendar === 'startDate' ? '시작일 선택' : '종료일 선택';
+  const changeTitle = useScheduleText((title) => state.change({ title }));
+  const inputProps = {
+    onInputFocus,
+    onLayout: onInputLayout,
+    editable: !disabled,
+    shape: 'pill',
+  } as const;
 
-  function handleChange(patch: Partial<RecurringPlan>) {
-    setHasChanges(true);
-    setDraft((previous) => ({ ...previous, ...patch }));
+  // 키보드를 닫고 선택한 날짜의 달력 열기.
+  function openCalendar(field: CalendarField) {
+    Keyboard.dismiss();
+    setCalendar(field);
   }
 
-  function handleClose() {
-    if (!hasChanges) {
-      onClose();
-
-      return;
+  // 달력에서 고른 날짜를 초안에 반영.
+  function selectDate(date: string) {
+    if (calendar) {
+      state.change({ [calendar]: date });
+      setCalendar(null);
     }
-
-    showDialog('변경 내용 닫기', '아직 저장하지 않은 변경 내용을 버릴까요?', [
-      { text: '계속 편집', style: 'cancel' },
-      { text: '버리기', style: 'destructive', onPress: onClose },
-    ]);
-  }
-
-  async function handleSave() {
-    try {
-      saveRecurring(draft);
-      await flush();
-      onClose();
-    } catch (error) {
-      report(error);
-    }
-  }
-
-  function handleDateSelect(date: string) {
-    const hasCalendarField = calendar !== null;
-
-    if (!hasCalendarField) {
-      return;
-    }
-
-    handleChange({ [calendar]: date });
-    setCalendar(null);
   }
 
   return (
-    <View style={styles.recurringFormViewStyle}>
-      <View style={layoutStyles.row}>
-        <Label style={styles.recurringFormLabelStyle(theme)}>{title}</Label>
-        <Button compact title="닫기" onPress={handleClose} />
-      </View>
+    <View style={styles.form}>
+      <Label style={styles.title(theme)}>
+        {state.existing ? '반복 일정 수정' : '반복 일정 추가'}
+      </Label>
       <Label>일정 이름</Label>
       <Input
-        onInputFocus={onInputFocus}
-        onLayout={onInputLayout}
+        {...inputProps}
         accessibilityLabel="반복 일정 이름"
         multiline
         value={draft.title}
         onChangeText={changeTitle}
-        placeholder="예: 통근 버스"
+        placeholder="예) 운동"
       />
-
-      <Label>시간 · 선택 사항</Label>
+      <Label>시간 (선택)</Label>
       <Input
-        onInputFocus={onInputFocus}
-        onLayout={onInputLayout}
-        accessibilityLabel="반복 시간"
+        {...inputProps}
+        accessibilityLabel="반복 일정 시간"
         value={draft.time ?? ''}
-        onChangeText={(time) => handleChange({ time: time || null })}
-        placeholder="08:30 · 비우면 시간 없음"
-        autoCapitalize="none"
+        onChangeText={(time) => state.change({ time: time || null })}
+        placeholder="예) 08:30"
       />
-
-      <Label>공휴일</Label>
-      <View style={layoutStyles.row}>
+      <Label>공휴일에 반복하기</Label>
+      <View style={layout.row}>
         {holidayPolicies.map((policy) => (
           <Button
             key={policy.value}
             title={policy.label}
+            disabled={disabled}
             selected={draft.holidayPolicy === policy.value}
-            onPress={() => handleChange({ holidayPolicy: policy.value })}
+            onPress={() => state.change({ holidayPolicy: policy.value })}
           />
         ))}
       </View>
-
-      <WeekdaySelector plan={draft} onChange={handleChange} />
-      <DateFields plan={draft} onChange={handleChange} onSelect={setCalendar} />
-      <Button
-        title="저장"
-        selected
-        onPress={() => {
-          void handleSave();
-        }}
+      <WeekdaySelector plan={draft} onChange={state.change} disabled={disabled} />
+      <DateFields
+        plan={draft}
+        onChange={state.change}
+        onSelect={openCalendar}
+        disabled={disabled}
       />
-
-      <Label muted>
-        규칙을 변경해도 날짜별 예외는 유지됩니다. 변경된 규칙에 해당하는 날짜에서만 적용됩니다.
-      </Label>
-
+      <RecurringActions state={state} />
       {calendar ? (
-        <View style={styles.recurringFormViewStyle2}>
-          <View style={layoutStyles.row}>
-            <Label style={styles.calendarTitle}>{calendarTitle}</Label>
-            <Button compact title="날짜 선택 닫기" onPress={() => setCalendar(null)} />
-          </View>
-          <Calendar selected={draft[calendar] ?? draft.startDate} onSelect={handleDateSelect} />
-        </View>
+        <RecurringCalendar
+          field={calendar}
+          draft={draft}
+          onSelect={selectDate}
+          onClose={() => setCalendar(null)}
+        />
       ) : null}
     </View>
+  );
+}
+
+// 반복 일정 저장·취소·삭제 동작 표시.
+function RecurringActions({ state }: { state: ReturnType<typeof useRecurringDraft> }) {
+  const theme = useTheme();
+  const invalid = state.error !== null;
+  const showError = invalid && state.changed;
+  const cannotSave = invalid || state.disabled;
+
+  return (
+    <>
+      {showError ? <Label style={styles.error(theme)}>{state.error}</Label> : null}
+      <View style={styles.actions}>
+        <Button title="취소" disabled={state.busy} onPress={state.close} />
+        <Button title="저장" selected disabled={cannotSave} onPress={() => void state.save()} />
+      </View>
+      {state.existing ? (
+        <Button
+          title="반복 일정 삭제"
+          danger
+          disabled={state.disabled}
+          style={layout.textAction}
+          onPress={state.requestDelete}
+        />
+      ) : null}
+    </>
+  );
+}
+
+// 시작일과 종료일의 범위를 달력에 적용.
+function RecurringCalendar({
+  field,
+  draft,
+  onSelect,
+  onClose,
+}: {
+  field: CalendarField;
+  draft: RecurringPlan;
+  onSelect(date: string): void;
+  onClose(): void;
+}) {
+  const pickingEnd = field === 'endDate';
+
+  return (
+    <Dialog title={pickingEnd ? '종료일 선택' : '시작일 선택'} onClose={onClose}>
+      <Calendar
+        selected={draft[field] ?? draft.startDate}
+        minimum={pickingEnd ? draft.startDate : undefined}
+        maximum={pickingEnd ? undefined : (draft.endDate ?? undefined)}
+        onSelect={onSelect}
+      />
+    </Dialog>
   );
 }

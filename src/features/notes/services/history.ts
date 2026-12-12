@@ -9,10 +9,12 @@ export interface MemoHistory {
   readonly future: readonly MemoDraft[];
 }
 
+// 현재 메모 값으로 편집 기록 초기화.
 export function createMemoHistory(present: MemoDraft = { title: '', body: '' }): MemoHistory {
   return { past: [], present, future: [] };
 }
 
+// 메모 변경을 기록하고 다시 실행 기록 정리.
 export function changeMemoHistory(history: MemoHistory, fields: Partial<MemoDraft>): MemoHistory {
   const present = { ...history.present, ...fields };
   const unchanged =
@@ -30,6 +32,7 @@ export function changeMemoHistory(history: MemoHistory, fields: Partial<MemoDraf
   };
 }
 
+// 직전 메모 값을 꺼내고 다시 실행에 기록.
 export function undoMemoHistory(history: MemoHistory): MemoHistory {
   const present = history.past.at(-1);
 
@@ -44,6 +47,7 @@ export function undoMemoHistory(history: MemoHistory): MemoHistory {
   };
 }
 
+// 되돌린 메모 값을 다시 적용.
 export function redoMemoHistory(history: MemoHistory): MemoHistory {
   const present = history.future[0];
 

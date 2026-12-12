@@ -2,6 +2,7 @@ import type { StyleProp, TextStyle } from 'react-native';
 import type { Theme } from './palette';
 import { lineHeightForSize } from './tokens';
 
+// 크기와 두께에 맞춰 텍스트 스타일 설정.
 export function label(
   fontFamily: string,
   fontSize: number,

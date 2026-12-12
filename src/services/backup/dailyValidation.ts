@@ -11,12 +11,14 @@ import {
   ensureUnique,
 } from './readers';
 
+// 일정 백업의 생략 가능한 시간을 검증.
 function optionalDailyTime(value: unknown): { time?: string | null } {
   const time = readOptionalTime(value);
 
   return time === undefined ? {} : { time };
 }
 
+// 일반 일정 백업 행을 일정 모델로 검증.
 export function readDailyItem(value: unknown): DailyPlanItem {
   const item = readRecord(value);
 
@@ -31,6 +33,7 @@ export function readDailyItem(value: unknown): DailyPlanItem {
   };
 }
 
+// 표시 순서에 허용된 일정 식별자 확인.
 function readOrderIdentifier(value: unknown): string {
   const identifier = readText(value);
   const isOrderIdentifier = /^(daily|recurring):.+$/.test(identifier);
@@ -40,6 +43,7 @@ function readOrderIdentifier(value: unknown): string {
   return identifier;
 }
 
+// 일정 순서의 날짜와 ID 목록 검증.
 export function readOrder(value: unknown): DailyPlanOrder {
   const order = readRecord(value);
   const itemIds = readArray(order.itemIds).map(readOrderIdentifier);
@@ -49,6 +53,7 @@ export function readOrder(value: unknown): DailyPlanOrder {
   return { date: readDate(order.date), itemIds };
 }
 
+// 일정 중요 여부가 있으면 불리언으로 검증.
 function optionalDailyImportance(value: unknown): { important?: boolean } {
   const omitted = value === undefined;
 
@@ -62,6 +67,7 @@ function optionalDailyImportance(value: unknown): { important?: boolean } {
   return value ? { important: true } : {};
 }
 
+// 일정 알람이 유효한 시간과 함께 저장됐는지 확인.
 function optionalDailyAlarm(value: unknown): { alarm?: boolean } {
   const omitted = value === undefined;
 

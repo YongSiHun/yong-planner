@@ -1,5 +1,5 @@
-import { useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, type TextInput } from 'react-native';
+import { useState } from 'react';
+import { Keyboard } from 'react-native';
 import { router } from 'expo-router';
 import { report } from '../../../components/ui';
 import { useScheduleText } from '../../../hooks/useScheduleText';
@@ -9,17 +9,17 @@ import { displayPlanEntry } from '../services/time';
 import type { PlanEntry } from '../types';
 import { usePlannerActions } from './usePlannerActions';
 
+// 하루 반복 일정 예외의 편집 동작 관리.
 export function useRecurringNote(entry: PlanEntry, date: string) {
   const format = usePlanner((state) => state.data.settings.timeFormat ?? '24h');
   const { saveException } = usePlannerActions();
   const displayContent = displayPlanEntry(entry, format);
-  const titleInput = useRef<ComponentRef<typeof TextInput>>(null);
-  const timeInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState('');
   const changeTitle = useScheduleText(setTitle);
   const [time, setTime] = useState('');
 
+  // 규칙과 기존 예외에서 편집할 값을 로드.
   function startEditing() {
     Keyboard.dismiss();
     const data = usePlanner.getState().data;
@@ -40,12 +40,13 @@ export function useRecurringNote(entry: PlanEntry, date: string) {
     setEditing(true);
   }
 
+  // 해당 날짜의 제목·시간 예외를 검증하고 저장.
   function save() {
     const savedTime = time || null;
     const isValid = title.trim().length > 0 && validTime(savedTime);
 
     if (!isValid) {
-      report(new Error('제목과 시간(HH:mm)을 확인해 주세요.'));
+      report(new Error('일정 이름과 시간 형식(예: 08:30)을 확인해 주세요.'));
 
       return;
     }
@@ -64,11 +65,13 @@ export function useRecurringNote(entry: PlanEntry, date: string) {
     }
   }
 
+  // 키보드를 닫고 반복 예외 편집 종료.
   function close() {
     Keyboard.dismiss();
     setEditing(false);
   }
 
+  // 해당 날짜에 한해 반복 일정 취소 저장.
   function cancel() {
     try {
       saveException(entry.sourceId, date, {
@@ -82,6 +85,7 @@ export function useRecurringNote(entry: PlanEntry, date: string) {
     }
   }
 
+  // 반복 일정 전체 규칙 편집으로 이동.
   function openSeries() {
     Keyboard.dismiss();
     router.push({ pathname: '/recurring', params: { id: entry.sourceId } });
@@ -89,8 +93,6 @@ export function useRecurringNote(entry: PlanEntry, date: string) {
 
   return {
     displayContent,
-    titleInput,
-    timeInput,
     editing,
     title,
     changeTitle,

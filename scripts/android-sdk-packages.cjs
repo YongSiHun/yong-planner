@@ -5,6 +5,7 @@ const { dirname, join } = require('node:path');
 // locked React Native version instead of maintaining another SDK version.
 function resolvePackages(catalog, listing) {
   const versions = catalog.match(/^\[versions\]\s*\r?\n([\s\S]*?)(?=^\[|$(?![\s\S]))/m)?.[1];
+  // 빌드에 필요한 Android SDK 버전 확인.
   const version = (name) => {
     const value = versions?.match(new RegExp(`^${name}\\s*=\\s*"([0-9.]+)"`, 'm'))?.[1];
     if (!value) throw new Error(`Missing ${name} in React Native's version catalog`);

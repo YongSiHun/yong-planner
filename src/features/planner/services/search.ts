@@ -22,8 +22,14 @@ export interface SearchResult {
   endDate?: string | null;
 }
 
+type SearchData = Pick<
+  PlannerData,
+  'dailyPlanItems' | 'recurringPlans' | 'recurringPlanExceptions' | 'memos'
+>;
+
 const memoSearchTexts = new WeakMap<Memo, string>();
 
+// 메모 제목과 본문을 검색 문자열로 구성.
 function memoSearchText(memo: Memo): string {
   const cached = memoSearchTexts.get(memo);
   const hasCachedText = cached !== undefined;
@@ -31,23 +37,47 @@ function memoSearchText(memo: Memo): string {
   if (hasCachedText) {
     return cached;
   }
-  const text = ((memo.title ?? '') + '\n' + memo.content).toLowerCase();
+  const text = searchText((memo.title ?? '') + '\n' + memo.content);
 
   memoSearchTexts.set(memo, text);
 
   return text;
 }
 
-// As a query grows, only earlier matches can still match. Their order is unchanged.
+// 비교에 사용할 문자열의 대소문자와 공백 정리.
+function searchText(value: string) {
+  return value.normalize('NFC').toLowerCase();
+}
+
+const dailySearchTexts = new WeakMap<{ content: string }, string>();
+
+// 일정 내용을 검색 기준에 맞게 정규화.
+function dailySearchText(item: { content: string }) {
+  const cached = dailySearchTexts.get(item);
+  const present = cached !== undefined;
+
+  if (present) {
+    return cached;
+  }
+  const text = searchText(item.content);
+
+  dailySearchTexts.set(item, text);
+
+  return text;
+}
+
+// A refined query can filter the previous matches in their existing order.
 const dailySearchCache = new WeakMap<
   DailyPlanItem[],
   { needle: string; results: SearchResult[] }
 >();
 
+// 일치하는 일반 일정의 검색 결과 생성.
 function searchDaily(items: DailyPlanItem[], needle: string): SearchResult[] {
   const previous = dailySearchCache.get(items);
   const narrowing = previous !== undefined && needle.includes(previous.needle);
-  const matches = (item: { content: string }) => item.content.toLowerCase().includes(needle);
+  // 정규화한 일반 일정이 검색어와 일치하는지 확인.
+  const matches = (item: { content: string }) => dailySearchText(item).includes(needle);
   const results = narrowing
     ? previous.results.filter(matches)
     : items.filter(matches).map(dailyResult).sort(compareResults);
@@ -57,18 +87,20 @@ function searchDaily(items: DailyPlanItem[], needle: string): SearchResult[] {
   return results;
 }
 
+// 검색어와 일치하는 일정·메모를 찾아 정렬.
 export function searchPlans(
-  data: PlannerData,
+  data: SearchData,
   query: string,
   holidays: HolidayService,
 ): SearchResult[] {
-  const needle = query.trim().toLowerCase();
+  const needle = searchText(query.trim());
   const empty = needle.length === 0;
 
   if (empty) {
     return [];
   }
-  const matches = (text: string) => text.toLowerCase().includes(needle);
+  // 내용이 정규화된 검색어를 포함하는지 확인.
+  const matches = (text: string) => searchText(text).includes(needle);
   const daily = searchDaily(data.dailyPlanItems, needle);
   // A recurring series is one result with its full period, including open-ended series.
   const recurring = data.recurringPlans.filter((plan) => matches(plan.title)).map(recurringResult);
@@ -88,12 +120,13 @@ export function searchPlans(
     : [...daily, ...recurring, ...exceptions, ...memos].sort(compareResults);
 }
 
+// 메모의 검색 결과와 이동 위치 구성.
 function memoResult(memo: Memo): SearchResult {
   const fields = memoFields(memo);
 
   return {
     key: 'memo:' + memo.id,
-    date: dateKey(new Date(memo.updatedAt)),
+    date: dateKey(new Date(memo.deletedAt ?? memo.updatedAt)),
     content: [fields.title, fields.body].filter(Boolean).join('\n'),
     time: null,
     kind: memo.deletedAt ? 'trash' : 'memo',
@@ -101,6 +134,7 @@ function memoResult(memo: Memo): SearchResult {
   };
 }
 
+// 일반 일정의 검색 결과와 날짜 구성.
 function dailyResult(item: DailyPlanItem): SearchResult {
   return {
     key: `daily:${item.id}`,
@@ -111,6 +145,7 @@ function dailyResult(item: DailyPlanItem): SearchResult {
   };
 }
 
+// 반복 일정 규칙의 검색 결과 구성.
 function recurringResult(plan: RecurringPlan): SearchResult {
   return {
     key: `recurring:${plan.id}`,
@@ -123,6 +158,7 @@ function recurringResult(plan: RecurringPlan): SearchResult {
   };
 }
 
+// 하루 반복 일정 예외의 검색 결과 구성.
 function exceptionResult(
   exception: RecurringPlanException,
   plans: Map<string, RecurringPlan>,
@@ -152,20 +188,43 @@ function exceptionResult(
   ];
 }
 
+// 검색 결과 그룹과 표시 우선순위 비교.
 function compareResults(first: SearchResult, second: SearchResult) {
   return (
-    second.date.localeCompare(first.date) ||
-    (first.time ?? '').localeCompare(second.time ?? '') ||
+    compareKey(second.date, first.date) ||
+    compareKey(first.time ?? '', second.time ?? '') ||
     first.key.localeCompare(second.key)
   );
 }
 
+// 문자열 정렬 키의 선후 관계 비교.
+function compareKey(first: string, second: string) {
+  const equal = first === second;
+
+  if (equal) {
+    return 0;
+  }
+
+  return first < second ? -1 : 1;
+}
+
+// 검색 결과가 들어갈 표시 그룹을 결정.
+function sectionKey(result: SearchResult) {
+  const isMemo = result.kind === 'memo';
+
+  if (isMemo) {
+    return '메모';
+  }
+
+  return result.kind === 'trash' ? '휴지통' : result.date.slice(0, 7);
+}
+
+// 검색 결과를 표시 그룹별로 묶음.
 export function groupSearchResults(results: SearchResult[]) {
   const groups = new Map<string, SearchResult[]>();
 
   results.forEach((result) => {
-    const isMemo = result.kind === 'memo' || result.kind === 'trash';
-    const month = isMemo ? '메모' : result.date.slice(0, 7);
+    const month = sectionKey(result);
     const items = groups.get(month) ?? [];
 
     items.push(result);

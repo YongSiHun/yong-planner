@@ -5,6 +5,7 @@ function characterBytes(character: string): number {
   return 1 + Number(code > 0x7f) + Number(code > 0x7ff) + Number(code > 0xffff);
 }
 
+// 문자열이 지정된 UTF-8 바이트 한도 안인지 확인.
 export function fitsUtf8Limit(value: string, maximum: number): boolean {
   let bytes = 0;
 

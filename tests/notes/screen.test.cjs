@@ -6,6 +6,9 @@ const mock = createModuleMock(require);
 mock('react', {
   ...React,
   useEffect() {},
+  useImperativeHandle(ref, create) {
+    if (ref) ref.current = create();
+  },
   useCallback: (callback) => callback,
   useRef: (current) => ({ current }),
   useState: (value) => [value, () => {}],
@@ -38,6 +41,7 @@ mock('expo-router', {
   router: { back() {} },
 });
 const theme = require('../../src/components/ui/palette.ts').light;
+mock('../../src/components/ui/theme.ts', { useTheme: () => theme });
 mock('../../src/components/ui/index.tsx', {
   Button: 'Button',
   Label: 'Label',
@@ -110,24 +114,26 @@ test('memo list has a kebab menu and a floating add button', () => {
   );
 });
 
-test('editor header places check-save left of the title and a vertical menu on the right', () => {
+test('editor header provides back, save and the menu', () => {
   state = { ...initialState(), editing: null, title: '제목', content: '본문' };
   let changed;
   state.setTitle = (value) => {
     changed = value;
   };
   const options = navigation();
-  const save = expand(options.headerLeft());
-  assert.equal(save.props.accessibilityLabel, '메모 저장');
-  assert.equal(save.props.children.props.name, 'check');
+  const back = expand(options.headerLeft());
+  assert.equal(back.props.accessibilityLabel, '메모 닫기');
+  assert.equal(back.props.children.props.name, 'chevron-left');
   const title = expand(options.headerTitle());
   assert.equal(title.type, 'TextInput');
   assert.equal(title.props.accessibilityLabel, '메모 제목');
   title.props.onChangeText('수정한 제목');
   assert.equal(changed, '수정한 제목');
   const actions = expand(options.headerRight());
-  assert.equal(actions.props.accessibilityLabel, '메모 메뉴');
-  assert.equal(actions.props.children.props.name, 'more-vertical');
+  const save = find(actions, (node) => node.props?.accessibilityLabel === '메모 저장');
+  assert.equal(save.props.children.props.name, 'check');
+  const menu = find(actions, (node) => node.props?.accessibilityLabel === '메모 메뉴');
+  assert.equal(menu.props.children.props.name, 'more-vertical');
   const viewport = expand(NotesScreen());
   assert.equal(viewport.type, 'KeyboardAvoidingView');
   assert.equal(viewport.props.behavior, 'padding');
@@ -135,11 +141,13 @@ test('editor header places check-save left of the title and a vertical menu on t
   assert.equal(body.props.value, '본문');
 });
 
-test('selection header has only clear-all, no count or cancel, and deletion stays in the bottom bar', () => {
+test('selection header shows the count and one clear action', () => {
   state = { ...initialState(), selecting: true, selected: new Set(['a', 'b']), requestDelete() {} };
   const options = navigation();
   assert.equal(options.title, '메모');
-  assert.equal(expand(options.headerRight()).props.accessibilityLabel, '전체 해제');
+  assert.equal(expand(options.headerLeft()).props.accessibilityLabel, '선택 해제');
+  assert.equal(expand(options.headerTitle()).props.children, '2개 선택');
+  assert.equal(expand(options.headerRight()), null);
   const tree = expand(NotesScreen());
   assert.ok(find(tree, (node) => node.props?.accessibilityLabel === '선택한 메모 삭제'));
   assert.equal(
@@ -164,14 +172,14 @@ test('editor menu exposes deletion without a close command', () => {
   );
 });
 
-test('tapping the selection heading or list background clears the selection', () => {
+test('the header clear action and list background exit selection', () => {
   state = { ...initialState(), selecting: true, selected: new Set(['a']) };
   let cleared = 0;
   state.cancelSelection = () => {
     cleared++;
   };
-  const heading = expand(navigation().headerTitle());
-  heading.props.onPress();
+  const clear = expand(navigation().headerLeft());
+  clear.props.onPress();
   const tree = expand(NotesScreen());
   const background = find(
     tree,
@@ -190,7 +198,10 @@ test('validation errors disable check-save and appear below the memo editor', ()
     validationError: '최대 길이 초과',
     lengthError: '최대 길이 초과',
   };
-  const save = expand(navigation().headerLeft());
+  const save = find(
+    expand(navigation().headerRight()),
+    (node) => node.props?.accessibilityLabel === '메모 저장',
+  );
   assert.equal(save.props.disabled, true);
   assert.ok(find(expand(NotesScreen()), (node) => node.props?.children === '최대 길이 초과'));
 });
@@ -203,7 +214,7 @@ test('trash preview is read-only and offers restore; trash list has no floating 
   );
   state.editing = { id: 'trash', deletedAt: new Date().toISOString() };
   const options = navigation();
-  assert.equal(expand(options.headerRight()).props.accessibilityLabel, '복구');
+  assert.equal(expand(options.headerRight()).props.accessibilityLabel, '메모 복구');
   assert.equal(expand(options.headerTitle()).props.editable, false);
   const body = find(
     expand(NotesScreen()),

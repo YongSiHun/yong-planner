@@ -49,6 +49,7 @@ export const orderIndex = createIndex<DailyPlanOrder>((item) => item.date);
 
 const dateExceptionIndex = createIndex<RecurringPlanException>((item) => item.date);
 
+// 날짜 화면 참조에 영향을 주는 입력값 조회.
 export function dateDependencies(data: PlannerData, date: string) {
   return [
     dailyIndex(data.dailyPlanItems).get(date),
@@ -58,12 +59,14 @@ export function dateDependencies(data: PlannerData, date: string) {
   ] as const;
 }
 
+// 날짜에 적용된 반복 예외 목록 조회.
 export function exceptionsForDate(data: PlannerData, date: string): RecurringPlanException[] {
   return dateExceptionIndex(data.recurringPlanExceptions).get(date) ?? [];
 }
 
 const NO_DAILY_ITEMS: DailyPlanItem[] = [];
 
+// 날짜별 일반 일정 인덱스에서 해당 날짜 조회.
 export function dailyItemsForDate(data: PlannerData, date: string): DailyPlanItem[] {
   return dailyIndex(data.dailyPlanItems).get(date) ?? NO_DAILY_ITEMS;
 }

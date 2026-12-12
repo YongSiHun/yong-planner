@@ -12,6 +12,7 @@ interface ConfirmationDialogProps {
   dismissOnPress?: boolean;
 }
 
+// 확인 요청을 공통 대화상자로 표시.
 export function ConfirmationDialog({
   title,
   message,

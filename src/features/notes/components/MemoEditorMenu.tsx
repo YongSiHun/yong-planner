@@ -7,6 +7,7 @@ import { design } from '../../../components/ui/tokens';
 import type { MemoState } from '../types/presentation';
 import * as styles from './MemoEditorMenu.styles';
 
+// 메모 편집 중 사용할 동작 표시.
 export function MemoEditorMenu({ state }: { state: MemoState }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();

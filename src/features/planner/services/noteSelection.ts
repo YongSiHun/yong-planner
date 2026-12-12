@@ -3,6 +3,7 @@ import type { PlannerData } from '../types';
 import { dailyNoteItems } from './note';
 import { COPY_DUPLICATE_MESSAGE, copyConflictChecker } from './copyTargets';
 
+// 선택 일정과 연결된 표시 순서 제거.
 export function deleteSelectedNotes(data: PlannerData, ids: ReadonlySet<string>): PlannerData {
   const items = data.dailyPlanItems.filter((item) => !ids.has(item.id));
   const isUnchanged = items.length === data.dailyPlanItems.length;
@@ -19,6 +20,7 @@ export function deleteSelectedNotes(data: PlannerData, ids: ReadonlySet<string>)
   };
 }
 
+// 새 ID를 발급해 선택 일정을 대상 날짜에 복제.
 export function copyNotesToDates(
   data: PlannerData,
   ids: ReadonlySet<string>,
@@ -89,6 +91,7 @@ export function copyNotesToDates(
   };
 }
 
+// 날짜별 표시 순서에서 삭제 ID 제거.
 function removeOrderIds(order: PlannerData['dailyPlanOrders'][number], ids: ReadonlySet<string>) {
   const itemIds = order.itemIds.filter((id) => !ids.has(id));
   const unchanged = itemIds.length === order.itemIds.length;

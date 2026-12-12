@@ -1,20 +1,21 @@
-import Feather from '@expo/vector-icons/Feather';
 import type { NativeStackHeaderProps } from 'expo-router/native-stack';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { design, useTheme } from '../ui';
+import { useTheme } from '../ui/theme';
 import { HeaderBar } from './HeaderBar';
+import { HeaderIconButton } from './HeaderIconButton';
 import * as styles from './AppHeader.styles';
 
+// 뒤로 가기와 제목, 화면별 동작 표시.
 export function AppHeader({ back, options, navigation, route }: NativeStackHeaderProps) {
   const theme = useTheme();
   const title = options.title ?? route.name;
   const props = { tintColor: theme.accent, canGoBack: Boolean(back) };
-  const left = options.headerLeft ? (
-    options.headerLeft(props)
-  ) : (
-    <BackButton visible={Boolean(back)} onPress={() => navigation.goBack()} />
-  );
+  const left = options.headerLeft
+    ? options.headerLeft(props)
+    : back && (
+        <HeaderIconButton label="뒤로" icon="chevron-left" onPress={() => navigation.goBack()} />
+      );
   const heading =
     typeof options.headerTitle === 'function' ? (
       options.headerTitle({ children: title, tintColor: theme.accent })
@@ -32,24 +33,5 @@ export function AppHeader({ back, options, navigation, route }: NativeStackHeade
         <View style={styles.actions}>{options.headerRight?.(props)}</View>
       </HeaderBar>
     </SafeAreaView>
-  );
-}
-
-function BackButton({ visible, onPress }: { visible: boolean; onPress(): void }) {
-  const theme = useTheme();
-
-  if (!visible) {
-    return null;
-  }
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="뒤로"
-      onPress={onPress}
-      style={styles.back}
-    >
-      <Feather name="chevron-left" size={design.icon.header} color={theme.accent} />
-    </Pressable>
   );
 }

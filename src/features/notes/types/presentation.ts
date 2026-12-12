@@ -11,6 +11,10 @@ export interface MemoHistoryControls {
   redo(): void;
 }
 
+export interface MemoEditorHandle {
+  focusBody(): void;
+}
+
 export interface MemoEditorModel extends MemoAccess, MemoHistoryControls {
   // undefined: 목록, null: 새 메모, Memo: 편집 또는 휴지통 미리보기.
   editing: Memo | null | undefined;

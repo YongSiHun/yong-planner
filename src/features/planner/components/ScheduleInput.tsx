@@ -6,6 +6,7 @@ import { ScheduleInputChip } from './ScheduleInputChip';
 import { ScheduleTextField } from './ScheduleTextField';
 import * as styles from './ScheduleInput.styles';
 
+// 활성 일정 입력창과 비활성 칩을 배치.
 export function ScheduleInput(props: ScheduleInputProps) {
   const editor = useScheduleInputState(props);
   const layout = useScheduleChipLayout(editor.entries, editor.activate);

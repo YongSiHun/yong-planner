@@ -18,8 +18,11 @@ interface SortRule {
 
 // 옵션을 전달하는 localeCompare와 달리 비교마다 Collator를 만들지 않는다.
 const titleCollator = new Intl.Collator('ko', { numeric: true });
+// 날짜와 ID 문자열을 일관되게 비교.
 const compareText = (a: string, b: string) => a.localeCompare(b);
+// 구형 메모는 수정일로 생성일을 보완.
 const creationDate = (memo: Memo) => memo.createdAt ?? memo.updatedAt;
+// 메모의 최근 수정일 조회.
 const updateDate = (memo: Memo) => memo.updatedAt;
 const SORT_RULES: Record<MemoSort, SortRule> = {
   'title-asc': { key: memoTitle, direction: 1, compare: titleCollator.compare },
@@ -29,15 +32,18 @@ const SORT_RULES: Record<MemoSort, SortRule> = {
   'updated-desc': { key: updateDate, direction: -1, compare: compareText },
 };
 const TRASH_SORT: SortRule = {
+  // 휴지통 정렬의 삭제일 키 조회.
   key: (memo) => memo.deletedAt ?? memo.updatedAt,
   direction: -1,
   compare: compareText,
 };
 
+// 지원하는 메모 정렬 옵션인지 확인.
 export function isMemoSort(value: unknown): value is MemoSort {
   return typeof value === 'string' && Object.hasOwn(SORT_RULES, value);
 }
 
+// 표시할 메모를 필터링하고 지정 순서로 정렬.
 export function visibleMemos(
   memos: readonly Memo[],
   trashOpen: boolean,

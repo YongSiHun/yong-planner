@@ -5,6 +5,7 @@ import { Dialog } from '../../../components/ui/Dialog';
 import { monthSelection } from '../services/monthSelection';
 import * as styles from './MonthPicker.styles';
 
+// 연·월 입력과 날짜 이동 동작 표시.
 export function MonthPicker({
   month,
   onClose,
@@ -19,6 +20,7 @@ export function MonthPicker({
   const [selectedMonth, setSelectedMonth] = useState(String(Number(month.slice(5, 7))));
   const validation = monthSelection(year, selectedMonth);
 
+  // 검증된 연·월을 플래너에 전달.
   function choose() {
     const date = monthSelection(year, selectedMonth).date;
 
@@ -64,6 +66,7 @@ export function MonthPicker({
   );
 }
 
+// 숫자 입력과 증감 동작을 한 필드에 표시.
 function NumberField({
   label,
   unit,
@@ -84,6 +87,7 @@ function NumberField({
   const theme = useTheme();
   const number = Number(value);
 
+  // 숫자 입력값을 지정한 방향으로 변경.
   function step(amount: number) {
     const next = wrap ? ((number - 1 + amount + maximum) % maximum) + 1 : number + amount;
     const valid = error === null && next >= 1 && next <= maximum;
@@ -129,6 +133,7 @@ function NumberField({
   );
 }
 
+// 숫자가 범위 끝에 도달했는지 확인.
 function stepDisabled(error: string | null, wrap: boolean, atLimit: boolean): boolean {
   return error !== null || (!wrap && atLimit);
 }

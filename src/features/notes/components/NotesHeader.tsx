@@ -1,19 +1,20 @@
-import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
-import { Keyboard, Pressable, TextInput, View } from 'react-native';
+import { Keyboard, TextInput, View } from 'react-native';
 import { HeaderBar } from '../../../components/navigation/HeaderBar';
+import { HeaderIconButton } from '../../../components/navigation/HeaderIconButton';
 import * as headerStyles from '../../../components/navigation/AppHeader.styles';
-import { design, Label, useTheme } from '../../../components/ui';
+import { Label, useTheme } from '../../../components/ui';
 import { MEMO_TITLE_MAX_LENGTH } from '../services/validation';
 import type { MemoState } from '../types/presentation';
 import * as styles from './NotesHeader.styles';
 
-export function NotesHeader({ state }: { state: MemoState }) {
+// 목록과 편집 상태에 맞는 메모 헤더 표시.
+export function NotesHeader({ state, onTitleSubmit }: { state: MemoState; onTitleSubmit(): void }) {
   return (
     <HeaderBar>
       <NotesBack state={state} />
       <View style={headerStyles.heading}>
-        <NotesHeading state={state} />
+        <NotesHeading state={state} onTitleSubmit={onTitleSubmit} />
       </View>
       <View style={headerStyles.actions}>
         <HeaderActions state={state} />
@@ -22,60 +23,62 @@ export function NotesHeader({ state }: { state: MemoState }) {
   );
 }
 
+// 현재 상태에 맞는 뒤로 가기 버튼 표시.
 function NotesBack({ state }: { state: MemoState }) {
   const editorOpen = state.editing !== undefined;
-  const selecting = state.selecting;
 
-  const trashed = state.editing?.deletedAt !== undefined;
-
-  if (trashed) {
-    return <HeaderAction label="메모 닫기" icon="chevron-left" onPress={state.closeEditor} />;
-  }
   if (editorOpen) {
-    return <EditorSave state={state} />;
-  }
-  if (selecting) {
     return (
-      <HeaderAction
-        label="메모 선택 해제"
+      <HeaderIconButton
+        label="메모 닫기"
         icon="chevron-left"
         disabled={state.busy}
-        onPress={state.cancelSelection}
+        onPress={state.closeEditor}
       />
     );
   }
+  const { selecting } = state;
 
   return (
-    <HeaderAction
-      label="뒤로"
-      icon="chevron-left"
-      onPress={state.trashOpen ? state.closeTrash : () => router.back()}
+    <HeaderIconButton
+      label={selecting ? '선택 해제' : '뒤로'}
+      icon={selecting ? 'x' : 'chevron-left'}
+      disabled={selecting && state.busy}
+      onPress={backAction(state)}
     />
   );
 }
 
-function NotesHeading({ state }: { state: MemoState }) {
+// 메모 화면 상태에 맞는 뒤로 가기 동작 결정.
+function backAction(state: MemoState) {
+  const { selecting, trashOpen } = state;
+
+  if (selecting) {
+    return state.cancelSelection;
+  }
+
+  return trashOpen ? state.closeTrash : () => router.back();
+}
+
+// 목록 제목 또는 편집 중인 제목을 표시.
+function NotesHeading({ state, onTitleSubmit }: { state: MemoState; onTitleSubmit(): void }) {
   const theme = useTheme();
   const editorOpen = state.editing !== undefined;
 
   if (editorOpen) {
-    return <TitleInput state={state} />;
+    return <TitleInput state={state} onSubmit={onTitleSubmit} />;
   }
+  const title = state.trashOpen ? '휴지통' : '메모';
 
   return (
-    <Pressable
-      disabled={!state.selecting || state.busy}
-      onPress={state.cancelSelection}
-      accessibilityRole="button"
-      accessibilityLabel="메모"
-      style={styles.headingTarget}
-    >
-      <Label style={styles.heading(theme)}>{state.trashOpen ? '휴지통' : '메모'}</Label>
-    </Pressable>
+    <Label style={styles.heading(theme)}>
+      {state.selecting ? state.selected.size + '개 선택' : title}
+    </Label>
   );
 }
 
-function TitleInput({ state }: { state: MemoState }) {
+// 메모 제목 입력과 본문 포커스 이동을 연결.
+function TitleInput({ state, onSubmit }: { state: MemoState; onSubmit(): void }) {
   const theme = useTheme();
 
   return (
@@ -88,66 +91,27 @@ function TitleInput({ state }: { state: MemoState }) {
       editable={!state.disabled && !state.editing?.deletedAt}
       autoFocus={state.editing === null}
       returnKeyType="next"
+      submitBehavior="submit"
+      onSubmitEditing={onSubmit}
       maxLength={MEMO_TITLE_MAX_LENGTH}
       selectionColor={theme.accent}
+      cursorColor={theme.accent}
       style={styles.titleInput(theme)}
     />
   );
 }
 
+// 메모 목록이나 편집 메뉴의 동작 구성.
 function HeaderActions({ state }: { state: MemoState }) {
-  const selecting = state.selecting;
   const editorOpen = state.editing !== undefined;
 
-  const trashed = state.editing?.deletedAt !== undefined;
-
-  if (trashed) {
-    return (
-      <HeaderAction
-        trailing
-        label="복구"
-        icon="rotate-ccw"
-        disabled={state.disabled}
-        onPress={() => {
-          void state.restore();
-        }}
-      />
-    );
-  }
   if (editorOpen) {
-    return (
-      <HeaderAction
-        trailing
-        label="메모 메뉴"
-        icon="more-vertical"
-        disabled={state.disabled}
-        onPress={() => {
-          Keyboard.dismiss();
-          state.openEditorMenu();
-        }}
-      />
-    );
+    return <EditorActions state={state} />;
   }
-  if (selecting) {
-    return (
-      <HeaderAction
-        trailing
-        label="전체 해제"
-        disabled={state.busy}
-        onPress={state.cancelSelection}
-      />
-    );
-  }
+  const hideMenu = state.selecting || state.trashOpen;
 
-  const trashOpen = state.trashOpen;
-
-  if (trashOpen) {
-    return null;
-  }
-
-  return (
-    <HeaderAction
-      trailing
+  return hideMenu ? null : (
+    <HeaderIconButton
       label="메모 메뉴"
       icon="more-vertical"
       disabled={state.disabled}
@@ -156,50 +120,38 @@ function HeaderActions({ state }: { state: MemoState }) {
   );
 }
 
-function EditorSave({ state }: { state: MemoState }) {
-  const empty = !(state.title.trim() || state.content.trim());
+// 편집 상태의 저장과 더보기 버튼 표시.
+function EditorActions({ state }: { state: MemoState }) {
+  const trashed = state.editing?.deletedAt !== undefined;
+
+  if (trashed) {
+    return (
+      <HeaderIconButton
+        label="메모 복구"
+        icon="rotate-ccw"
+        disabled={state.disabled}
+        onPress={() => void state.restore()}
+      />
+    );
+  }
 
   return (
-    <HeaderAction
-      label="메모 저장"
-      icon="check"
-      disabled={state.disabled || empty || Boolean(state.validationError)}
-      onPress={() => {
-        void state.save();
-      }}
-    />
-  );
-}
-
-function HeaderAction({
-  label,
-  icon,
-  disabled,
-  trailing = false,
-  onPress,
-}: {
-  label: string;
-  icon?: React.ComponentProps<typeof Feather>['name'];
-  disabled?: boolean;
-  trailing?: boolean;
-  onPress(): void;
-}) {
-  const theme = useTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: Boolean(disabled) }}
-      disabled={disabled}
-      onPress={onPress}
-      style={styles.headerAction(disabled, !icon, trailing)}
-    >
-      {icon ? (
-        <Feather name={icon} size={design.icon.header} color={theme.accent} />
-      ) : (
-        <Label style={styles.actionText(theme)}>{label}</Label>
-      )}
-    </Pressable>
+    <>
+      <HeaderIconButton
+        label="메모 저장"
+        icon="check"
+        disabled={state.disabled || Boolean(state.validationError)}
+        onPress={() => void state.save()}
+      />
+      <HeaderIconButton
+        label="메모 메뉴"
+        icon="more-vertical"
+        disabled={state.disabled}
+        onPress={() => {
+          Keyboard.dismiss();
+          state.openEditorMenu();
+        }}
+      />
+    </>
   );
 }

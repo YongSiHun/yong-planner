@@ -12,7 +12,6 @@ import { design } from '../../../components/ui/tokens';
 
 export const content = settingsContent;
 export const displaySection = section;
-export const toggleGroup = { gap: design.space.xs } as const;
 export const permissionHeadingRow = { ...headingRow, justifyContent: 'space-between' } as const;
 export const permissionValue = {
   fontSize: design.type.action,
@@ -37,8 +36,8 @@ export const title = {
 export const heading = settingsHeading;
 export const error = { ...section, marginTop: design.space.md } as const;
 export const textAction = filledButton;
-export const note = { fontSize: design.type.small } as const;
 export const divider = settingsDivider;
+// 알림 오류 문구에 위험 색상 적용.
 export function errorLabel(theme: Theme) {
   return { color: theme.red, fontSize: design.type.body } as const;
 }

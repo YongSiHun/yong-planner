@@ -13,6 +13,7 @@ export const description = {
   lineHeight: design.lineHeights.small,
 } as const;
 
+// 공휴일 입력 오류 문구의 색 설정.
 export function validation(theme: import('../../../components/ui/palette').Theme) {
   return {
     color: theme.red,

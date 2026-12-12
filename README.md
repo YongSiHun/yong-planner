@@ -4,7 +4,7 @@
 
 - Android/iOS · 오프라인 월간 플래너
 - 일정 칩 · 반복 · 시간 · 공휴일 · 알림/알람
-- 여러 일정 복사 · TXT/CSV 출력 · 월별 JSON 백업 및 복원
+- 여러 일정 복사·이동 · 월별 일정 텍스트 복사 · 월별 JSON 백업 및 복원
 - 날짜 없는 메모 보드 · 메모 JSON 내보내기·복원 · 전체 ZIP 백업·복원
 - 규칙: [UI](docs/DESIGN.md) · [3-Tier](docs/3tier-code-convention.md)
 

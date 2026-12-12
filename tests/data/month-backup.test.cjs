@@ -97,6 +97,27 @@ test('monthly restoration replaces one month and preserves other months, excepti
   assert.equal(again.recurringPlans.length, restored.recurringPlans.length);
 });
 
+test('restoring the last supported month does not create a recurring segment in year 10000', () => {
+  const current = {
+    ...emptyData(),
+    recurringPlans: [
+      {
+        id: 'series',
+        title: '정기 일정',
+        time: null,
+        weekdays: [1],
+        holidayPolicy: 'include',
+        startDate: '9999-11-01',
+        endDate: null,
+      },
+    ],
+  };
+  const backup = parseBackup(createBackup(emptyData(), '9999-12'));
+  const restored = mergeMonthBackup(current, backup);
+  assert.equal(restored.recurringPlans.length, 1);
+  assert.equal(restored.recurringPlans[0].endDate, '9999-11-30');
+});
+
 test('empty monthly backup clears only that month', () => {
   const source = fixture();
   const restored = mergeMonthBackup(source, parseBackup(createBackup(emptyData(), '2026-11-01')));

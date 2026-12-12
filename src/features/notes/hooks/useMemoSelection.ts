@@ -1,25 +1,35 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { showDeleteDialog } from '../../../components/ui';
 import { toggled } from '../../../utils/selection';
 import type { Memo } from '../../planner/types';
 import type { MemoOperation } from '../types/presentation';
 import { useMemoActions } from './useMemoActions';
 
+const NO_SELECTED_MEMOS: ReadonlySet<string> = new Set();
+
+// 메모 선택과 일괄 삭제 확인 상태 관리.
 export function useMemoSelection(
   memos: readonly Memo[],
   { disabled, isRunning, run }: MemoOperation,
   trashOpen: boolean,
 ) {
   const { deleteMemos, permanentlyDeleteMemos } = useMemoActions();
-  const [selecting, setSelecting] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
-  const selected = new Set(memos.filter((memo) => selectedIds.has(memo.id)).map((memo) => memo.id));
+  const [selectedIds, setSelectedIds] = useState(NO_SELECTED_MEMOS);
+  const selected = useMemo(
+    () =>
+      selectedIds.size === 0
+        ? NO_SELECTED_MEMOS
+        : new Set(memos.filter((memo) => selectedIds.has(memo.id)).map((memo) => memo.id)),
+    [memos, selectedIds],
+  );
+  const selecting = selected.size > 0;
 
+  // 메모 선택과 삭제 예정 상태 초기화.
   function clearSelection() {
-    setSelecting(false);
-    setSelectedIds(new Set());
+    setSelectedIds(NO_SELECTED_MEMOS);
   }
 
+  // 메모 선택 화면 닫기.
   function cancelSelection() {
     const running = isRunning();
 
@@ -28,14 +38,15 @@ export function useMemoSelection(
     }
   }
 
+  // 메모 ID의 선택 여부 전환.
   function toggleSelection(id: string) {
     if (disabled) {
       return;
     }
-    setSelecting(true);
     setSelectedIds((current) => toggled(current, id));
   }
 
+  // 선택 대상에 맞는 삭제 확인 요청.
   function requestDelete() {
     const cannotDelete = disabled || selected.size === 0;
 

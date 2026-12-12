@@ -1,10 +1,11 @@
 import { TextInput, useWindowDimensions } from 'react-native';
 import type { ScheduleTextFieldProps } from '../types/presentation';
 import { useTheme } from '../../../components/ui';
+import { pillMinHeight } from '../../../components/ui/Input.styles';
 import { useInputHeight } from '../hooks/useInputHeight';
 import * as styles from './ScheduleTextField.styles';
 
-// Native content measurement rerenders this field, never the surrounding chips.
+// 일정 입력과 줄 높이 측정을 네이티브 입력창에 연결.
 export function ScheduleTextField({
   date,
   inputRef,
@@ -17,7 +18,10 @@ export function ScheduleTextField({
 }: ScheduleTextFieldProps) {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
-  const { height, handleContentSize } = useInputHeight(styles.maxInputHeight(fontScale));
+  const { height, handleContentSize } = useInputHeight(
+    pillMinHeight,
+    styles.maxInputHeight(fontScale),
+  );
 
   return (
     <TextInput

@@ -8,6 +8,7 @@ import { syncNotifications } from './notificationSync';
 import { ensurePermission, ensureExactPermission } from './notificationPermissions';
 import { runPreferenceChange } from './notificationChanges';
 
+// 알림 옵션 변경과 기기 예약 동기화.
 export async function changeNotificationPreference(
   key: keyof NotificationPreferences,
   enabled: boolean,
@@ -21,6 +22,7 @@ export async function changeNotificationPreference(
   });
 }
 
+// 기기의 최신 알림 권한 조회.
 export async function refreshNotificationPermissions(): Promise<void> {
   try {
     await initializeNotifications();
@@ -39,6 +41,7 @@ export async function refreshNotificationPermissions(): Promise<void> {
   }
 }
 
+// 변경할 알림 옵션에 필요한 권한 확인.
 async function preparePreferenceChange(
   key: keyof NotificationPreferences,
   enabled: boolean,
@@ -58,10 +61,12 @@ async function preparePreferenceChange(
   return normalizePreferences(next);
 }
 
+// 함께 적용할 알림 옵션 조합 정리.
 function normalizePreferences(preferences: NotificationPreferences): NotificationPreferences {
   return { ...preferences, lockScreen: false, exact: preferences.exact && preferences.alarms };
 }
 
+// 일정 요약 표시 설정 조회.
 function displayEnabled(preferences: NotificationPreferences): boolean {
   return preferences.summary;
 }

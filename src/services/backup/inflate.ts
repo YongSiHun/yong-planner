@@ -10,10 +10,12 @@ class Output {
   readonly bytes: Uint8Array;
   private at = 0;
 
+  // 검증된 예상 크기로 압축 해제 버퍼 생성.
   constructor(size: number) {
     this.bytes = new Uint8Array(size);
   }
 
+  // 다음 바이트를 제한된 출력 버퍼에 기록.
   put(value: number) {
     const full = this.at >= this.bytes.length;
 
@@ -23,6 +25,7 @@ class Output {
     this.bytes[this.at++] = value;
   }
 
+  // 이전에 해제된 바이트 구간을 거리만큼 참조해 복제.
   copy(distance: number, count: number) {
     const invalid = distance > this.at;
 
@@ -34,6 +37,7 @@ class Output {
     }
   }
 
+  // 해제한 길이를 검증하고 출력 반환.
   finish() {
     const incomplete = this.at !== this.bytes.length;
 
@@ -45,6 +49,7 @@ class Output {
   }
 }
 
+// 동적 코드의 반복 개수 해석.
 function repeatCount(reader: Reader, value: number) {
   const previous = value === 16;
   const short = value === 17;
@@ -59,6 +64,7 @@ function repeatCount(reader: Reader, value: number) {
   return reader.bits(7) + 11;
 }
 
+// 동적 코드 길이 또는 반복 길이를 추가.
 function appendCode(reader: Reader, codeTree: Tree, all: number[]) {
   const value = symbol(reader, codeTree);
   const literal = value < 16;
@@ -78,6 +84,7 @@ function appendCode(reader: Reader, codeTree: Tree, all: number[]) {
   appendRepeat(all, value, count);
 }
 
+// 동적 허프먼 코드의 길이 배열 읽기.
 function dynamicSizes(reader: Reader, count: number): number[] {
   const codeCount = reader.bits(4) + 4;
   const order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
@@ -101,6 +108,7 @@ function dynamicSizes(reader: Reader, count: number): number[] {
   return all;
 }
 
+// 동적 블록의 리터럴·거리 트리 읽기.
 function dynamicTrees(reader: Reader): Trees {
   const literalCount = reader.bits(5) + 257;
   const distanceCount = reader.bits(5) + 1;
@@ -109,6 +117,7 @@ function dynamicTrees(reader: Reader): Trees {
   return [tree(sizes.slice(0, literalCount)), tree(sizes.slice(literalCount))];
 }
 
+// 길이와 거리의 추가 비트를 읽고 일치 구간 복제.
 function copyMatch(reader: Reader, distanceTree: Tree, index: number, output: Output) {
   const invalidLength = index >= lengths.length;
 
@@ -125,6 +134,7 @@ function copyMatch(reader: Reader, distanceTree: Tree, index: number, output: Ou
   output.copy(distances[distanceCode]! + reader.bits(distanceBits[distanceCode]!), count);
 }
 
+// 리터럴·반복 구간·블록 끝 토큰을 해석.
 function decodeToken(reader: Reader, trees: Trees, output: Output): boolean {
   const value = symbol(reader, trees[0]);
   const end = value === 256;
@@ -143,6 +153,7 @@ function decodeToken(reader: Reader, trees: Trees, output: Output): boolean {
   return true;
 }
 
+// 비압축 블록의 길이를 검증하고 출력에 복사.
 function storedBlock(reader: Reader, output: Output) {
   reader.align();
   const count = reader.bits(16);
@@ -156,6 +167,7 @@ function storedBlock(reader: Reader, output: Output) {
   }
 }
 
+// 압축 블록 종류를 읽고 입력 처리.
 function block(reader: Reader, output: Output): boolean {
   const final = reader.bits(1) === 1;
   const kind = reader.bits(2);
@@ -179,6 +191,7 @@ function block(reader: Reader, output: Output): boolean {
   return final;
 }
 
+// 크기 제한을 확인하며 DEFLATE 바이트 해제.
 export function inflate(input: Uint8Array, expectedSize: number): Uint8Array {
   const bounded =
     Number.isSafeInteger(expectedSize) && expectedSize >= 0 && expectedSize <= MAX_BACKUP_BYTES;
@@ -195,6 +208,7 @@ export function inflate(input: Uint8Array, expectedSize: number): Uint8Array {
   return output.finish();
 }
 
+// 동적 코드 길이 배열에 반복 값을 채움.
 function appendRepeat(all: number[], value: number, count: number) {
   const previous = value === 16 ? all[all.length - 1]! : 0;
 

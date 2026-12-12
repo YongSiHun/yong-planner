@@ -1,10 +1,19 @@
 import type { MonthDropLayout } from '../services/dragGeometry';
 import type { EditorEntry } from '../services/ScheduleEditSession';
 import type { ComponentRef, ReactNode, RefObject } from 'react';
-import type { LayoutChangeEvent, TextInput, TextInputChangeEvent } from 'react-native';
+import type {
+  GestureResponderEvent,
+  LayoutChangeEvent,
+  TextInput,
+  TextInputChangeEvent,
+} from 'react-native';
 import type { DailyPlanItem, PlanEntry, RecurringPlanException, TimeFormat } from './index';
 
+export type SelectionActionGroup = 'time' | 'transfer' | 'more';
+
 export interface NoteSelectionModel {
+  actionGroup: SelectionActionGroup | null;
+  setActionGroup(group: SelectionActionGroup | null): void;
   active: boolean;
   selected: ReadonlySet<string>;
   selectedItems: readonly DailyPlanItem[];
@@ -97,7 +106,7 @@ export interface SchedulePreviewProps {
   timeFormat?: TimeFormat;
   date: string;
   onEdit(index?: number): void;
-  onArm?(index: number): void;
+  onArm?(index: number, event: GestureResponderEvent): void;
   onOutsidePress?(): void;
   onChipLayout?(index: number, event: LayoutChangeEvent): void;
   draggingIndex?: number | null;

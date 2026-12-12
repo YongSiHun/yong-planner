@@ -1,6 +1,7 @@
 const { spawn } = require('node:child_process');
 const { prepareIosDevice } = require('./ios-device.cjs');
 
+// iOS 기기를 준비하고 Expo CLI를 실행.
 async function main() {
   const args = await prepareIosDevice(process.argv.slice(2));
   const cli = require.resolve('expo/bin/cli');

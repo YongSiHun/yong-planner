@@ -1,6 +1,7 @@
 import { ConfirmationDialog } from '../../../components/ui/ConfirmationDialog';
 import { deleteConfirmation } from '../../../services/confirmation';
 
+// 선택한 일정의 개수와 삭제 확인 표시.
 export function DeleteSchedules({
   count,
   onCancel,

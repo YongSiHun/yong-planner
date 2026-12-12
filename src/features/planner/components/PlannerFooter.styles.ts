@@ -7,6 +7,7 @@ export const todayButtonViewStyle = {
   right: design.layout.pagePadding,
 } as const;
 
+// 오늘 버튼의 모양·위치·터치 크기 설정.
 export function todayButtonPressableStyle(theme: Theme) {
   return ({ pressed }: import('react-native').PressableStateCallbackType) =>
     ({
@@ -16,13 +17,14 @@ export function todayButtonPressableStyle(theme: Theme) {
       borderColor: theme.accent,
       flexDirection: 'row',
       alignItems: 'center',
-      minHeight: design.touchTarget - design.space.sm,
+      minHeight: design.touchTarget,
       paddingHorizontal: design.space.sm,
       justifyContent: 'center',
       opacity: pressed ? 0.8 : 1,
     }) as const;
 }
 
+// 오늘 버튼 글자 색과 크기 설정.
 export function todayButtonTextStyle(theme: Theme) {
   return {
     color: theme.onAccent,

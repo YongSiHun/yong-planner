@@ -4,12 +4,14 @@ import { reconcileOrder } from './order';
 import { exceptionIndex, dailyIndex, orderIndex } from './planIndex';
 import { recurringEntry, occursOn } from './recurrence';
 
+// 규칙과 날짜가 같은 반복 예외 조회.
 function findException(data: PlannerData, recurringPlanId: string, date: string) {
   return exceptionIndex(data.recurringPlanExceptions).get(
     JSON.stringify([recurringPlanId, date]),
   )?.[0];
 }
 
+// 저장된 일반 일정을 날짜 조회 항목으로 변환.
 function createDailyEntry(item: DailyPlanItem): PlanEntry {
   return {
     id: 'daily:' + item.id,
@@ -23,10 +25,12 @@ function createDailyEntry(item: DailyPlanItem): PlanEntry {
   };
 }
 
+// 필터에 따라 해당 일정이 표시되는지 확인.
 function isEntryVisible(entry: PlanEntry | null): entry is PlanEntry {
   return entry !== null;
 }
 
+// 날짜에 적용되는 일반·반복 일정을 순서대로 조회.
 export function plansForDate(
   data: PlannerData,
   date: string,
@@ -41,6 +45,7 @@ export function plansForDate(
   return reconcileOrder([...dailyEntries, ...recurringEntries], customOrder);
 }
 
+// 날짜에 표시할 일정이 있는지 확인.
 export function hasPlansForDate(
   data: PlannerData,
   date: string,

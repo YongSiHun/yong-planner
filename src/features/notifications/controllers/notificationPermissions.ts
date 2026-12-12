@@ -9,6 +9,7 @@ import {
 import type { NotificationPreferences } from '../types';
 import { PermissionError } from './notificationState';
 
+// 알림 권한을 확인하고 필요한 권한을 요청.
 export async function ensurePermission(next: NotificationPreferences): Promise<void> {
   await prepareNotificationChannels();
   const permission = await askNotificationPermission(next.alarms);
@@ -23,6 +24,7 @@ export async function ensurePermission(next: NotificationPreferences): Promise<v
   }
 }
 
+// 정확한 시간에 알람을 예약할 권한을 확인.
 export async function ensureExactPermission(): Promise<void> {
   const android = Platform.OS === 'android';
 

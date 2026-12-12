@@ -7,6 +7,7 @@ import * as styles from './SchedulePreview.styles';
 import { ScheduleChip } from './ScheduleChip';
 import { dropTarget, type ChipBounds } from '../services/dragGeometry';
 
+// 날짜의 일정 칩과 빈 영역 터치 동작 구성.
 export function SchedulePreview({
   note,
   noteTimes = [],
@@ -37,6 +38,7 @@ export function SchedulePreview({
   const blankIndex = hasContent ? undefined : 0;
   const boxes = useRef(new Map<number, ChipBounds>());
 
+  // 빈 영역의 좌표를 입력 경계로 해석.
   function handleBlankPress(event?: GestureResponderEvent) {
     const active = selecting || useNoteSelectionStore.getState().active;
 
@@ -45,9 +47,15 @@ export function SchedulePreview({
 
       return;
     }
-    const visibleBoxes = new Map(
-      [...boxes.current].filter(([index]) => parts.some((part) => part.index === index)),
-    );
+    const visibleBoxes = new Map<number, ChipBounds>();
+
+    parts.forEach(({ index }) => {
+      const box = boxes.current.get(index);
+
+      if (box) {
+        visibleBoxes.set(index, box);
+      }
+    });
     const target = insertionTarget(visibleBoxes, event);
     const canInsert = target !== null && onInsert !== undefined;
 
@@ -59,6 +67,7 @@ export function SchedulePreview({
     onEdit(blankIndex);
   }
 
+  // 선택 모드에 맞춰 칩을 선택하거나 편집.
   function handleChipPress(index: number) {
     const active = selecting || useNoteSelectionStore.getState().active;
 
@@ -70,6 +79,7 @@ export function SchedulePreview({
     onEdit(index);
   }
 
+  // 선택하거나 지정한 칩 경계에 입력 시작.
   function handleInsertion(index: number, boundary: number) {
     const active = selecting || useNoteSelectionStore.getState().active;
 
@@ -111,9 +121,9 @@ export function SchedulePreview({
             timeFormat={timeFormat}
             selected={selectedIndexes.has(index)}
             selecting={selecting}
-            onLongPress={() => {
+            onLongPress={(event) => {
               onSelect(index, true);
-              onArm?.(index);
+              onArm?.(index, event);
             }}
             onPress={() => handleChipPress(index)}
             onBefore={() => handleInsertion(index, index)}
@@ -126,6 +136,7 @@ export function SchedulePreview({
   );
 }
 
+// 터치 좌표의 인접 삽입 경계 조회.
 function insertionTarget(boxes: ReadonlyMap<number, ChipBounds>, event?: GestureResponderEvent) {
   const hasEvent = event !== undefined;
 

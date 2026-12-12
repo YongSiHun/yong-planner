@@ -8,9 +8,10 @@ import { Toggle } from '../../../components/ui/Toggle';
 import { usePlanner } from '../../../stores/planner';
 import { useAlarmSettings } from '../../settings/hooks/useAlarmSettings';
 import { useNotificationSettings } from '../hooks/useNotificationSettings';
-import type { NotificationPreferences } from '../types';
+import type { NotificationPermissionState } from '../types';
 import * as styles from './NotificationsScreen.styles';
 
+// 알림 옵션 이름과 전환 스위치 표시.
 function PreferenceSwitch({
   title,
   value,
@@ -25,6 +26,7 @@ function PreferenceSwitch({
   const [draft, setDraft] = useState<boolean | null>(null);
   const pending = useRef(false);
 
+  // 시스템 알림 설정 변경 실행.
   async function change(enabled: boolean) {
     const saving = pending.current;
 
@@ -55,30 +57,23 @@ function PreferenceSwitch({
     </View>
   );
 }
+// 알림 권한·일정 요약·알람 설정 표시.
 export default function NotificationsScreen() {
   const theme = useTheme();
   const state = useNotificationSettings();
   const disabled = !state.ready || state.busy;
-  const granted = state.permission?.granted === true;
-  const permissionLabel = granted ? '허용' : '확인 필요';
-
-  function toggle(key: keyof NotificationPreferences, value: boolean) {
-    return state.change(key, value);
-  }
+  const permissionLabel = permissionStatus(state.permission);
 
   return (
     <SafeAreaView style={layoutStyles.surface} edges={['left', 'right', 'bottom']}>
       <ScrollView style={themedPage(theme)} contentContainerStyle={styles.content}>
         <View style={styles.displaySection}>
-          <Label style={styles.heading}>표시</Label>
-          <View style={styles.toggleGroup}>
-            <PreferenceSwitch
-              title="상태바에 표시"
-              value={state.preferences.summary}
-              disabled={!state.ready}
-              onChange={(value) => toggle('summary', value)}
-            />
-          </View>
+          <PreferenceSwitch
+            title="오늘 일정 알림"
+            value={state.preferences.summary}
+            disabled={!state.ready}
+            onChange={(value) => state.change('summary', value)}
+          />
         </View>
         <View style={styles.divider(theme)} />
         <View style={styles.permissionSection}>
@@ -90,7 +85,7 @@ export default function NotificationsScreen() {
           </View>
           <Button
             labelSize={buttonLabelSize}
-            title="기기 알림 설정"
+            title="기기에서 알림 설정 열기"
             style={styles.textAction(theme)}
             onPress={() => {
               void state.openSettings();
@@ -111,6 +106,16 @@ export default function NotificationsScreen() {
   );
 }
 
+// 현재 권한 상태를 표시 문구로 변환.
+function permissionStatus(permission: NotificationPermissionState | null) {
+  if (!permission) {
+    return '확인 필요';
+  }
+
+  return permission.granted ? '허용됨' : '꺼짐';
+}
+
+// 알림 오류와 다시 시도 동작 표시.
 function NotificationError({
   message,
   disabled,
@@ -140,6 +145,7 @@ function NotificationError({
   );
 }
 
+// 일정 알람의 권한 설정과 해제 동작 표시.
 function AlarmSettings() {
   const theme = useTheme();
   const { busy, requestDelete } = useAlarmSettings();

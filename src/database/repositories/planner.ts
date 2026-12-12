@@ -1,11 +1,12 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 import type { DailyPlanItem, PlannerData } from '../../features/planner/types';
 import { emptyData } from '../../features/planner/types';
-import { validateData } from '../../services/backup';
+import { validateData } from '../../services/backup/validation';
 import { migrate } from '../migrations';
 import { replaceRows } from './transactions';
 let database: Promise<SQLiteDatabase> | undefined;
 
+// 플래너 DB를 열고 스키마를 준비.
 async function openPlannerDatabase(): Promise<SQLiteDatabase> {
   const connection = await openDatabaseAsync('yong-planner.db');
 
@@ -19,6 +20,7 @@ async function openPlannerDatabase(): Promise<SQLiteDatabase> {
   }
 }
 
+// 열린 DB 연결을 재사용.
 export function getDatabase(): Promise<SQLiteDatabase> {
   const connection = database;
   const hasConnection = connection !== undefined;
@@ -35,6 +37,7 @@ export function getDatabase(): Promise<SQLiteDatabase> {
   return database;
 }
 
+// 일정·메모와 설정을 플래너 모델로 읽음.
 export async function loadData(): Promise<PlannerData> {
   const db = await getDatabase();
   const result = emptyData();
@@ -50,6 +53,7 @@ export async function loadData(): Promise<PlannerData> {
     ...(important ? { important: true } : {}),
     ...(alarm ? { alarm: true } : {}),
   }));
+  // JSON 저장 행을 데이터 모델로 변환.
   const payloads = async <T>(table: string): Promise<T[]> =>
     (await db.getAllAsync<{ payload: string }>('SELECT payload FROM ' + table)).map(
       (r) => JSON.parse(r.payload) as T,
@@ -64,12 +68,14 @@ export async function loadData(): Promise<PlannerData> {
 
   return validateData(result);
 }
-// 복원: 직렬 큐 내 전체 데이터 원자 교체.
-export async function replaceData(input: PlannerData): Promise<void> {
+// The write queue keeps this transaction exclusive to the restore.
+export async function replaceData(input: PlannerData): Promise<PlannerData> {
   const data = validateData(input);
   const db = await getDatabase();
 
   await db.withTransactionAsync(async () => {
     await replaceRows(db, data);
   });
+
+  return data;
 }

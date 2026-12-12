@@ -1,5 +1,6 @@
 import type { PlanEntry } from '../types';
 
+// 일정 종류와 시간에 따른 기본 정렬 그룹 계산.
 function getEntryGroup(entry: PlanEntry): number {
   const isDaily = entry.kind === 'daily';
 
@@ -12,6 +13,7 @@ function getEntryGroup(entry: PlanEntry): number {
   return hasTime ? 0 : 1;
 }
 
+// 일정의 그룹·시간·저장 순서를 비교.
 function compareEntries(first: PlanEntry, second: PlanEntry): number {
   const firstGroup = getEntryGroup(first);
   const groupDifference = firstGroup - getEntryGroup(second);
@@ -31,6 +33,7 @@ function compareEntries(first: PlanEntry, second: PlanEntry): number {
   );
 }
 
+// 기본 규칙으로 날짜의 일정 정렬.
 export function defaultSort(entries: PlanEntry[]): PlanEntry[] {
   return [...entries].sort(compareEntries);
 }
@@ -64,6 +67,7 @@ export function reconcileOrder(entries: PlanEntry[], custom?: string[]): PlanEnt
   return orderedEntries(next, byId);
 }
 
+// 저장된 순서의 ID를 실제 일정 항목에 연결.
 function orderedEntries(
   next: Map<string | null, string | null>,
   byId: Map<string, PlanEntry>,

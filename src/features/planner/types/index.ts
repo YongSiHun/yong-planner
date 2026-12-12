@@ -66,6 +66,7 @@ export interface PlanEntry {
   time: string | null;
   sortKey: string;
 }
+// 일정이 비어 있는 플래너 초기 데이터 생성.
 export const emptyData = (): PlannerData => ({
   memos: [],
   dailyPlanItems: [],
