@@ -207,7 +207,7 @@ test('selecting a chip only changes colors and never adds a checkmark or changes
   assert.ok(selectedBorder);
 });
 
-test('the selection panel shows three groups and keeps selection when returning from a group', () => {
+test('the selection panel shows management and delete and keeps selection when returning from a group', () => {
   let id = 0;
   const date = '2026-11-08';
   state.plannerData = applyDailyNote(state.plannerData, date, '회의,운동', () => String(++id));
@@ -215,14 +215,38 @@ test('the selection panel shows three groups and keeps selection when returning 
   const findButton = (tree, title) =>
     find(tree, (node) => node.type === 'Button' && node.props.title === title);
   const root = renderSelectionBar();
-  assert.deepEqual(buttonTitles(root), ['시간·알람', '복사·이동', '더보기']);
-  findButton(root, '더보기').props.onPress();
+  assert.deepEqual(buttonTitles(root), ['관리', '삭제']);
+  findButton(root, '관리').props.onPress();
   const more = renderSelectionBar();
-  assert.deepEqual(buttonTitles(more), ['이 달 전체 선택', '중요 표시', '삭제']);
-  find(more, (node) => node.props?.label === '선택 작업 목록으로 돌아가기').props.onPress();
+  assert.equal(findButton(more, '반복 설정').props.disabled, false);
+  find(more, (node) => node.type === 'Dialog').props.onClose();
   assert.equal(renderSelection().selected.size, 1);
-  findButton(renderSelectionBar(), '더보기').props.onPress();
+  findButton(renderSelectionBar(), '관리').props.onPress();
   findButton(renderSelectionBar(), '이 달 전체 선택').props.onPress();
   assert.equal(renderSelection().selected.size, 2);
-  assert.deepEqual(buttonTitles(renderSelectionBar()), ['시간·알람', '복사·이동', '더보기']);
+  assert.deepEqual(buttonTitles(renderSelectionBar()), ['관리', '삭제']);
+
+  findButton(renderSelectionBar(), '관리').props.onPress();
+  const disabled = findButton(renderSelectionBar(), '반복 설정');
+  assert.equal(disabled.props.disabled, true);
+  disabled.props.onPress();
+  assert.equal(renderSelection().actionGroup, 'manage');
+});
+
+test('weekly repeat keeps the original and starts after its date across a year boundary', () => {
+  const date = '2026-12-31';
+  state.plannerData = applyDailyNote(state.plannerData, date, '운동', () => 'original');
+  renderSelection().toggle(date, 0, true);
+  for (const title of ['관리', '반복 설정', '매주 목요일']) {
+    find(
+      renderSelectionBar(),
+      (node) => node.type === 'Button' && node.props.title === title,
+    ).props.onPress();
+  }
+  const [rule] = state.plannerData.recurringPlans;
+  assert.equal(rule.startDate, '2027-01-01');
+  assert.deepEqual(rule.weekdays, [4]);
+  assert.equal(rule.title, '운동');
+  assert.equal(state.plannerData.dailyPlanItems.length, 1);
+  assert.equal(renderSelection().active, false);
 });

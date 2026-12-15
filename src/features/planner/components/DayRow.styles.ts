@@ -31,3 +31,5 @@ export function screenTextStyle(theme: Theme) {
     color: theme.muted,
   } as const;
 }
+
+export const insertFirst = { width: 16, alignSelf: 'stretch', marginLeft: -6 } as const;

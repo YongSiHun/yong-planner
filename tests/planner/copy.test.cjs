@@ -96,7 +96,7 @@ test('multiple selected schedules enable copying and append behind existing targ
   renderSelection().toggle('2026-11-08', 1);
   const button = (title) =>
     find(renderSelectionBar(), (node) => node.type === 'Button' && node.props.title === title);
-  button('복사·이동').props.onPress();
+  button('관리').props.onPress();
   const copy = button('복사');
   assert.equal(copy.props.disabled, false);
   copy.props.onPress();

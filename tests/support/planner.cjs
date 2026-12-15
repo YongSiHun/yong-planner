@@ -107,6 +107,7 @@ cacheMock('../../src/features/notifications/controllers/notifications.ts', {
 });
 
 const plannerActions = {
+  saveRecurring: (plan) => state.plannerData.recurringPlans.push(plan),
   setDailyAlarms: (ids, alarm, time) => {
     state.plannerData = require('../../src/features/planner/services/alarms.ts').updateDailyAlarms(
       state.plannerData,

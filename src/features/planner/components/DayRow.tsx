@@ -126,6 +126,14 @@ export const DayRow = memo(function DayRow({
         onCopyDate={onCopyDate}
         onFinish={onFinish}
       />
+      {canInsertFirst(copying, selecting, isEditing, noteIds.length) ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={date + ' 맨 앞에 일정 추가'}
+          style={styles.insertFirst}
+          onPress={() => startInsertion(0)}
+        />
+      ) : null}
       <View pointerEvents={bodyPointerEvents(copying)} style={styles.screenViewStyle}>
         {isEditing ? (
           <ScheduleInput
@@ -197,4 +205,8 @@ export const DayRow = memo(function DayRow({
 // 복사 대상 선택 중 일정 터치 제한.
 function bodyPointerEvents(copying: boolean) {
   return copying ? 'none' : 'auto';
+}
+
+function canInsertFirst(copying: boolean, selecting: boolean, editing: boolean, count: number) {
+  return !copying && !selecting && !editing && count > 0;
 }

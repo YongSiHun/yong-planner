@@ -7,9 +7,8 @@ export const dialogKeyboardAvoidingViewStyle = { flex: 1 } as const;
 export function dialogSafeAreaViewStyle(theme: Theme, keyboardVisible = false) {
   return {
     flex: 1,
-    justifyContent: keyboardVisible ? 'flex-end' : 'center',
-    padding: design.space.lg,
-    paddingBottom: keyboardVisible ? design.space.sm : design.space.lg,
+    justifyContent: 'center',
+    padding: keyboardVisible ? design.space.sm : design.space.lg,
     backgroundColor: theme.scrim,
   } as const;
 }

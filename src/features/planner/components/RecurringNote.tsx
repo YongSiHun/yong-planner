@@ -35,6 +35,8 @@ export const RecurringNote = memo(function RecurringNote({
     return (
       <Pressable
         onPress={startEditing}
+        onLongPress={openSeries}
+        accessibilityHint="길게 눌러 반복 일정 전체 수정"
         accessibilityRole="button"
         accessibilityLabel={displayContent + ', 이 날짜 반복 일정 수정'}
         style={styles.recurringNotePressableStyle}

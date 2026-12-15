@@ -26,7 +26,7 @@ test('alarm modal applies and aligns all selected schedule times without an over
   for (const index of [0, 1, 2]) renderSelection().toggle('2026-11-08', index, index === 0);
   const button = (title) =>
     find(renderSelectionBar(), (node) => node.type === 'Button' && node.props.title === title);
-  button('시간·알람').props.onPress();
+  button('관리').props.onPress();
   const alarmButton = button('알람 설정');
   assert.equal(alarmButton.props.disabled, false);
   alarmButton.props.onPress();

@@ -3,5 +3,5 @@ export const field = {
   flexWrap: 'wrap',
   alignItems: 'flex-start',
   gap: 6,
-  paddingVertical: 4,
+  paddingVertical: 2,
 } as const;

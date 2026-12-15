@@ -1,7 +1,6 @@
 import { TextInput, useWindowDimensions } from 'react-native';
 import type { ScheduleTextFieldProps } from '../types/presentation';
 import { useTheme } from '../../../components/ui';
-import { pillMinHeight } from '../../../components/ui/Input.styles';
 import { useInputHeight } from '../hooks/useInputHeight';
 import * as styles from './ScheduleTextField.styles';
 
@@ -18,10 +17,7 @@ export function ScheduleTextField({
 }: ScheduleTextFieldProps) {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
-  const { height, handleContentSize } = useInputHeight(
-    pillMinHeight,
-    styles.maxInputHeight(fontScale),
-  );
+  const { height, handleContentSize } = useInputHeight(34, styles.maxInputHeight(fontScale));
 
   return (
     <TextInput

@@ -1,3 +1,6 @@
+import { addDays } from 'date-fns';
+import { dateKey, parseDate } from '../../../utils/date';
+import { showToast } from '../../../components/ui';
 import { useCallback } from 'react';
 import { emptySelection, useNoteSelectionStore as ui } from '../../../stores/noteSelection';
 import { usePlanner } from '../../../stores/planner';
@@ -15,7 +18,8 @@ function setActionGroup(group: SelectionActionGroup | null) {
 
 // 선택된 일정의 시간·이동·삭제 명령 구성.
 export function useSelectionActions(onBegin: () => void) {
-  const { deleteDailyNotes, setDailyImportant, commitPlannerChanges } = usePlannerActions();
+  const { saveRecurring, deleteDailyNotes, setDailyImportant, commitPlannerChanges } =
+    usePlannerActions();
   // 일정 선택과 하위 동작 상태 초기화.
   const clear = useCallback(() => ui.setState(emptySelection()), []);
   const copy = useSelectionCopyActions(clear);
@@ -61,6 +65,36 @@ export function useSelectionActions(onBegin: () => void) {
 
   return {
     ...copy,
+    // 첫날의 알람과 중요 표시를 보존하고 이후 일정만 반복.
+    repeat: useCallback(
+      (days: number[]) => {
+        const { selected } = ui.getState();
+        const item = usePlanner
+          .getState()
+          .data.dailyPlanItems.find((entry) => selected.has(entry.id));
+        const unavailable = selected.size !== 1 || !item;
+
+        if (unavailable) {
+          return;
+        }
+        try {
+          saveRecurring({
+            id: 'repeat-' + item.id,
+            title: item.content,
+            time: item.time ?? null,
+            startDate: dateKey(addDays(parseDate(item.date), 1)),
+            endDate: null,
+            weekdays: days,
+            holidayPolicy: 'include',
+          });
+          clear();
+          showToast('반복 일정을 저장했어요.');
+        } catch (error) {
+          showToast(String(error));
+        }
+      },
+      [clear, saveRecurring],
+    ),
     ...time,
     clear,
     setActionGroup,

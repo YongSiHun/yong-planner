@@ -249,22 +249,10 @@ test('memo toolbar exposes two curved history arrows with independent enabled st
   assert.equal(redos, 1);
 });
 
-test('editor menu follows the safe header edge across narrow and wide windows', () => {
+test('editor menu is centered on both axes', () => {
   state = { ...initialState(), editing: { id: 'a' }, editorMenuOpen: true };
-  const { design } = require('../../src/components/ui/tokens.ts');
-  try {
-    for (const [width, left, right, edge] of [
-      [320, 0, 0, 0],
-      [844, 47, 21, 21],
-      [1366, 40, 10, 188],
-    ]) {
-      windowWidth = width;
-      insets = { top: 24, left, right };
-      const menu = find(expand(NotesScreen()), (node) => node.props?.accessibilityViewIsModal);
-      assert.equal(menu.props.style.right, edge + design.space.sm);
-    }
-  } finally {
-    windowWidth = 400;
-    insets = { top: 24, left: 0, right: 0 };
-  }
+  const menu = find(expand(NotesScreen()), (node) => node.type === 'Modal');
+  const overlay = menu.props.children.props.style;
+  assert.equal(overlay.justifyContent, 'center');
+  assert.equal(overlay.alignItems, 'center');
 });

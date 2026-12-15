@@ -8,7 +8,6 @@ import type { PlannerMenuType } from '../types/presentation';
 import * as styles from './PlannerMenu.styles';
 
 const destinations = [
-  { title: '반복 일정', path: '/recurring' },
   { title: '메모', path: '/notes' },
   { title: '알림', path: '/notifications' },
   { title: '설정', path: '/settings' },

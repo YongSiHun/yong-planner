@@ -56,7 +56,7 @@ test('time modal applies mixed selected times without an overwrite notice', () =
   renderSelection().toggle('2026-11-08', 1);
   const button = (title) =>
     find(renderSelectionBar(), (node) => node.type === 'Button' && node.props.title === title);
-  button('시간·알람').props.onPress();
+  button('관리').props.onPress();
   const timeButton = button('시간 설정');
   assert.equal(timeButton.props.disabled, false);
   timeButton.props.onPress();

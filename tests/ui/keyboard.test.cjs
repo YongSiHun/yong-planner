@@ -213,18 +213,18 @@ test('shared modal input focus automatically reveals covered fields in its own s
   InputFocusContext.value = undefined;
 });
 
-test('modal docks near the keyboard while open and centers when the keyboard is closed', () => {
+test('modal stays centered with or without the keyboard', () => {
   keyboard.visible = true;
   const open = Dialog({ title: '시간 설정', children: null, onClose() {} });
   const docked = find(open, (node) => node.type === 'SafeAreaView');
-  assert.equal(docked.props.style.justifyContent, 'flex-end');
-  assert.equal(docked.props.style.paddingBottom, 8);
+  assert.equal(docked.props.style.justifyContent, 'center');
+  assert.equal(docked.props.style.padding, 8);
   assert.equal(docked.props.edges.includes('bottom'), false);
   keyboard.visible = false;
   const closed = Dialog({ title: '시간 설정', children: null, onClose() {} });
   const centered = find(closed, (node) => node.type === 'SafeAreaView');
   assert.equal(centered.props.style.justifyContent, 'center');
-  assert.equal(centered.props.style.paddingBottom, 16);
+  assert.equal(centered.props.style.padding, 16);
   assert.equal(centered.props.edges, undefined);
 });
 

@@ -43,3 +43,7 @@ export function action(theme: Theme) {
     backgroundColor: theme.surface,
   } as const;
 }
+
+export function notice(theme: Theme) {
+  return { color: theme.text };
+}
