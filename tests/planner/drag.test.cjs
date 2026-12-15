@@ -157,7 +157,7 @@ test('drag marker updates without React renders and releases at the indicated bo
   assert.equal(session.markerHeight.value, 0);
   assert.equal(snapshots.at(-1), null);
   assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), false);
-  session.setCount(1);
+  session.setChips(['A']);
   assert.equal(session.boxes.size, 1);
 });
 
@@ -291,7 +291,7 @@ test('unmounting a day while its chip is armed releases the native scroll lock',
   const drag = hooks.render(() =>
     useChipDrag({
       date,
-      count: 2,
+      chips: ['A', 'B'],
       surface,
       onMove: () => assert.fail('unexpected move'),
       onScrollLock: (locked) => locks.push(locked),
@@ -410,4 +410,18 @@ test('a direct touch stops at the first matching chip without reading later posi
     ],
   ]);
   assert.equal(dropTarget(layout, 10, 10).boundary, 4);
+});
+
+test('blank schedules do not block a drop or leave stale chip coordinates', () => {
+  const session = new ChipDragSession(() => {}, String);
+  const date = '2026-12-10';
+  const layout = new MonthDropLayout(new Map([[date, { y: 0, height: 100 }]]));
+  for (const [index, box] of boxes) session.record(index, { nativeEvent: { layout: box } });
+  const count = session.setChips(['A', '  ', 'B', '']);
+  assert.deepEqual([...session.boxes.keys()], [0, 2]);
+  assert.equal(count, 2);
+  layout.register(date, session.boxes, count);
+  assert.equal(layout.resolve(date, 90, 50, 2).boundary, 3);
+  session.boxes.delete(2);
+  assert.equal(layout.resolve(date, 10, 10, 2), null);
 });

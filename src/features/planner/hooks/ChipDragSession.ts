@@ -64,15 +64,17 @@ export class ChipDragSession {
     this.resolveTarget = resolve;
   }
 
-  // 삭제된 일정의 칩 경계를 제거.
-  setCount(count: number) {
+  // 공백은 렌더되지 않으므로 측정 대상에서 빼고 원래 인덱스는 유지.
+  setChips(chips: readonly string[]) {
     this.boxes.forEach((_, index) => {
-      const stale = index >= count;
+      const stale = !chips[index]?.trim();
 
       if (stale) {
         this.boxes.delete(index);
       }
     });
+
+    return chips.reduce((count, chip) => count + Number(chip.trim().length > 0), 0);
   }
 
   // 놓기 명령 갱신.

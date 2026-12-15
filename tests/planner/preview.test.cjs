@@ -211,3 +211,38 @@ test('chip labels allow wrapping and preserve explicit newlines', () => {
     assert.equal(tree.props.accessibilityLabel.startsWith(content.trim()), true);
   }
 });
+test('the leading gap keeps row geometry stable and respects global selection and copy mode', () => {
+  const edits = [],
+    copies = [];
+  let dismissed = 0;
+  const props = {
+    date: '2026-12-10',
+    note: '운동',
+    noteIds: ['one'],
+    selectedIds: new Set(),
+    recurring: [],
+    exceptions: [],
+    onEdit: (date) => edits.push(date),
+    onOutsidePress: () => dismissed++,
+    onCopyDate: (date) => copies.push(date),
+  };
+  const render = (extra) => {
+    hooks.beginRender();
+    return DayRow.type({ ...props, ...extra });
+  };
+  const gap = (tree) =>
+    find(tree, (node) => node.props?.accessibilityLabel?.endsWith('맨 앞에 일정 추가'));
+  const initial = gap(render({}));
+  state.selectionState.active = true;
+  initial.props.onPress();
+  assert.deepEqual(edits, []);
+  assert.equal(dismissed, 1);
+  assert.deepEqual(gap(render({ selecting: true })).props.style, initial.props.style);
+  state.selectionState.active = false;
+  gap(render({ copying: true })).props.onPress();
+  assert.deepEqual(copies, [props.date]);
+  initial.props.onPress();
+  assert.deepEqual(edits, [props.date]);
+  const editor = find(render({ isEditing: true }), (node) => node.type?.name === 'ScheduleInput');
+  assert.equal(editor.props.initialSlot, 0);
+});

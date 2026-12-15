@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { selectedDailyItems } from '../services/selectionProjection';
 import { addDays } from 'date-fns';
 import { dateKey, parseDate } from '../../../utils/date';
@@ -15,6 +16,23 @@ import { useSelectionTimeActions } from './useSelectionTimeActions';
 // 선택 메뉴의 활성 동작 그룹 갱신.
 function setActionGroup(group: SelectionActionGroup | null) {
   ui.setState({ actionGroup: group });
+}
+
+// 백업에서 허용하는 최대 길이의 ID도 반복 규칙으로 저장 가능하게 유지.
+function repeatSource() {
+  const { selected } = ui.getState();
+  const data = usePlanner.getState().data;
+  const item = selectedDailyItems(data.dailyPlanItems, selected)[0];
+  const unavailable = selected.size !== 1 || !item;
+
+  if (unavailable) {
+    return null;
+  }
+  const prefixed = 'repeat-' + item.id;
+  const id = prefixed.length <= 200 ? prefixed : item.id;
+  const existing = data.recurringPlans.some((plan) => plan.id === id);
+
+  return { item, id, existing };
 }
 
 // 선택된 일정의 시간·이동·삭제 명령 구성.
@@ -66,19 +84,37 @@ export function useSelectionActions(onBegin: () => void) {
 
   return {
     ...copy,
+    // 기존 규칙의 종료일, 예외, 제목을 새 기본값으로 덮어쓰지 않는다.
+    openRepeat: useCallback(() => {
+      const source = repeatSource();
+
+      if (!source) {
+        return;
+      }
+      const { existing, id } = source;
+
+      if (existing) {
+        clear();
+        router.push({ pathname: '/recurring', params: { id } });
+
+        return;
+      }
+      setActionGroup('repeat');
+    }, [clear]),
     // 첫날의 알람과 중요 표시를 보존하고 이후 일정만 반복.
     repeat: useCallback(
       (days: number[]) => {
-        const { selected } = ui.getState();
-        const item = selectedDailyItems(usePlanner.getState().data.dailyPlanItems, selected)[0];
-        const unavailable = selected.size !== 1 || !item;
+        const source = repeatSource();
+        const unavailable = !source || source.existing;
 
         if (unavailable) {
           return;
         }
+        const { id, item } = source;
+
         try {
           saveRecurring({
-            id: 'repeat-' + item.id,
+            id,
             title: item.content,
             time: item.time ?? null,
             startDate: dateKey(addDays(parseDate(item.date), 1)),

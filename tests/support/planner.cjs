@@ -44,6 +44,13 @@ const nativeInput = {
 const cacheMock = createModuleMock(require);
 
 cacheMock('react', React);
+cacheMock('expo-router', {
+  router: {
+    push(route) {
+      state.route = route;
+    },
+  },
+});
 
 cacheMock('react-native', {
   StyleSheet: { create: (styles) => styles },
@@ -240,6 +247,7 @@ function renderGuide() {
 beforeEach(async () => {
   hooks.reset();
   await Promise.resolve();
+  state.route = null;
   state.toasts = [];
   state.keyboardListeners = new Map();
   state.alarmPermissionRequests = 0;

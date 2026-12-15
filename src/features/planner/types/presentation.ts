@@ -24,6 +24,7 @@ export interface NoteSelectionModel {
   allImportant: boolean;
   hasSelectedAlarm: boolean;
   alarmSetting: boolean;
+  openRepeat(): void;
   repeat(days: number[]): void;
   toggleAlarm(): void;
   toggleImportant(): void;

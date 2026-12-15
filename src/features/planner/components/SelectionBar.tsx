@@ -11,6 +11,7 @@ type SelectionBarModel = Pick<
   | 'selected'
   | 'selectedItems'
   | 'repeat'
+  | 'openRepeat'
   | 'allImportant'
   | 'actionGroup'
   | 'setActionGroup'
@@ -123,7 +124,7 @@ function menuActions(
     : [
         { title: '시간 설정', onPress: selection.openTime },
         { title: '알람 설정', onPress: selection.toggleAlarm },
-        { title: '반복 설정', disabled: !single, onPress: () => setActionGroup('repeat') },
+        { title: '반복 설정', disabled: !single, onPress: selection.openRepeat },
         { title: '복사', onPress: selection.openCopy },
         { title: '이동', onPress: selection.openCut },
         {

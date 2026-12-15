@@ -95,6 +95,18 @@ export const DayRow = memo(function DayRow({
     Keyboard.dismiss();
   }
 
+  // 선택되지 않은 행은 선택 모드 전환 때 다시 렌더되지 않을 수 있다.
+  function handleLeadingPress() {
+    const busy = copying || selecting || isEditing || useNoteSelectionStore.getState().active;
+
+    if (busy) {
+      handleDayPress();
+
+      return;
+    }
+    startInsertion(0);
+  }
+
   // 입력이 끝난 날짜의 편집 내용 저장.
   function handleBlur() {
     onFinish(date);
@@ -127,14 +139,13 @@ export const DayRow = memo(function DayRow({
         onCopyDate={onCopyDate}
         onFinish={onFinish}
       />
-      {canInsertFirst(copying, selecting, isEditing, noteIds.length) ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={date + ' 맨 앞에 일정 추가'}
-          style={styles.insertFirst}
-          onPress={() => startInsertion(0)}
-        />
-      ) : null}
+      <Pressable
+        accessible={!isEditing && !copying && !selecting}
+        accessibilityRole="button"
+        accessibilityLabel={date + ' 맨 앞에 일정 추가'}
+        style={styles.insertFirst}
+        onPress={handleLeadingPress}
+      />
       <View pointerEvents={bodyPointerEvents(copying)} style={styles.screenViewStyle}>
         {isEditing ? (
           <ScheduleInput
@@ -206,10 +217,6 @@ export const DayRow = memo(function DayRow({
 // 복사 대상 선택 중 일정 터치 제한.
 function bodyPointerEvents(copying: boolean) {
   return copying ? 'none' : 'auto';
-}
-
-function canInsertFirst(copying: boolean, selecting: boolean, editing: boolean, count: number) {
-  return !copying && !selecting && !editing && count > 0;
 }
 
 function selectedChipIndexes(ids: readonly string[], selected: ReadonlySet<string>) {

@@ -31,7 +31,7 @@ export function DraggableSchedulePreview({
   const chips = useMemo(() => splitNote(props.note), [props.note]);
   const drag = useChipDrag({
     date: props.date,
-    count: chips.length,
+    chips,
     surface,
     onMove,
     onScrollLock,

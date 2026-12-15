@@ -250,3 +250,36 @@ test('weekly repeat keeps the original and starts after its date across a year b
   assert.equal(state.plannerData.dailyPlanItems.length, 1);
   assert.equal(renderSelection().active, false);
 });
+test('returning to repeat opens the existing rule without resetting its edited fields', () => {
+  const date = '2026-12-10';
+  state.plannerData = applyDailyNote(state.plannerData, date, '운동', () => 'original');
+  const rule = {
+    id: 'repeat-original',
+    startDate: '2026-12-11',
+    endDate: '2026-12-27',
+    title: '수영',
+    time: '09:00',
+    weekdays: [1, 3],
+    holidayPolicy: 'exclude',
+  };
+  state.plannerData.recurringPlans = [rule];
+  renderSelection().toggle(date, 0, true);
+  for (const title of ['관리', '반복 설정']) {
+    find(
+      renderSelectionBar(),
+      (node) => node.type === 'Button' && node.props.title === title,
+    ).props.onPress();
+  }
+  assert.deepEqual(state.route, { pathname: '/recurring', params: { id: rule.id } });
+  assert.equal(renderSelection().active, false);
+  assert.deepEqual(state.plannerData.recurringPlans, [rule]);
+});
+
+test('a restored 200-character daily identifier can create a valid repeat rule', () => {
+  const date = '2026-12-10';
+  state.plannerData = applyDailyNote(state.plannerData, date, '수영', () => 'a'.repeat(200));
+  renderSelection().toggle(date, 0, true);
+  renderSelection().repeat([1, 3]);
+  const { readRecurringPlan } = require('../../src/services/backup/recurringValidation.ts');
+  assert.equal(readRecurringPlan(state.plannerData.recurringPlans[0]).title, '수영');
+});

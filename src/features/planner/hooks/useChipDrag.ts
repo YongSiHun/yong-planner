@@ -15,7 +15,7 @@ import { ChipDragSession, type ChipDragSnapshot } from './ChipDragSession';
 
 interface ChipDragOptions {
   date: string;
-  count: number;
+  chips: readonly string[];
   dropLayout?: MonthDropLayout;
   rowPadding?: number;
   surface: RefObject<ComponentRef<typeof View> | null>;
@@ -27,7 +27,7 @@ interface ChipDragOptions {
 // 날짜별 배치와 네이티브 터치를 드래그 세션에 연결.
 export function useChipDrag({
   date,
-  count,
+  chips,
   dropLayout,
   rowPadding = 0,
   surface,
@@ -73,17 +73,14 @@ export function useChipDrag({
     session.setOnMove(onMove);
   }, [onMove, session]);
 
-  // 칩이 줄어들면 남은 경계만 유지.
+  // 실제로 렌더되는 칩의 배치만 드롭 영역에 등록.
   useLayoutEffect(() => {
-    session.setCount(count);
-  }, [count, session]);
+    const count = session.setChips(chips);
 
-  // 월의 드롭 영역에 날짜별 배치를 등록.
-  useLayoutEffect(() => {
     session.setTargetResolver((x, y) => dropLayout?.resolve(date, x, y, rowPadding) ?? null);
 
     return dropLayout?.register(date, session.boxes, count);
-  }, [count, date, dropLayout, rowPadding, session]);
+  }, [chips, date, dropLayout, rowPadding, session]);
 
   // 칩 가장자리와 본문에서 같은 화면 좌표계를 사용.
   const arm = useCallback(
