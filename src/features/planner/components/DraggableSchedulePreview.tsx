@@ -1,6 +1,6 @@
 import { useMemo, useRef, type ComponentRef } from 'react';
 import type { MonthDropLayout } from '../services/dragGeometry';
-import { NOTE_SEPARATOR } from '../services/noteText';
+import { splitNote } from '../services/noteText';
 import { Animated, View } from 'react-native';
 import { useTheme } from '../../../components/ui';
 import { useChipDrag } from '../hooks/useChipDrag';
@@ -28,7 +28,7 @@ export function DraggableSchedulePreview({
 }: DraggablePreviewProps) {
   const theme = useTheme();
   const surface = useRef<ComponentRef<typeof View>>(null);
-  const chips = useMemo(() => (props.note ? props.note.split(NOTE_SEPARATOR) : []), [props.note]);
+  const chips = useMemo(() => splitNote(props.note), [props.note]);
   const drag = useChipDrag({
     date: props.date,
     count: chips.length,
@@ -53,6 +53,7 @@ export function DraggableSchedulePreview({
     >
       <SchedulePreview
         {...props}
+        chips={chips}
         onArm={drag.arm}
         onChipLayout={drag.record}
         draggingIndex={index}

@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { Keyboard, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useNoteSelectionStore } from '../../../stores/noteSelection';
 import { Button, report, useTheme } from '../../../components/ui';
@@ -64,8 +64,9 @@ export const DayRow = memo(function DayRow({
   const [infoOpen, setInfoOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [initialSlot, setInitialSlot] = useState<number | undefined>();
-  const selectedIndexes = new Set(
-    noteIds.flatMap((id, index) => (selectedIds.has(id) ? [index] : [])),
+  const selectedIndexes = useMemo(
+    () => selectedChipIndexes(noteIds, selectedIds),
+    [noteIds, selectedIds],
   );
   const [initialIndex, setInitialIndex] = useState<number | undefined>();
 
@@ -209,4 +210,22 @@ function bodyPointerEvents(copying: boolean) {
 
 function canInsertFirst(copying: boolean, selecting: boolean, editing: boolean, count: number) {
   return !copying && !selecting && !editing && count > 0;
+}
+
+function selectedChipIndexes(ids: readonly string[], selected: ReadonlySet<string>) {
+  const indexes = new Set<number>();
+  const empty = selected.size === 0;
+
+  if (empty) {
+    return indexes;
+  }
+  ids.forEach((id, index) => {
+    const included = selected.has(id);
+
+    if (included) {
+      indexes.add(index);
+    }
+  });
+
+  return indexes;
 }

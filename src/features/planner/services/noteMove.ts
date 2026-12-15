@@ -1,6 +1,7 @@
+import { orderedSelection } from './noteSelection';
 import { hasCopyConflict } from './copyTargets';
 import type { PlannerData } from '../types';
-import { dailyNoteItems, mergeNoteOrder } from './note';
+import { dailyNoteItems, replaceDailyOrder } from './noteItems';
 
 // 하루 일정 한 개를 표시 순서에서 이동.
 export function moveDailyNote(
@@ -9,8 +10,8 @@ export function moveDailyNote(
   from: number,
   boundary: number,
 ): PlannerData {
-  const items = [...dailyNoteItems(data, date)];
-  const valid = validPosition(from, items.length - 1) && validPosition(boundary, items.length);
+  const current = dailyNoteItems(data, date);
+  const valid = validPosition(from, current.length - 1) && validPosition(boundary, current.length);
 
   if (!valid) {
     return data;
@@ -21,22 +22,12 @@ export function moveDailyNote(
   if (unchanged) {
     return data;
   }
+  const items = current.slice();
   const moved = items.splice(from, 1)[0]!;
 
   items.splice(destination, 0, moved);
-  const existing = data.dailyPlanOrders.find((order) => order.date === date);
-  const itemIds = mergeNoteOrder(
-    existing?.itemIds ?? [],
-    items.map((item) => 'daily:' + item.id),
-  );
 
-  return {
-    ...data,
-    dailyPlanOrders: [
-      ...data.dailyPlanOrders.filter((order) => order.date !== date),
-      { date, itemIds },
-    ],
-  };
+  return { ...data, dailyPlanOrders: replaceDailyOrder(data, date, items) };
 }
 
 // 선택한 일정 묶음을 순서를 보존해 이동.
@@ -46,14 +37,10 @@ export function moveSelectedNotes(
   date: string,
   boundary?: number,
 ): PlannerData {
-  const sources = data.dailyPlanItems.filter((item) => selected.has(item.id));
-  const incoming = new Set(sources.filter((item) => item.date !== date).map((item) => item.id));
+  const { sources: block, dates } = orderedSelection(data, selected);
+  const incoming = new Set(block.filter((item) => item.date !== date).map((item) => item.id));
 
   validateMoveDestination(data, incoming, date);
-  const dates = [...new Set(sources.map((item) => item.date))].sort();
-  const block = dates.flatMap((source) =>
-    dailyNoteItems(data, source).filter((item) => selected.has(item.id)),
-  );
   const current = dailyNoteItems(data, date);
   const position = boundary ?? current.length;
   const valid = validPosition(position, current.length);
@@ -61,23 +48,33 @@ export function moveSelectedNotes(
   if (!valid) {
     return data;
   }
-  const remaining = current.filter((item) => !selected.has(item.id));
-  const insertion = current.slice(0, position).filter((item) => !selected.has(item.id)).length;
+  const before: typeof current = [];
+  const after: typeof current = [];
 
-  remaining.splice(insertion, 0, ...block);
+  current.forEach((item, index) => {
+    const moved = selected.has(item.id);
+
+    if (!moved) {
+      const side = index < position ? before : after;
+
+      side.push(item);
+    }
+  });
+  const remaining = before.concat(block, after);
   const unchanged = incoming.size === 0 && remaining.every((item, i) => item.id === current[i]?.id);
 
   if (unchanged) {
     return data;
   }
 
-  return applyGroupMove(
-    data,
-    date,
-    incoming,
-    remaining.map((item) => 'daily:' + item.id),
-    dates,
-  );
+  const orders = replaceDailyOrder(data, date, remaining);
+  const local = incoming.size === 0;
+
+  if (local) {
+    return { ...data, dailyPlanOrders: orders };
+  }
+
+  return applyGroupMove({ ...data, dailyPlanOrders: orders }, date, incoming, dates);
 }
 
 // 드롭 날짜와 삽입 경계의 유효성을 검증.
@@ -94,28 +91,20 @@ function applyGroupMove(
   data: PlannerData,
   date: string,
   incoming: ReadonlySet<string>,
-  orderedIds: string[],
-  dates: string[],
+  dates: ReadonlySet<string>,
 ): PlannerData {
-  const order = data.dailyPlanOrders.find((row) => row.date === date);
-  const itemIds = mergeNoteOrder(order?.itemIds ?? [], orderedIds);
   const removed = new Set([...incoming].map((id) => 'daily:' + id));
 
   return {
     ...data,
-    dailyPlanItems: incoming.size
-      ? data.dailyPlanItems.map((item) => (incoming.has(item.id) ? { ...item, date } : item))
-      : data.dailyPlanItems,
-    dailyPlanOrders: [
-      ...data.dailyPlanOrders
-        .filter((row) => row.date !== date)
-        .map((row) =>
-          dates.includes(row.date)
-            ? { ...row, itemIds: row.itemIds.filter((id) => !removed.has(id)) }
-            : row,
-        ),
-      { date, itemIds },
-    ],
+    dailyPlanItems: data.dailyPlanItems.map((item) =>
+      incoming.has(item.id) ? { ...item, date } : item,
+    ),
+    dailyPlanOrders: data.dailyPlanOrders.map((row) =>
+      row.date !== date && dates.has(row.date)
+        ? { ...row, itemIds: row.itemIds.filter((id) => !removed.has(id)) }
+        : row,
+    ),
   };
 }
 

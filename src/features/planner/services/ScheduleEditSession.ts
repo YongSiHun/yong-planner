@@ -44,8 +44,7 @@ export class ScheduleEditSession {
       options.initialIndex,
       options.initialSlot,
     );
-    const storedCount = options.note.length ? options.note.split(',').length : 0;
-    const inserted = initial.parts.length > storedCount;
+    const inserted = initial.inserting;
     const entries = initial.parts.map((content, index) => {
       const placeholder = inserted && index === initial.active;
       const original = index - Number(inserted && index > initial.active);
@@ -98,16 +97,16 @@ export class ScheduleEditSession {
     this.eventCount = count;
     const native = normalizeScheduleLineEndings(nativeText);
     const text = this.activeNativeText(native);
-    const error = dailyNoteLengthError(scheduleEditorValue(text));
+    const split = text.includes(',');
+    const value = scheduleEditorValue(text, split);
+    const error = dailyNoteLengthError(value);
 
     if (error) {
       return { error };
     }
-    const split = text.includes(',');
-
     if (split) {
       this.committedPrefix = native.slice(0, native.lastIndexOf(',') + 1);
-      this.split(scheduleEditorValue(text).split(','));
+      this.split(value.split(','));
 
       return { text: this.draft, split: true };
     }
@@ -128,9 +127,7 @@ export class ScheduleEditSession {
     const committed = this.commit(entries[active]!, this.draft.trim());
     const empty = committed.content.length === 0;
 
-    const replacement = [committed].filter((entry) => entry.content.length > 0);
-
-    next.splice(active, 1, ...replacement);
+    replaceActive(next, active, committed, empty);
     target -= Number(empty && target > active);
     target = Math.max(0, Math.min(target, next.length));
 
@@ -182,14 +179,29 @@ export class ScheduleEditSession {
 
   // 편집 항목을 확정하고 알람 시간의 일치 여부 반영.
   private commit(entry: EditorEntry, content: string): EditorEntry {
-    const sameTime =
+    const unchanged = entry.content === content;
+
+    if (unchanged) {
+      return entry;
+    }
+    const alarm =
+      entry.alarm &&
       parseScheduleTimePrefix(entry.content).time === parseScheduleTimePrefix(content).time;
 
-    return { ...entry, content, alarm: entry.alarm && sameTime };
+    return { ...entry, content, alarm };
   }
 
   // 새 편집 칩에 고유 키와 표시 속성 부여.
   private entry(content: string, important = false, alarm = false): EditorEntry {
     return { key: this.nextKey++, content, important, alarm };
   }
+}
+
+function replaceActive(entries: EditorEntry[], active: number, entry: EditorEntry, empty: boolean) {
+  if (empty) {
+    entries.splice(active, 1);
+
+    return;
+  }
+  entries[active] = entry;
 }

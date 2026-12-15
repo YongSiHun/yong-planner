@@ -10,7 +10,9 @@ function itemIndex(items: DailyPlanItem[]) {
   if (cached) {
     return cached;
   }
-  const index = new Map(items.map((item, position) => [item.id, { item, position }]));
+  const index = new Map<string, IndexedItem>();
+
+  items.forEach((item, position) => index.set(item.id, { item, position }));
 
   itemIndexes.set(items, index);
 
@@ -22,8 +24,15 @@ export function selectedDailyItems(
   items: DailyPlanItem[] | undefined,
   selected: ReadonlySet<string>,
 ): DailyPlanItem[] {
-  if (!items) {
+  const empty = !items || selected.size === 0;
+
+  if (empty) {
     return [];
+  }
+  const dense = selected.size * 4 >= items.length;
+
+  if (dense) {
+    return items.filter((item) => selected.has(item.id));
   }
   const index = itemIndex(items);
 

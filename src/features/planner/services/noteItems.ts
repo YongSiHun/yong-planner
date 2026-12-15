@@ -1,7 +1,7 @@
 import { timeChangeClearsAlarm } from './alarms';
 import type { DailyPlanItem, DailyPlanOrder, PlannerData } from '../types';
 import { reconcileOrder } from './order';
-import { dailyItemsForDate } from './plans';
+import { createDailyEntry, dailyItemsForDate } from './plans';
 import { orderIndex } from './planIndex';
 import { parseScheduleTimePrefix } from './time';
 import { splitNote } from './noteText';
@@ -37,14 +37,7 @@ export function dailyNoteItems(data: PlannerData, date: string): DailyPlanItem[]
 // 날짜의 개별 일정을 커스텀 순서로 정렬.
 function sortedDailyNotes(items: DailyPlanItem[], custom: string[] | undefined): DailyPlanItem[] {
   const byId = new Map(items.map((item) => [item.id, item]));
-  const entries = items.map((item) => ({
-    id: 'daily:' + item.id,
-    sourceId: item.id,
-    kind: 'daily' as const,
-    content: item.content,
-    time: item.time ?? null,
-    sortKey: item.createdAt + ':' + item.id,
-  }));
+  const entries = items.map(createDailyEntry);
 
   return reconcileOrder(entries, custom).map((entry) => byId.get(entry.sourceId)!);
 }
@@ -83,39 +76,47 @@ export function applyDailyNote(
       latest + index + 1,
     ),
   );
-  const previousOrder = data.dailyPlanOrders.find((order) => order.date === date)?.itemIds ?? [];
-  const itemIds = mergeNoteOrder(
-    previousOrder,
-    items.map((item) => 'daily:' + item.id),
-  );
 
   return {
     ...data,
     dailyPlanItems: [...data.dailyPlanItems.filter((item) => item.date !== date), ...items],
-    dailyPlanOrders: [
-      ...data.dailyPlanOrders.filter((order) => order.date !== date),
-      { date, itemIds },
-    ],
+    dailyPlanOrders: replaceDailyOrder(data, date, items),
   };
+}
+
+// 입력과 이동에서 기존 반복 일정의 상대 위치를 같은 방식으로 보존.
+export function replaceDailyOrder(
+  data: PlannerData,
+  date: string,
+  items: readonly DailyPlanItem[],
+) {
+  const previous = orderIndex(data.dailyPlanOrders).get(date)?.[0]?.itemIds ?? [];
+  const itemIds = mergeNoteOrder(
+    previous,
+    items.map((item) => 'daily:' + item.id),
+  );
+  const orders = data.dailyPlanOrders.filter((row) => row.date !== date);
+
+  orders.push({ date, itemIds });
+
+  return orders;
 }
 
 // 메모 입력 순서·반복 일정 상대 위치 유지.
 export function mergeNoteOrder(previous: string[], dailyIds: string[]): string[] {
   let index = 0;
-  const replaced = previous.flatMap((id) => {
-    const isDaily = id.startsWith('daily:');
+  const replaced: string[] = [];
 
-    if (!isDaily) {
-      return [id];
+  previous.forEach((id) => {
+    const value = id.startsWith('daily:') ? dailyIds[index++] : id;
+    const keep = value !== undefined;
+
+    if (keep) {
+      replaced.push(value);
     }
-
-    const replacement = dailyIds[index++];
-    const hasReplacement = replacement !== undefined;
-
-    return hasReplacement ? [replacement] : [];
   });
 
-  return [...replaced, ...dailyIds.slice(index)];
+  return replaced.concat(dailyIds.slice(index));
 }
 
 // 저장된 일정과 입력 결과가 같은지 비교.

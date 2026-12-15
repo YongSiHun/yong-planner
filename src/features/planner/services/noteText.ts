@@ -26,14 +26,23 @@ export function dailyNoteLengthError(text: string): string | null {
 }
 
 // 저장된 시간과 내용으로 편집할 텍스트 구성.
-export function noteEditText(note: string, times: readonly (string | null)[]): string {
-  return splitNote(note)
-    .map((content, index) => {
-      const time = times[index];
-      const hasPrefix = parseScheduleTimePrefix(content).time !== undefined;
-      const addTime = Boolean(time) && !hasPrefix;
+export function noteEditParts(note: string, times: readonly (string | null)[]): string[] {
+  const parts = splitNote(note);
+  const limit = Math.min(parts.length, times.length);
 
-      return addTime ? time + ' ' + content : content;
-    })
-    .join(NOTE_SEPARATOR);
+  for (let index = 0; index < limit; index++) {
+    const time = times[index];
+    const content = parts[index]!;
+    const needsPrefix = time && parseScheduleTimePrefix(content).time === undefined;
+
+    if (needsPrefix) {
+      parts[index] = time + ' ' + content;
+    }
+  }
+
+  return parts;
+}
+
+export function noteEditText(note: string, times: readonly (string | null)[]) {
+  return noteEditParts(note, times).join(NOTE_SEPARATOR);
 }

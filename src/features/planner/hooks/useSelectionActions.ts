@@ -1,3 +1,4 @@
+import { selectedDailyItems } from '../services/selectionProjection';
 import { addDays } from 'date-fns';
 import { dateKey, parseDate } from '../../../utils/date';
 import { showToast } from '../../../components/ui';
@@ -69,9 +70,7 @@ export function useSelectionActions(onBegin: () => void) {
     repeat: useCallback(
       (days: number[]) => {
         const { selected } = ui.getState();
-        const item = usePlanner
-          .getState()
-          .data.dailyPlanItems.find((entry) => selected.has(entry.id));
+        const item = selectedDailyItems(usePlanner.getState().data.dailyPlanItems, selected)[0];
         const unavailable = selected.size !== 1 || !item;
 
         if (unavailable) {
@@ -121,9 +120,7 @@ export function useSelectionActions(onBegin: () => void) {
     // 선택 일정의 중요 상태를 일괄 변경.
     toggleImportant: useCallback(() => {
       const selected = ui.getState().selected;
-      const items = usePlanner
-        .getState()
-        .data.dailyPlanItems.filter((item) => selected.has(item.id));
+      const items = selectedDailyItems(usePlanner.getState().data.dailyPlanItems, selected);
       const important = items.some((item) => !item.important);
 
       setDailyImportant(selected, important);

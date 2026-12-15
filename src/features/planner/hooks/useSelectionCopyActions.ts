@@ -29,12 +29,17 @@ export function useSelectionCopyActions(clear: () => void) {
   // 지정한 방식으로 대상 날짜 선택 시작.
   const openTransfer = useCallback((cutting: boolean) => {
     const selected = ui.getState().selected;
-    const hasSingleSelection = selected.size > 0;
+    const hasSelection = selected.size > 0;
 
-    if (!hasSingleSelection) {
+    if (!hasSelection) {
       return;
     }
-    ui.setState({ cutting, copyId: [...selected][0]!, copyDates: new Set(), active: false });
+    ui.setState({
+      cutting,
+      copyId: selected.values().next().value!,
+      copyDates: new Set(),
+      active: false,
+    });
   }, []);
   // 복사할 날짜 선택 열기.
   const openCopy = useCallback(() => openTransfer(false), [openTransfer]);

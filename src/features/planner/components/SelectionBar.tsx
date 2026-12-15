@@ -38,7 +38,6 @@ export function SelectionBar({
   const single = count === 1 && selectedItems.length === 1;
   const repeating = isRepeatMenu(actionGroup, single);
   const close = () => setActionGroup(null);
-  const actions = menuActions(selection, month, single, repeating);
 
   return (
     <View style={styles.container(theme)}>
@@ -75,7 +74,7 @@ export function SelectionBar({
               원래 일정에만 유지돼요.
             </Text>
           ) : null}
-          {actions.map((action) => (
+          {menuActions(selection, month, single, repeating).map((action) => (
             <Button
               key={action.title}
               title={action.title}

@@ -12,7 +12,7 @@ function findException(data: PlannerData, recurringPlanId: string, date: string)
 }
 
 // 저장된 일반 일정을 날짜 조회 항목으로 변환.
-function createDailyEntry(item: DailyPlanItem): PlanEntry {
+export function createDailyEntry(item: DailyPlanItem): PlanEntry {
   return {
     id: 'daily:' + item.id,
     sourceId: item.id,

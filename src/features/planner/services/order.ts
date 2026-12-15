@@ -40,14 +40,21 @@ export function defaultSort(entries: PlanEntry[]): PlanEntry[] {
 
 // ID 연결: 사용자 순서 유지·신규 항목 1회 순회 삽입.
 export function reconcileOrder(entries: PlanEntry[], custom?: string[]): PlanEntry[] {
-  const base = defaultSort(entries);
   const hasCustomOrder = custom !== undefined;
 
   if (!hasCustomOrder) {
-    return base;
+    return defaultSort(entries);
   }
-  const byId = new Map(base.map((entry) => [entry.id, entry]));
+  const byId = new Map<string, PlanEntry>();
+
+  entries.forEach((entry) => byId.set(entry.id, entry));
   const ids = [...new Set(custom)].filter((id) => byId.has(id));
+  const complete = ids.length === entries.length;
+
+  if (complete) {
+    return ids.map((id) => byId.get(id)!);
+  }
+  const base = defaultSort(entries);
   const next = new Map<string | null, string | null>();
 
   next.set(null, ids[0] ?? null);

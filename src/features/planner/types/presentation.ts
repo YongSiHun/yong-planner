@@ -100,6 +100,7 @@ export interface ScheduleInputProps {
 }
 
 export interface SchedulePreviewProps {
+  chips?: readonly string[];
   note: string;
   noteTimes?: readonly (string | null)[];
   noteImportant?: readonly boolean[];

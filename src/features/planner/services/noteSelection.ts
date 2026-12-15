@@ -1,3 +1,4 @@
+import { selectedDailyItems } from './selectionProjection';
 import { parseDate } from '../../../utils/date';
 import type { PlannerData } from '../types';
 import { dailyNoteItems } from './note';
@@ -28,12 +29,7 @@ export function copyNotesToDates(
   createId: () => string,
   cutting = false,
 ): PlannerData {
-  const sourceDates = [
-    ...new Set(data.dailyPlanItems.filter((item) => ids.has(item.id)).map((item) => item.date)),
-  ].sort();
-  const sources = sourceDates.flatMap((date) =>
-    dailyNoteItems(data, date).filter((item) => ids.has(item.id)),
-  );
+  const { sources } = orderedSelection(data, ids);
   const targets = [...new Set(dates)];
 
   targets.forEach(parseDate);
@@ -97,4 +93,15 @@ function removeOrderIds(order: PlannerData['dailyPlanOrders'][number], ids: Read
   const unchanged = itemIds.length === order.itemIds.length;
 
   return unchanged ? order : { ...order, itemIds };
+}
+
+// 복사와 이동에 동일한 날짜 순서 및 사용자 지정 순서를 적용.
+export function orderedSelection(data: PlannerData, ids: ReadonlySet<string>) {
+  const items = selectedDailyItems(data.dailyPlanItems, ids);
+  const dates = new Set(items.map((item) => item.date));
+  const sources = [...dates]
+    .sort()
+    .flatMap((date) => dailyNoteItems(data, date).filter((item) => ids.has(item.id)));
+
+  return { dates, sources };
 }

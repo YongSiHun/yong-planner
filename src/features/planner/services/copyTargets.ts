@@ -1,3 +1,4 @@
+import { selectedDailyItems } from './selectionProjection';
 import { createHolidayService } from '../../../services/holiday';
 import type { PlannerData } from '../types';
 import { plansForDate } from './plans';
@@ -28,9 +29,7 @@ export function hasCopyConflict(
 
 // 여러 복사 대상 날짜의 충돌을 조회할 검사기 생성.
 export function copyConflictChecker(data: PlannerData, ids: ReadonlySet<string>) {
-  const sourceKeys = new Set(
-    data.dailyPlanItems.filter((item) => ids.has(item.id)).map(copyScheduleKey),
-  );
+  const sourceKeys = new Set(selectedDailyItems(data.dailyPlanItems, ids).map(copyScheduleKey));
   const holidays = createHolidayService(data.holidayOverrides);
 
   return (date: string) =>

@@ -1,3 +1,4 @@
+import { selectedDailyItems } from '../services/selectionProjection';
 import { useCallback, useRef } from 'react';
 import { showToast } from '../../../components/ui';
 import {
@@ -59,13 +60,17 @@ export function useSelectionTimeActions(clear: () => void) {
     saveTime,
     // 선택된 일정의 시간 설정 열기.
     openTime: useCallback(
-      () => ui.setState({ timeId: [...ui.getState().selected][0] ?? null, alarmSetting: false }),
+      () =>
+        ui.setState({
+          timeId: ui.getState().selected.values().next().value ?? null,
+          alarmSetting: false,
+        }),
       [],
     ),
     // 선택된 일정의 알람 설정 열기.
     toggleAlarm: useCallback(() => {
       const selected = ui.getState().selected;
-      const items = selectedItems(selected);
+      const items = selectedDailyItems(usePlanner.getState().data.dailyPlanItems, selected);
 
       const empty = items.length === 0;
 
@@ -77,11 +82,6 @@ export function useSelectionTimeActions(clear: () => void) {
     // 시간·알람 설정 대화상자 닫기.
     closeTime: useCallback(() => ui.setState({ timeId: null, alarmSetting: false }), []),
   };
-}
-
-// ID에 해당하는 최신 일정 항목 조회.
-function selectedItems(ids = ui.getState().selected) {
-  return usePlanner.getState().data.dailyPlanItems.filter((item) => ids.has(item.id));
 }
 
 // 알람을 해제하거나 권한 확인 후 예약 상태 저장.

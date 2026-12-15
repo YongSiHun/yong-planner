@@ -85,25 +85,25 @@ test('initial editor chooses one chip or creates a slot without exposing other t
     parts: ['회의', '운동'],
     active: 1,
     text: '운동',
-    caret: 2,
+    inserting: false,
   });
   assert.deepEqual(initialScheduleEdit('회의,운동', [], undefined, 1), {
     parts: ['회의', '', '운동'],
     active: 1,
     text: '',
-    caret: 0,
+    inserting: true,
   });
   assert.deepEqual(initialScheduleEdit('회의,운동', ['13:10', null], 0), {
     parts: ['13:10 회의', '운동'],
     active: 0,
     text: '13:10 회의',
-    caret: 8,
+    inserting: false,
   });
   assert.deepEqual(initialScheduleEdit('', [], 99), {
     parts: [''],
     active: 0,
     text: '',
-    caret: 0,
+    inserting: true,
   });
 });
 

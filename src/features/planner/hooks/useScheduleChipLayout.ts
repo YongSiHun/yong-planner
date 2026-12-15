@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
-import { dropTarget, type ChipBounds } from '../services/dragGeometry';
+import { ChipBoundarySearch, type ChipBounds } from '../services/dragGeometry';
 import type { EditorEntry } from '../services/ScheduleEditSession';
 
 // 편집 칩의 경계와 빈 공간 터치를 연결.
@@ -28,19 +28,22 @@ export function useScheduleChipLayout(
   // 빈 영역이 가리키는 칩 경계에 입력 삽입.
   const handleBlankPress = useCallback(
     (event?: GestureResponderEvent) => {
-      const bounds = new Map<number, ChipBounds>();
+      if (!event) {
+        activate(entries.length, true);
 
-      entries.forEach((entry, index) => {
+        return;
+      }
+      const search = new ChipBoundarySearch(
+        event.nativeEvent.locationX,
+        event.nativeEvent.locationY,
+      );
+
+      entries.some((entry, index) => {
         const box = boxes.current.get(entry.key);
 
-        if (box) {
-          bounds.set(index, box);
-        }
+        return box !== undefined && search.visit(index, box);
       });
-      const target =
-        event && dropTarget(bounds, event.nativeEvent.locationX, event.nativeEvent.locationY);
-
-      activate(target?.boundary ?? entries.length, true);
+      activate(search.result()?.boundary ?? entries.length, true);
     },
     [entries, activate],
   );

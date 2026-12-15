@@ -18,31 +18,61 @@ export function dropTarget(
   x: number,
   y: number,
 ): ChipDropTarget | null {
-  let nearest: ChipDropTarget | null = null;
-  let verticalDistance = Infinity;
-  let horizontalDistance = Infinity;
+  const search = new ChipBoundarySearch(x, y);
 
-  bounds.forEach((box, index) => {
+  for (const [index, box] of bounds) {
+    const hit = search.visit(index, box);
+
+    if (hit) {
+      break;
+    }
+  }
+
+  return search.result();
+}
+
+// 드래그와 빈 공간 터치 모두 중간 좌표 맵 없이 보이는 칩만 검사.
+export class ChipBoundarySearch {
+  private nearest?: ChipBounds;
+  private index = 0;
+  private vertical = Infinity;
+  private horizontal = Infinity;
+
+  constructor(
+    private x: number,
+    private y: number,
+  ) {}
+
+  visit(index: number, box: ChipBounds) {
+    const { x, y } = this;
     const dx = Math.max(box.x - x, 0, x - box.x - box.width);
     const dy = Math.max(box.y - y, 0, y - box.y - box.height);
-    const isNearer = dy < verticalDistance || (dy === verticalDistance && dx < horizontalDistance);
+    const nearer = dy < this.vertical || (dy === this.vertical && dx < this.horizontal);
 
-    if (!isNearer) {
-      return;
+    if (nearer) {
+      this.vertical = dy;
+      this.horizontal = dx;
+      this.nearest = box;
+      this.index = index;
     }
-    verticalDistance = dy;
-    horizontalDistance = dx;
-    const after = x >= box.x + box.width / 2;
 
-    nearest = {
-      boundary: index + Number(after),
-      x: box.x + (after ? box.width + 3 : -3),
-      y: box.y,
-      height: box.height,
-    };
-  });
+    return dx === 0 && dy === 0;
+  }
 
-  return nearest;
+  result() {
+    return this.nearest ? boundaryAt(this.nearest, this.index, this.x) : null;
+  }
+}
+
+function boundaryAt(box: ChipBounds, index: number, x: number) {
+  const after = x >= box.x + box.width / 2;
+
+  return {
+    boundary: index + Number(after),
+    x: box.x + (after ? box.width + 3 : -3),
+    y: box.y,
+    height: box.height,
+  };
 }
 
 export type DatedDropTarget = ChipDropTarget & { date: string };

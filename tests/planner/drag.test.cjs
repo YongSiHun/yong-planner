@@ -396,3 +396,18 @@ test('a changed schedule at the source index cancels the drop', () => {
   handlers.onPanResponderRelease(touchAt(110, 15));
   assert.equal(session.markerHeight.value, 0);
 });
+
+test('a direct touch stops at the first matching chip without reading later positions', () => {
+  const layout = new Map([
+    [4, boxes.get(0)],
+    [
+      5,
+      {
+        get x() {
+          throw new Error('unnecessary layout read');
+        },
+      },
+    ],
+  ]);
+  assert.equal(dropTarget(layout, 10, 10).boundary, 4);
+});
