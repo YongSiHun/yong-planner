@@ -17,9 +17,35 @@ function configureInstalledJdk(settings, javaHome) {
   }
 }
 
-if (require.main === module && process.env.EAS_BUILD_PLATFORM === 'android') {
-  const root = dirname(require.resolve('@react-native/gradle-plugin/package.json'));
-  configureInstalledJdk(join(root, 'settings.gradle.kts'), process.env.JAVA_HOME);
+// Resolve the implementation directly when the Kotlin JVM marker is unavailable.
+function configureKotlinPlugin(settings) {
+  const source = readFileSync(settings, 'utf8');
+  if (source.includes('org.jetbrains.kotlin:kotlin-gradle-plugin:')) return;
+  const updated = source.replace(
+    /pluginManagement \{\s+repositories \{\s+mavenCentral\(\)/,
+    `pluginManagement {
+  resolutionStrategy {
+    eachPlugin {
+      if (requested.id.id == "org.jetbrains.kotlin.jvm" && requested.version != null) {
+        useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+      }
+    }
+  }
+  repositories {
+    maven("https://maven-central.storage-download.googleapis.com/maven2/") {
+      content { includeGroup("org.jetbrains.kotlin") }
+    }
+    mavenCentral()`,
+  );
+  if (updated === source) throw new Error('Unexpected React Native pluginManagement settings');
+  writeFileSync(settings, updated);
 }
 
-module.exports = { configureInstalledJdk };
+if (require.main === module && process.env.EAS_BUILD_PLATFORM === 'android') {
+  const root = dirname(require.resolve('@react-native/gradle-plugin/package.json'));
+  const settings = join(root, 'settings.gradle.kts');
+  configureInstalledJdk(settings, process.env.JAVA_HOME);
+  configureKotlinPlugin(settings);
+}
+
+module.exports = { configureInstalledJdk, configureKotlinPlugin };
