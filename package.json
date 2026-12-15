@@ -16,6 +16,7 @@
     "ipa": "eas build --platform ios --profile production --local",
     "submit-ipa": "eas submit --platform ios --profile production --path",
     "rebuild": "expo prebuild --clean",
+    "eas-build-post-install": "node scripts/use-installed-jdk.cjs",
     "prepare": "husky",
     "lint": "eslint .",
     "format": "prettier --write .",
