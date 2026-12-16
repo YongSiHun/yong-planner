@@ -35,7 +35,9 @@ test('Kotlin JVM resolves directly with the requested version and preserves repo
   configureKotlinPlugin(settings);
   const patched = readFileSync(settings, 'utf8');
   assert.ok(patched.includes('requested.id.id == "org.jetbrains.kotlin.jvm"'));
-  assert.ok(patched.includes('useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")'));
+  assert.ok(
+    patched.includes('useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")'),
+  );
   assert.ok(patched.includes('content { includeGroup("org.jetbrains.kotlin") }'));
   assert.ok(patched.endsWith(source.slice(source.indexOf('mavenCentral()'))));
   configureKotlinPlugin(settings);

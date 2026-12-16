@@ -13,26 +13,29 @@
 - App: RN · Expo · Expo Router · TS
 - Data: SQLite · Zustand · date-fns
 - Font: Pretendard 1.3.9 · SIL OFL 1.1
-- Tool: Node 26 LTS · Yarn 1.22.22 · ESLint · Prettier · Husky · GHA · EAS
+- Tool: Node ≥22.13.0 · Yarn 1.22.22 · ESLint · Prettier · Husky · GHA · EAS
 - Holiday: [date-holidays](https://github.com/commenthol/date-holidays) · commenthol 외 · ISC / CC BY 3.0
 
 ## 명령어
 
 ```sh
-yarn install                # deps 설치
-expo install --check    # SDK 호환 검사
-expo install --fix --yarn # SDK 호환 보정
-yarn start                  # dev 서버·캐시 초기화
-yarn android                # Android 실행
-yarn ios                    # iOS 실행
-yarn rebuild               # Expo 설정에서 native 재생성
-yarn apk                    # 로컬 APK 빌드
-yarn ipa                    # 로컬 IPA 빌드
-yarn submit-ipa ./app.ipa    # IPA 제출
-yarn lint                   # lint 검사
-yarn lint --fix             # lint 수정
-yarn format                 # fmt 적용
-yarn format:check           # fmt 검사
-yarn typecheck              # TS 검사
-yarn test                   # 회귀 테스트
+yarn install                    # deps 설치
+yarn expo install --check       # SDK 호환 검사
+yarn expo install --fix --yarn  # SDK 호환 보정
+
+yarn start                      # dev 서버·캐시 초기화
+yarn android                    # Android 실행
+yarn ios                        # iOS 실행 (macOS)
+yarn rebuild                    # native 삭제·재생성
+
+yarn apk                        # 로컬 APK (Linux/macOS)
+yarn ipa                        # 로컬 IPA (macOS)
+yarn submit-ipa ./app.ipa       # IPA 제출
+
+yarn lint                       # lint 검사
+yarn lint --fix                 # lint 수정
+yarn format                     # fmt 적용
+yarn format:check               # fmt 검사
+yarn typecheck                  # TS 검사
+yarn test                       # 회귀 테스트
 ```
