@@ -146,6 +146,7 @@ function EditorActions({ state }: { state: MemoState }) {
       <HeaderIconButton
         label="메모 삭제"
         icon="trash-2"
+        danger
         disabled={state.disabled}
         onPress={() => {
           Keyboard.dismiss();

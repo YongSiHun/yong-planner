@@ -11,10 +11,10 @@ export {
   finishDailyNote,
   deleteDailyNotes,
   moveDailyNote,
+  detachOccurrence,
   copyDailyNotes,
   saveDailyTimes,
   setDailyImportant,
   setDailyAlarms,
 } from './daily';
-export { saveRecurring, deleteRecurring, saveException } from './recurring';
 export { setTheme, setTimeFormat, removeHolidayOverride, saveHolidayOverride } from './settings';

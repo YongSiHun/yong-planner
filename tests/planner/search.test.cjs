@@ -63,7 +63,6 @@ test('open-ended series remain finite and preserve their period; only visible ov
   const results = searchPlans(fixture(), 'project', holidays);
   const series = results.filter((item) => item.kind === 'recurring');
   assert.equal(series.length, 1);
-  assert.equal(series[0].recurringId, 'repeat');
   assert.equal(series[0].endDate, null);
   const exceptions = results.filter((item) => item.kind === 'exception');
   assert.deepEqual(

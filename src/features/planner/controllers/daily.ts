@@ -2,7 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import { dailyNoteLengthError } from '../services/noteText';
 import { parseDate, validTime } from '../../../utils/date';
 import { timeChangeClearsAlarm, updateDailyAlarms } from '../services/alarms';
-import { applyDailyNote, finalizeDailyNote } from '../services/noteItems';
+import { applyDailyNote, dailyNoteItems, finalizeDailyNote } from '../services/noteItems';
 import { moveDailyNote as reorderDailyNote, moveSelectedNotes } from '../services/noteMove';
 import { copyNotesToDates, deleteSelectedNotes } from '../services/noteSelection';
 import { stagePlannerChange, updatePlanner } from './persistence';
@@ -110,4 +110,52 @@ export function setDailyAlarms(ids: ReadonlySet<string>, alarm: boolean, time?: 
 export function finishDailyNote(date: string): void {
   parseDate(date);
   updatePlanner((data) => finalizeDailyNote(data, date));
+}
+
+// 기존 반복 일정은 선택한 날짜만 일반 칩으로 분리한다.
+export function detachOccurrence(date: string, recurringPlanId: string): number {
+  let index = -1;
+
+  updatePlanner((data) => {
+    const plan = data.recurringPlans.find((item) => item.id === recurringPlanId);
+    const previous = data.recurringPlanExceptions.find(
+      (item) => item.recurringPlanId === recurringPlanId && item.date === date,
+    );
+    const unavailable = !plan || previous?.cancelled;
+
+    if (unavailable) {
+      return data;
+    }
+    const item = {
+      id: randomUUID(),
+      date,
+      content: previous?.title ?? plan.title,
+      time: previous?.time === undefined ? plan.time : previous.time,
+      createdAt: new Date().toISOString(),
+    };
+    const next = {
+      ...data,
+      dailyPlanItems: [...data.dailyPlanItems, item],
+      recurringPlanExceptions: [
+        ...data.recurringPlanExceptions.filter((entry) => entry !== previous),
+        { recurringPlanId, date, cancelled: true },
+      ],
+      dailyPlanOrders: data.dailyPlanOrders.map((order) =>
+        order.date === date
+          ? {
+              date,
+              itemIds: order.itemIds.map((id) =>
+                id === 'recurring:' + recurringPlanId ? 'daily:' + item.id : id,
+              ),
+            }
+          : order,
+      ),
+    };
+
+    index = dailyNoteItems(next, date).indexOf(item);
+
+    return next;
+  }, true);
+
+  return index;
 }

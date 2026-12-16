@@ -2,24 +2,23 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import {
   Keyboard,
   Pressable,
-  Text,
   View,
   type GestureResponderEvent,
   type LayoutChangeEvent,
 } from 'react-native';
 import { useNoteSelectionStore } from '../../../stores/noteSelection';
-import { Button, report, useTheme } from '../../../components/ui';
+import { report, useTheme } from '../../../components/ui';
 import { usePlannerActions } from '../hooks/usePlannerActions';
 import type { DayRowProps } from '../types/presentation';
 import { DateInfo } from './DateInfo';
 import { DayDate } from './DayDate';
 import * as styles from './DayRow.styles';
 import { DraggableSchedulePreview } from './DraggableSchedulePreview';
-import { RecurringNote } from './RecurringNote';
+import { ScheduleChip } from './ScheduleChip';
 import { ScheduleInput } from './ScheduleInput';
 import { areDayRowsEqual } from '../services/dayRowComparison';
 
-// 날짜별 일정 표시·편집·반복 예외를 배치.
+// 날짜별 일정 표시와 편집 동작을 연결.
 export const DayRow = memo(function DayRow({
   date,
   note,
@@ -39,7 +38,6 @@ export const DayRow = memo(function DayRow({
   dropLayout,
   onChipScrollLock,
   recurring,
-  exceptions,
   holidayName,
   isToday,
   isEditing,
@@ -50,7 +48,7 @@ export const DayRow = memo(function DayRow({
   onInputLayout,
 }: DayRowProps) {
   const theme = useTheme();
-  const { saveException, moveDailyNote } = usePlannerActions();
+  const { moveDailyNote, detachOccurrence } = usePlannerActions();
   // 선택된 일정을 드롭 경계로 이동.
   const handleMove = useCallback(
     (from: number, boundary: number, destination: string) => {
@@ -82,6 +80,31 @@ export const DayRow = memo(function DayRow({
     setInitialSlot(undefined);
     setInitialIndex(index);
     onEdit(date);
+  }
+
+  // 예전 반복 칩도 일반 칩과 같은 편집·선택 동작을 사용한다.
+  function openOccurrence(id: string, begin = false) {
+    try {
+      activateChip(detachOccurrence(date, id), begin);
+    } catch (error) {
+      report(error);
+    }
+  }
+
+  function activateChip(index: number, begin: boolean) {
+    const missing = index < 0;
+
+    if (missing) {
+      return;
+    }
+    const select = begin || selecting || useNoteSelectionStore.getState().active;
+
+    if (select) {
+      onSelect(date, index, begin);
+
+      return;
+    }
+    startEditing(index);
   }
 
   // 지정한 칩 경계에 새 일정 입력창 열기.
@@ -158,6 +181,7 @@ export const DayRow = memo(function DayRow({
       <View pointerEvents={bodyPointerEvents(copying)} style={styles.screenViewStyle}>
         {isEditing ? (
           <ScheduleInput
+            key={initialIndex}
             date={date}
             note={note}
             noteTimes={noteTimes}
@@ -192,28 +216,15 @@ export const DayRow = memo(function DayRow({
           />
         )}
         {recurring.map((entry) => (
-          <RecurringNote
+          <ScheduleChip
             key={entry.id}
-            entry={entry}
-            date={date}
-            onInputFocus={onInputFocus}
-            onInputLayout={onInputLayout}
+            content={entry.content}
+            time={entry.time}
+            timeFormat={timeFormat}
+            selecting={selecting}
+            onPress={() => openOccurrence(entry.sourceId)}
+            onLongPress={() => openOccurrence(entry.sourceId, true)}
           />
-        ))}
-        {exceptions.map((exception) => (
-          <View key={exception.recurringPlanId} style={styles.screenViewStyle2}>
-            <Text style={styles.screenTextStyle(theme)}>
-              {exception.cancelled ? '취소한 반복 일정' : '수정한 반복 일정'}
-            </Text>
-            <Button
-              compact
-              title="원래대로"
-              onPress={() => {
-                Keyboard.dismiss();
-                saveException(exception.recurringPlanId, date, null);
-              }}
-            />
-          </View>
         ))}
       </View>
       {infoOpen ? (

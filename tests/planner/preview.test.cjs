@@ -55,7 +55,6 @@ test('saved time flows from the day row through the preview to the visible chip'
     copying: false,
     copyTarget: false,
     recurring: [],
-    exceptions: [],
     holidayName: null,
     isToday: false,
     isEditing: false,
@@ -221,7 +220,6 @@ test('the leading gap keeps row geometry stable and respects global selection an
     noteIds: ['one'],
     selectedIds: new Set(),
     recurring: [],
-    exceptions: [],
     onEdit: (date) => edits.push(date),
     onOutsidePress: () => dismissed++,
     onCopyDate: (date) => copies.push(date),
@@ -260,4 +258,30 @@ test('leading taps follow the first chip on each wrapped line', () => {
     [12, 44, 76].map((y) => layout.leadingBoundary('day', y)),
     [0, 2, 4],
   );
+});
+
+test('legacy chips open the ordinary editor on tap and select on long press', () => {
+  const edits = [];
+  const selections = [];
+  const date = '2026-12-17';
+  const render = (isEditing) => {
+    hooks.beginRender();
+    return DayRow.type({
+      date,
+      note: '회의',
+      noteIds: ['one'],
+      selectedIds: new Set(),
+      isEditing,
+      recurring: [{ id: 'recurring:old', sourceId: 'old', content: '운동', time: null }],
+      onEdit: (value) => edits.push(value),
+      onSelect: (...args) => selections.push(args),
+    });
+  };
+  const chip = find(render(false), (node) => node.type === ScheduleChip);
+  chip.props.onPress();
+  assert.deepEqual(edits, [date]);
+  const editor = find(render(true), (node) => node.type?.name === 'ScheduleInput');
+  assert.equal(editor.props.initialIndex, 1);
+  chip.props.onLongPress();
+  assert.deepEqual(selections, [[date, 1, true]]);
 });

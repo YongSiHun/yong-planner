@@ -1,6 +1,6 @@
 import type { HolidayService } from '../../../services/holiday';
 import type { PlannerData } from '../types';
-import { dateDependencies, exceptionsForDate, plansForDate } from './plans';
+import { dateDependencies, plansForDate } from './plans';
 
 // 날짜별 일정·예외·공휴일 표시 모델 구성.
 function buildDay(data: PlannerData, date: string, holidays: HolidayService) {
@@ -14,7 +14,6 @@ function buildDay(data: PlannerData, date: string, holidays: HolidayService) {
     noteIds: daily.map((entry) => entry.sourceId),
     note: daily.map((entry) => entry.content).join(','),
     recurring: entries.filter((entry) => entry.kind === 'recurring'),
-    exceptions: exceptionsForDate(data, date),
     holidayName: holidays.getHolidayName(date),
   };
 }

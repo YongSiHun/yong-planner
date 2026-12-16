@@ -60,5 +60,5 @@ export function hasPlansForDate(
     )
   );
 }
-export { dateDependencies, exceptionsForDate, dailyItemsForDate } from './planIndex';
+export { dateDependencies, dailyItemsForDate } from './planIndex';
 export { occursOn, recurringEntry } from './recurrence';

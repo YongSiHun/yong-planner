@@ -9,6 +9,7 @@ export interface DialogRequest {
   title: string;
   message: string;
   actions: DialogAction[];
+  highlightDelete?: boolean;
   dismissOnPress?: boolean;
 }
 

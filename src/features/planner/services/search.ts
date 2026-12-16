@@ -18,7 +18,6 @@ export interface SearchResult {
   time: string | null;
   kind: 'daily' | 'recurring' | 'exception' | 'memo' | 'trash';
   memoId?: string;
-  recurringId?: string;
   endDate?: string | null;
 }
 
@@ -153,7 +152,6 @@ function recurringResult(plan: RecurringPlan): SearchResult {
     content: plan.title,
     time: plan.time,
     kind: 'recurring',
-    recurringId: plan.id,
     endDate: plan.endDate,
   };
 }

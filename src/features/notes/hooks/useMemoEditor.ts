@@ -88,12 +88,16 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
       ? '선택한 메모 1개를 휴지통으로 이동합니다. 30일 동안 복구할 수 있어요.'
       : '작성 중인 메모 1개를 삭제합니다.';
 
-    showDeleteDialog(message, () => {
-      void run(async () => {
-        await deleteEditingMemo(id);
-        resetEditor();
-      });
-    });
+    showDeleteDialog(
+      message,
+      () => {
+        void run(async () => {
+          await deleteEditingMemo(id);
+          resetEditor();
+        });
+      },
+      { highlightDelete: true },
+    );
   }
 
   // 삭제가 확정된 메모를 휴지통으로 이동.

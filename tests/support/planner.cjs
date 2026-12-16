@@ -114,7 +114,7 @@ cacheMock('../../src/features/notifications/controllers/notifications.ts', {
 });
 
 const plannerActions = {
-  saveRecurring: (plan) => state.plannerData.recurringPlans.push(plan),
+  detachOccurrence: () => 1,
   setDailyAlarms: (ids, alarm, time) => {
     state.plannerData = require('../../src/features/planner/services/alarms.ts').updateDailyAlarms(
       state.plannerData,
@@ -292,10 +292,6 @@ function buttonTitles(node) {
 
 cacheMock('../../src/features/planner/components/DraggableSchedulePreview.tsx', {
   DraggableSchedulePreview: function DraggableSchedulePreview() {},
-});
-
-cacheMock('../../src/features/planner/components/RecurringNote.tsx', {
-  RecurringNote: 'RecurringNote',
 });
 
 const { DayRow } = require('../../src/features/planner/components/DayRow.tsx');

@@ -101,40 +101,15 @@ test('changing selected times clears only alarms whose scheduled times change', 
 });
 
 test('invalid user input is rejected before planner state or persistence changes', async () => {
-  const {
-    saveHolidayOverride,
-    saveRecurring,
-    saveException,
-  } = require('../../src/features/planner/controllers/planner.ts');
+  const { saveHolidayOverride } = require('../../src/features/planner/controllers/planner.ts');
   const data = emptyData();
   usePlanner.setState({ ready: true, restoring: false, data, dirty: false });
-  const plan = {
-    id: 'validation',
-    title: '정상 일정',
-    time: '09:00',
-    startDate: '2026-11-01',
-    endDate: null,
-    weekdays: [1],
-    holidayPolicy: 'include',
-  };
   const invalid = [
     () => saveDailyNote('2026-02-30', '날짜 오류'),
     () => saveDailyNote('2026-11-12', '가'.repeat(256)),
     () => saveHolidayOverride('2026-02-30', '날짜 오류'),
     () => saveHolidayOverride('2026-11-12', ' '),
     () => saveHolidayOverride('2026-11-12', '😀'.repeat(256)),
-    () => saveRecurring({ ...plan, title: '가'.repeat(256) }),
-    () => saveRecurring({ ...plan, title: ' ' }),
-    () => saveRecurring({ ...plan, time: '24:00' }),
-    () => saveRecurring({ ...plan, weekdays: [] }),
-    () => saveRecurring({ ...plan, endDate: '2026-10-31' }),
-    () =>
-      saveException('validation', '2026-11-12', {
-        recurringPlanId: 'validation',
-        date: '2026-11-12',
-        cancelled: false,
-        title: '가'.repeat(256),
-      }),
   ];
   for (const action of invalid) {
     assert.throws(action);
@@ -142,9 +117,7 @@ test('invalid user input is rejected before planner state or persistence changes
     assert.equal(usePlanner.getState().dirty, false);
   }
   saveHolidayOverride('2028-02-29', '윤일');
-  saveRecurring(plan);
   assert.equal(usePlanner.getState().data.holidayOverrides[0].date, '2028-02-29');
-  assert.equal(usePlanner.getState().data.recurringPlans[0].id, 'validation');
   await flushPlanner();
 });
 
@@ -311,4 +284,38 @@ test('a live editor draft survives typing pauses and is read once at the action 
   await flushPlanner();
   assert.equal(reads, 1);
   assert.equal(writes.at(-1).dailyPlanItems[0].content, 'first\nsecond');
+});
+
+test('opening a legacy occurrence detaches only that day and preserves overrides', async () => {
+  const { detachOccurrence } = require('../../src/features/planner/controllers/planner.ts');
+  const data = emptyData();
+  const date = '2026-12-17';
+  data.recurringPlans.push({
+    id: 'old',
+    title: '운동',
+    time: '09:00',
+    startDate: date,
+    endDate: null,
+    weekdays: [4],
+    holidayPolicy: 'include',
+  });
+  data.recurringPlanExceptions.push({
+    recurringPlanId: 'old',
+    date,
+    cancelled: false,
+    title: '수영',
+    time: null,
+  });
+  usePlanner.setState({ ready: true, restoring: false, data, dirty: false });
+  assert.equal(detachOccurrence(date, 'old'), 0);
+  assert.equal(detachOccurrence(date, 'old'), -1);
+  const next = usePlanner.getState().data;
+  assert.equal(next.dailyPlanItems.length, 1);
+  assert.equal(next.dailyPlanItems[0].content, '수영');
+  assert.equal(next.dailyPlanItems[0].time, null);
+  assert.deepEqual(next.recurringPlanExceptions, [
+    { recurringPlanId: 'old', date, cancelled: true },
+  ]);
+  assert.deepEqual(next.recurringPlans, data.recurringPlans);
+  await flushPlanner();
 });

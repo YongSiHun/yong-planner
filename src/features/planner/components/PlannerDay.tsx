@@ -8,7 +8,7 @@ import type { DayRowProps } from '../types/presentation';
 import { DayRow } from './DayRow';
 
 type DayProps = DayRowProps;
-type ModelKeys = 'note' | 'noteIds' | 'noteTimes' | 'recurring' | 'exceptions' | 'holidayName';
+type ModelKeys = 'note' | 'noteIds' | 'noteTimes' | 'recurring' | 'holidayName';
 
 // 날짜 행에 해당 날짜의 조회 결과와 편집 명령 연결.
 export const PlannerDay = memo(function PlannerDay({

@@ -7,7 +7,7 @@ import type {
   TextInput,
   TextInputChangeEvent,
 } from 'react-native';
-import type { DailyPlanItem, PlanEntry, RecurringPlanException, TimeFormat } from './index';
+import type { DailyPlanItem, PlanEntry, TimeFormat } from './index';
 
 export type SelectionActionGroup = 'manage' | 'repeat';
 
@@ -24,7 +24,6 @@ export interface NoteSelectionModel {
   allImportant: boolean;
   hasSelectedAlarm: boolean;
   alarmSetting: boolean;
-  openRepeat(): void;
   repeat(days: number[]): void;
   toggleAlarm(): void;
   toggleImportant(): void;
@@ -75,7 +74,6 @@ export interface DayRowProps {
   dropLayout: MonthDropLayout;
   onChipScrollLock?(locked: boolean): void;
   recurring: PlanEntry[];
-  exceptions: RecurringPlanException[];
   holidayName: string | null;
   isToday: boolean;
   isEditing: boolean;

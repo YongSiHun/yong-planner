@@ -238,9 +238,11 @@ test('the selection panel shows four icon actions and keeps selection when retur
   assert.equal(renderSelection().actionGroup, 'manage');
 });
 
-test('weekly repeat keeps the original and starts after its date across a year boundary', () => {
-  const date = '2026-12-31';
+test('weekly repeat copies independent chips through the last day of the month', () => {
+  const date = '2026-12-17';
   state.plannerData = applyDailyNote(state.plannerData, date, '운동', () => 'original');
+  const [original] = state.plannerData.dailyPlanItems;
+  Object.assign(original, { time: '09:00', important: true, alarm: true });
   renderSelection().toggle(date, 0, true);
   for (const title of ['관리', '반복 설정', '매주 목요일']) {
     find(
@@ -248,43 +250,35 @@ test('weekly repeat keeps the original and starts after its date across a year b
       (node) => node.type === 'Button' && node.props.title === title,
     ).props.onPress();
   }
-  const [rule] = state.plannerData.recurringPlans;
-  assert.equal(rule.startDate, '2027-01-01');
-  assert.deepEqual(rule.weekdays, [4]);
-  assert.equal(rule.title, '운동');
-  assert.equal(state.plannerData.dailyPlanItems.length, 1);
-  assert.equal(renderSelection().active, false);
-});
-test('returning to repeat opens the existing rule without resetting its edited fields', () => {
-  const date = '2026-12-10';
-  state.plannerData = applyDailyNote(state.plannerData, date, '운동', () => 'original');
-  const rule = {
-    id: 'repeat-original',
-    startDate: '2026-12-11',
-    endDate: '2026-12-27',
-    title: '수영',
-    time: '09:00',
-    weekdays: [1, 3],
-    holidayPolicy: 'exclude',
-  };
-  state.plannerData.recurringPlans = [rule];
-  renderSelection().toggle(date, 0, true);
-  for (const title of ['관리', '반복 설정']) {
-    find(
-      renderSelectionBar(),
-      (node) => node.type === 'Button' && node.props.title === title,
-    ).props.onPress();
+  const items = state.plannerData.dailyPlanItems;
+  assert.deepEqual(
+    items.map((item) => item.date),
+    [date, '2026-12-24', '2026-12-31'],
+  );
+  assert.equal(new Set(items.map((item) => item.id)).size, 3);
+  for (const item of items) {
+    assert.deepEqual(item, {
+      ...original,
+      id: item.id,
+      date: item.date,
+      createdAt: item.createdAt,
+    });
   }
-  assert.deepEqual(state.route, { pathname: '/recurring', params: { id: rule.id } });
+  assert.deepEqual(state.plannerData.recurringPlans, []);
   assert.equal(renderSelection().active, false);
-  assert.deepEqual(state.plannerData.recurringPlans, [rule]);
 });
 
-test('a restored 200-character daily identifier can create a valid repeat rule', () => {
-  const date = '2026-12-10';
-  state.plannerData = applyDailyNote(state.plannerData, date, '수영', () => 'a'.repeat(200));
+test('repeat skips duplicate days and stops on leap day', () => {
+  const date = '2028-02-27';
+  state.plannerData = applyDailyNote(state.plannerData, date, '운동', () => 'original');
+  state.plannerData = applyDailyNote(state.plannerData, '2028-02-28', '운동', () => 'existing');
   renderSelection().toggle(date, 0, true);
-  renderSelection().repeat([1, 3]);
-  const { readRecurringPlan } = require('../../src/services/backup/recurringValidation.ts');
-  assert.equal(readRecurringPlan(state.plannerData.recurringPlans[0]).title, '수영');
+  renderSelection().repeat([1, 2, 3, 4, 5]);
+  assert.deepEqual(
+    state.plannerData.dailyPlanItems.map((item) => item.date),
+    [date, '2028-02-28', '2028-02-29'],
+  );
+  renderSelection().toggle('2028-02-29', 0, true);
+  renderSelection().repeat([0, 1, 2, 3, 4, 5, 6]);
+  assert.equal(state.plannerData.dailyPlanItems.length, 3);
 });

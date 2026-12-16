@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Button, Label, useTheme } from '../../../components/ui';
+import { Button, useTheme } from '../../../components/ui';
 import type { NoteSelectionModel } from '../types/presentation';
 import { Dialog } from '../../../components/ui/Dialog';
 import { weekday, weekdays } from '../../../utils/date';
@@ -10,7 +10,6 @@ type SelectionBarModel = Pick<
   | 'selected'
   | 'selectedItems'
   | 'repeat'
-  | 'openRepeat'
   | 'allImportant'
   | 'actionGroup'
   | 'setActionGroup'
@@ -73,12 +72,6 @@ export function SelectionBar({
       </View>
       {actionGroup ? (
         <Dialog title={dialogTitle(repeating)} showHeader={repeating} scrollable onClose={close}>
-          {repeating ? (
-            <Label>
-              {selectedItems[0]!.content} · 다음 날부터 종료일 없이 반복해요. 알람과 중요 표시는
-              원래 일정에만 유지돼요.
-            </Label>
-          ) : null}
           {menuActions(selection, month, single, repeating).map((action) => (
             <Button
               key={action.title}
@@ -128,7 +121,7 @@ function menuActions(
     : [
         { title: '시간 설정', onPress: selection.openTime },
         { title: '알람 설정', onPress: selection.toggleAlarm },
-        { title: '반복 설정', disabled: !single, onPress: selection.openRepeat },
+        { title: '반복 설정', disabled: !single, onPress: () => setActionGroup('repeat') },
         {
           title: selection.allImportant ? '중요 표시 해제' : '중요 표시',
           onPress: selection.toggleImportant,

@@ -42,14 +42,6 @@ export function areDayRowsEqual(before: DayRowProps, after: DayRowProps): boolea
     'content',
     'time',
   ]);
-  const sameExceptions = sameItems(before.exceptions, after.exceptions, [
-    'recurringPlanId',
-    'date',
-    'cancelled',
-    'title',
-    'time',
-  ]);
-
   const sameNoteIds =
     before.noteIds.length === after.noteIds.length &&
     before.noteIds.every(
@@ -60,5 +52,5 @@ export function areDayRowsEqual(before: DayRowProps, after: DayRowProps): boolea
         before.noteAlarms?.[index] === after.noteAlarms?.[index],
     );
 
-  return sameValues && sameRecurring && sameExceptions && sameNoteIds;
+  return sameValues && sameRecurring && sameNoteIds;
 }

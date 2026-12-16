@@ -12,8 +12,12 @@ export function showDialog(
 }
 
 // 삭제 확인과 확정 콜백 등록.
-export function showDeleteDialog(message: string, onConfirm: () => void): void {
-  useDialogStore.setState({ request: deleteConfirmation(message, onConfirm) });
+export function showDeleteDialog(
+  message: string,
+  onConfirm: () => void,
+  options: { highlightDelete?: boolean } = {},
+): void {
+  useDialogStore.setState({ request: { ...deleteConfirmation(message, onConfirm), ...options } });
 }
 
 // 오류 메시지를 공통 대화상자에 표시.

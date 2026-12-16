@@ -60,12 +60,16 @@ export function useMemoSelection(
       : '선택한 메모 ' + ids.size + '개를 휴지통으로 이동합니다. 30일 동안 복구할 수 있어요.';
     const remove = trashOpen ? permanentlyDeleteMemos : deleteMemos;
 
-    showDeleteDialog(message, () => {
-      void run(async () => {
-        await remove(ids);
-        clearSelection();
-      });
-    });
+    showDeleteDialog(
+      message,
+      () => {
+        void run(async () => {
+          await remove(ids);
+          clearSelection();
+        });
+      },
+      { highlightDelete: true },
+    );
   }
 
   return { selecting, selected, toggleSelection, cancelSelection, clearSelection, requestDelete };

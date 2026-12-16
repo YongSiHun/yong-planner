@@ -82,15 +82,14 @@ test('dedicated search screen renders a scrolling section list and search field 
   assert.equal(routes[0].route.params.searchDate, '2020-01-04');
 });
 
-test('recurring search results open the matching recurring editor', () => {
+test('recurring search results open the planner date', () => {
   const list = find(Screen(), (node) => node.type === 'SectionList');
   const row = list.props.renderItem({
-    item: { ...daily, kind: 'recurring', recurringId: 'repeat', endDate: null },
+    item: { ...daily, kind: 'recurring', endDate: null },
   });
   row.type(row.props).props.onPress();
-  assert.deepEqual(routes, [
-    { method: 'push', route: { pathname: '/recurring', params: { id: 'repeat' } } },
-  ]);
+  assert.equal(routes[0].method, 'dismissTo');
+  assert.equal(routes[0].route.params.searchDate, daily.date);
 });
 
 test('returning from search navigates once per selection and rejects invalid dates', () => {

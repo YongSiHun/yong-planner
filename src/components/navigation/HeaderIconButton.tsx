@@ -9,11 +9,13 @@ import * as styles from './AppHeader.styles';
 export function HeaderIconButton({
   label,
   icon,
+  danger = false,
   disabled = false,
   onPress,
 }: {
   label: string;
   icon: ComponentProps<typeof Feather>['name'];
+  danger?: boolean;
   disabled?: boolean;
   onPress(): void;
 }) {
@@ -28,7 +30,7 @@ export function HeaderIconButton({
       onPress={onPress}
       style={styles.iconButton(theme, disabled)}
     >
-      <Feather name={icon} size={design.icon.header} color={theme.accent} />
+      <Feather name={icon} size={design.icon.header} color={danger ? theme.red : theme.accent} />
     </Pressable>
   );
 }

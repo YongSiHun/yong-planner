@@ -97,3 +97,20 @@ test('cancel and backdrop dismiss preserve data; confirmation closes before runn
   confirmed.props.footer.props.children[1].props.onPress();
   assert.equal(deleted, 1);
 });
+
+test('highlighted memo deletion keeps cancel and inputs in the signature color', () => {
+  const { input, placeholderColor } = require('../../src/components/ui/Input.styles.ts');
+  showDeleteDialog('Memo', () => {}, { highlightDelete: true });
+  const actions = expand(DialogHost()).props.footer.props.children;
+  for (const theme of [light, dark]) {
+    const colors = actions.map(
+      ({ props }) =>
+        buttonLabel(undefined, props.danger, theme, 15, false, true, true, props.dialogDanger)
+          .color,
+    );
+    assert.deepEqual(colors, [theme.accent, theme.red]);
+    const field = input(theme, false, 44, undefined, { color: theme.text }, true);
+    assert.equal(Object.assign({}, ...field).color, theme.accent);
+    assert.equal(placeholderColor(theme, true), theme.accent);
+  }
+});

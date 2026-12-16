@@ -1,7 +1,6 @@
-import { router } from 'expo-router';
 import { selectedDailyItems } from '../services/selectionProjection';
-import { addDays } from 'date-fns';
-import { dateKey, parseDate } from '../../../utils/date';
+import { monthDates, weekday } from '../../../utils/date';
+import { copyConflictChecker } from '../services/copyTargets';
 import { showToast } from '../../../components/ui';
 import { useCallback } from 'react';
 import { emptySelection, useNoteSelectionStore as ui } from '../../../stores/noteSelection';
@@ -18,26 +17,9 @@ function setActionGroup(group: SelectionActionGroup | null) {
   ui.setState({ actionGroup: group });
 }
 
-// 백업에서 허용하는 최대 길이의 ID도 반복 규칙으로 저장 가능하게 유지.
-function repeatSource() {
-  const { selected } = ui.getState();
-  const data = usePlanner.getState().data;
-  const item = selectedDailyItems(data.dailyPlanItems, selected)[0];
-  const unavailable = selected.size !== 1 || !item;
-
-  if (unavailable) {
-    return null;
-  }
-  const prefixed = 'repeat-' + item.id;
-  const id = prefixed.length <= 200 ? prefixed : item.id;
-  const existing = data.recurringPlans.some((plan) => plan.id === id);
-
-  return { item, id, existing };
-}
-
 // 선택된 일정의 시간·이동·삭제 명령 구성.
 export function useSelectionActions(onBegin: () => void) {
-  const { saveRecurring, deleteDailyNotes, setDailyImportant, commitPlannerChanges } =
+  const { copyDailyNotes, deleteDailyNotes, setDailyImportant, commitPlannerChanges } =
     usePlannerActions();
   // 일정 선택과 하위 동작 상태 초기화.
   const clear = useCallback(() => ui.setState(emptySelection()), []);
@@ -84,51 +66,39 @@ export function useSelectionActions(onBegin: () => void) {
 
   return {
     ...copy,
-    // 기존 규칙의 종료일, 예외, 제목을 새 기본값으로 덮어쓰지 않는다.
-    openRepeat: useCallback(() => {
-      const source = repeatSource();
-
-      if (!source) {
-        return;
-      }
-      const { existing, id } = source;
-
-      if (existing) {
-        clear();
-        router.push({ pathname: '/recurring', params: { id } });
-
-        return;
-      }
-      setActionGroup('repeat');
-    }, [clear]),
-    // 첫날의 알람과 중요 표시를 보존하고 이후 일정만 반복.
+    // 원본 이후 같은 달의 해당 요일에 일반 일정을 복사한다.
     repeat: useCallback(
       (days: number[]) => {
-        const source = repeatSource();
-        const unavailable = !source || source.existing;
+        const { selected } = ui.getState();
+        const { data } = usePlanner.getState();
+        const item = selectedDailyItems(data.dailyPlanItems, selected)[0];
+
+        const unavailable = selected.size !== 1 || !item;
 
         if (unavailable) {
           return;
         }
-        const { id, item } = source;
+        const conflict = copyConflictChecker(data, selected);
+        const dates = monthDates(item.date).filter(
+          (date) => date > item.date && days.includes(weekday(date)) && !conflict(date),
+        );
 
+        const empty = dates.length === 0;
+
+        if (empty) {
+          showToast('이 달에 복사할 날짜가 없어요.');
+
+          return;
+        }
         try {
-          saveRecurring({
-            id,
-            title: item.content,
-            time: item.time ?? null,
-            startDate: dateKey(addDays(parseDate(item.date), 1)),
-            endDate: null,
-            weekdays: days,
-            holidayPolicy: 'include',
-          });
+          copyDailyNotes(selected, dates);
           clear();
-          showToast('반복 일정을 저장했어요.');
+          showToast('일정 ' + dates.length + '개를 복사했어요.');
         } catch (error) {
           showToast(String(error));
         }
       },
-      [clear, saveRecurring],
+      [clear, copyDailyNotes],
     ),
     ...time,
     clear,
