@@ -68,7 +68,7 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs='-Xmx6g -XX:MaxMetaspaceSize=1g'"
         run: |
           export BUILD=$((100 + GITHUB_RUN_NUMBER))
-          VERSION=$(npx expo config --json | jq -r '.version')
+          VERSION=$(node -p "require('./app.config.js')({ config: {} }).version")
           PREFIX="yong-planner-${VERSION}-${BUILD}-${ENVIRONMENT}"
           echo "ARTIFACT_NAME=${PREFIX}-and" >> "$GITHUB_ENV"
           mkdir -p artifacts
