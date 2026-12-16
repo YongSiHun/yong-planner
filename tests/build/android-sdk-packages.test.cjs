@@ -1,67 +1,90 @@
 const { assert, test } = require('../support/test.cjs');
 const { readFileSync } = require('node:fs');
 const { dirname, join } = require('node:path');
-const { resolvePackages } = require('../../scripts/android-sdk-packages.cjs');
-const catalog = (sdk, tools) =>
-  `[versions]\ncompileSdk = "${sdk}"\nbuildTools = "${tools}"\n[libraries]\n`;
-const listing = (...packages) => packages.map((name) => `  ${name} | 1 | SDK package`).join('\n');
-test('supports API 36 packages and the API 37 minor-version package name', () => {
-  for (const [sdk, platform] of [
-    ['36', '36'],
-    ['37', '37.0'],
-    ['37.1', '37.1'],
-  ]) {
-    assert.deepEqual(
-      resolvePackages(
-        catalog(sdk, '37.0.0'),
-        listing(`platforms;android-${platform}`, 'build-tools;37.0.0'),
-      ),
-      [`platforms;android-${platform}`, 'build-tools;37.0.0'],
-    );
-  }
-});
-test('uses the installed React Native catalog', () => {
+const { ensurePackages } = require('../../scripts/android-sdk-packages.cjs');
+const catalog = (sdk) => `[versions]\ncompileSdk = "${sdk}"\nbuildTools = "37.0.0"\n[libraries]\n`;
+const platform = (v) => join('sdk', 'platforms', 'android-' + v, 'android.jar');
+const tools = join('sdk', 'build-tools', '37.0.0', 'aapt2');
+
+test('uses the runner SDK without calling the CLI', () => {
   const source = readFileSync(
     join(dirname(require.resolve('react-native/package.json')), 'gradle/libs.versions.toml'),
     'utf8',
   );
-  const sdk = source.match(/^compileSdk = "([0-9.]+)"/m)[1];
-  const tools = source.match(/^buildTools = "([0-9.]+)"/m)[1];
-  const platform = `platforms;android-${sdk}`;
-  assert.deepEqual(resolvePackages(source, listing(platform, `build-tools;${tools}`)), [
-    platform,
-    `build-tools;${tools}`,
-  ]);
+  ensurePackages(source, 'sdk', (p) => [platform('37.0'), tools].includes(p), assert.fail);
 });
-test('does not silently downgrade the framework SDK or select a preview', () => {
+test('installs exact missing platforms and verifies files', () => {
+  for (const [sdk, version] of [
+    ['36', '36'],
+    ['37', '37.0'],
+    ['37.1', '37.1'],
+  ]) {
+    const files = new Set([tools]);
+    const calls = [];
+    ensurePackages(
+      catalog(sdk),
+      'sdk',
+      (p) => files.has(p),
+      (name) => {
+        calls.push(name);
+        files.add(platform(version));
+      },
+    );
+    assert.deepEqual(calls, ['platforms;android-' + version]);
+  }
+});
+test('accepts the integer alias and installs missing build tools', () => {
+  const files = new Set([platform('37')]);
+  ensurePackages(
+    catalog('37'),
+    'sdk',
+    (p) => files.has(p),
+    (name) => {
+      assert.equal(name, 'build-tools;37.0.0');
+      files.add(tools);
+    },
+  );
+});
+test('tries the alternate package path if the first is unavailable', () => {
+  const files = new Set([tools]);
+  const calls = [];
+  ensurePackages(
+    catalog('37'),
+    'sdk',
+    (p) => files.has(p),
+    (name) => {
+      calls.push(name);
+      if (name.endsWith('.0')) throw Error('not found');
+      files.add(platform('37'));
+    },
+  );
+  assert.deepEqual(calls, ['platforms;android-37.0', 'platforms;android-37']);
+});
+test('rejects older platforms, previews and incomplete installs', () => {
   assert.throws(
     () =>
-      resolvePackages(
-        catalog('37', '37.0.0'),
-        listing('platforms;android-36', 'platforms;android-37.0-ext1', 'build-tools;37.0.0'),
+      ensurePackages(
+        catalog('37'),
+        'sdk',
+        (p) => [platform('36'), platform('37.2-beta1')].includes(p),
+        () => {},
       ),
-    /No stable Android platform for compileSdk 37/,
+    /Missing android.jar/,
   );
   assert.throws(
     () =>
-      resolvePackages(
-        catalog('37', '37.0.0'),
-        listing('platforms;android-37.0', 'build-tools;37.0.0-rc1'),
+      ensurePackages(
+        catalog('37'),
+        'sdk',
+        (p) => p === platform('37'),
+        () => {},
       ),
-    /package unavailable/,
+    /Missing aapt2/,
   );
 });
 test('fails explicitly if the framework catalog format changes', () => {
   assert.throws(
-    () => resolvePackages('[versions]\n[libraries]\ncompileSdk = "37"', ''),
+    () => ensurePackages('[versions]\n[libraries]\ncompileSdk = "37"', 'sdk'),
     /Missing compileSdk/,
   );
-});
-
-test('reads whitespace-separated and versioned Android CLI package paths', () => {
-  const list = 'platforms;android-37.0@2   installed\nbuild-tools;37.0.0   available';
-  assert.deepEqual(resolvePackages(catalog('37', '37.0.0'), list), [
-    'platforms;android-37.0',
-    'build-tools;37.0.0',
-  ]);
 });

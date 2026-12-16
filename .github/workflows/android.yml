@@ -61,10 +61,7 @@ jobs:
         run: |
           npm install -g yarn@1.22.22 eas-cli@27.2.0
           yarn install --frozen-lockfile
-          android sdk list --all > "$RUNNER_TEMP/android-sdk-list.txt"
-          node scripts/android-sdk-packages.cjs < "$RUNNER_TEMP/android-sdk-list.txt" > "$RUNNER_TEMP/android-sdk-packages.txt"
-          mapfile -t packages < "$RUNNER_TEMP/android-sdk-packages.txt"
-          android sdk install "${packages[@]}"
+          node scripts/android-sdk-packages.cjs
 
       - name: Log checkout and installed package versions
         run: |
