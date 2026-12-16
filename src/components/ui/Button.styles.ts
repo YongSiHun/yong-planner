@@ -41,6 +41,7 @@ export function buttonLabel(
 
   return {
     color: textColor ?? (danger ? theme.red : theme.accent),
+    textAlign: 'center',
     fontSize,
     lineHeight: lineHeightForSize(fontSize),
     fontFamily: selected || bold ? design.font.bold : design.font.medium,

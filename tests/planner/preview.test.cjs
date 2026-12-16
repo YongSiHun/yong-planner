@@ -246,3 +246,18 @@ test('the leading gap keeps row geometry stable and respects global selection an
   const editor = find(render({ isEditing: true }), (node) => node.type?.name === 'ScheduleInput');
   assert.equal(editor.props.initialSlot, 0);
 });
+test('leading taps follow the first chip on each wrapped line', () => {
+  const { MonthDropLayout } = require('../../src/features/planner/services/dragGeometry.ts');
+  const layout = new MonthDropLayout(new Map());
+  const boxes = new Map(
+    [0, 1, 2, 3, 4].map((i) => [
+      i,
+      { x: (i % 2) * 60, y: Math.floor(i / 2) * 32, width: 54, height: 28 },
+    ]),
+  );
+  layout.register('day', boxes, 5);
+  assert.deepEqual(
+    [12, 44, 76].map((y) => layout.leadingBoundary('day', y)),
+    [0, 2, 4],
+  );
+});

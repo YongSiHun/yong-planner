@@ -92,6 +92,12 @@ export class MonthDropLayout {
     };
   }
 
+  leadingBoundary(date: string, y: number) {
+    const chips = this.chips.get(date);
+
+    return chips ? (dropTarget(chips.boxes, -1, y)?.boundary ?? 0) : 0;
+  }
+
   // 입력 좌표가 속한 날짜와 삽입 경계를 계산.
   resolve(source: string, x: number, y: number, rowPadding: number) {
     const origin = this.rows.get(source);

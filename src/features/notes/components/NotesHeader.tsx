@@ -120,7 +120,7 @@ function HeaderActions({ state }: { state: MemoState }) {
   );
 }
 
-// 편집 상태의 저장과 더보기 버튼 표시.
+// 편집 상태의 저장과 삭제 버튼 표시.
 function EditorActions({ state }: { state: MemoState }) {
   const trashed = state.editing?.deletedAt !== undefined;
 
@@ -144,12 +144,12 @@ function EditorActions({ state }: { state: MemoState }) {
         onPress={() => void state.save()}
       />
       <HeaderIconButton
-        label="메모 메뉴"
-        icon="more-vertical"
+        label="메모 삭제"
+        icon="trash-2"
         disabled={state.disabled}
         onPress={() => {
           Keyboard.dismiss();
-          state.openEditorMenu();
+          state.requestEditorDelete();
         }}
       />
     </>

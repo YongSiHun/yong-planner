@@ -207,7 +207,7 @@ test('selecting a chip only changes colors and never adds a checkmark or changes
   assert.ok(selectedBorder);
 });
 
-test('the selection panel shows management and delete and keeps selection when returning from a group', () => {
+test('the selection panel shows four icon actions and keeps selection when returning from a group', () => {
   let id = 0;
   const date = '2026-11-08';
   state.plannerData = applyDailyNote(state.plannerData, date, '회의,운동', () => String(++id));
@@ -215,7 +215,11 @@ test('the selection panel shows management and delete and keeps selection when r
   const findButton = (tree, title) =>
     find(tree, (node) => node.type === 'Button' && node.props.title === title);
   const root = renderSelectionBar();
-  assert.deepEqual(buttonTitles(root), ['관리', '삭제']);
+  assert.deepEqual(buttonTitles(root), ['복사', '잘라내기', '관리', '삭제']);
+  assert.deepEqual(
+    buttonTitles(root).map((title) => findButton(root, title).props.icon),
+    ['copy', 'scissors', 'sliders', 'trash-2'],
+  );
   findButton(root, '관리').props.onPress();
   const more = renderSelectionBar();
   assert.equal(findButton(more, '반복 설정').props.disabled, false);
@@ -224,7 +228,7 @@ test('the selection panel shows management and delete and keeps selection when r
   findButton(renderSelectionBar(), '관리').props.onPress();
   findButton(renderSelectionBar(), '이 달 전체 선택').props.onPress();
   assert.equal(renderSelection().selected.size, 2);
-  assert.deepEqual(buttonTitles(renderSelectionBar()), ['관리', '삭제']);
+  assert.deepEqual(buttonTitles(renderSelectionBar()), ['복사', '잘라내기', '관리', '삭제']);
 
   findButton(renderSelectionBar(), '관리').props.onPress();
   const disabled = findButton(renderSelectionBar(), '반복 설정');

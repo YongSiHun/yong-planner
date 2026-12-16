@@ -66,7 +66,7 @@ function MemoSelectionActions({ state }: { state: MemoListModel }) {
   }
 
   return (
-    <View style={styles.selectionBar(theme)}>
+    <View style={styles.selectionBar(theme, state.trashOpen)}>
       {state.trashOpen ? (
         <MemoSelectionButton restore label="선택한 메모 복구" state={state} disabled={disabled} />
       ) : null}

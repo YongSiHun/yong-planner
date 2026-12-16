@@ -1,5 +1,12 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { Keyboard, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
+import {
+  Keyboard,
+  Pressable,
+  Text,
+  View,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { useNoteSelectionStore } from '../../../stores/noteSelection';
 import { Button, report, useTheme } from '../../../components/ui';
 import { usePlannerActions } from '../hooks/usePlannerActions';
@@ -96,7 +103,7 @@ export const DayRow = memo(function DayRow({
   }
 
   // 선택되지 않은 행은 선택 모드 전환 때 다시 렌더되지 않을 수 있다.
-  function handleLeadingPress() {
+  function handleLeadingPress(event?: GestureResponderEvent) {
     const busy = copying || selecting || isEditing || useNoteSelectionStore.getState().active;
 
     if (busy) {
@@ -104,7 +111,9 @@ export const DayRow = memo(function DayRow({
 
       return;
     }
-    startInsertion(0);
+    const y = (event?.nativeEvent.locationY ?? 0) - styles.screenViewStyle.paddingVertical;
+
+    startInsertion(dropLayout?.leadingBoundary(date, y) ?? 0);
   }
 
   // 입력이 끝난 날짜의 편집 내용 저장.

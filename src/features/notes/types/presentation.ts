@@ -23,14 +23,11 @@ export interface MemoEditorModel extends MemoAccess, MemoHistoryControls {
   validationError: string | null;
   lengthError: string | null;
   limitNotice: string | null;
-  editorMenuOpen: boolean;
   open(memo: Memo | null): void;
   closeEditor(): void;
   save(): Promise<void>;
   setTitle(value: string): void;
   setContent(value: string): void;
-  openEditorMenu(): void;
-  closeEditorMenu(): void;
   requestEditorDelete(): void;
 }
 export interface MemoSelectionModel extends MemoAccess {

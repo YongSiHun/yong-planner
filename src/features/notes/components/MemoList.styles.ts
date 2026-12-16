@@ -27,9 +27,10 @@ export const listFooter = { flexGrow: 1 } as const;
 export const blankSpace = { flex: 1, minHeight: design.touchTarget } as const;
 
 // 하단의 선택 동작 배치 설정.
-export function selectionBar(theme: Theme) {
+export function selectionBar(theme: Theme, trashOpen: boolean) {
   return {
     flexDirection: 'row',
+    justifyContent: trashOpen ? 'space-between' : 'flex-end',
     backgroundColor: theme.bg,
     borderTopWidth: 1,
     borderTopColor: theme.line,
@@ -42,7 +43,7 @@ export function selectionBar(theme: Theme) {
 // 삭제 동작에 위험 색상 적용.
 export function deleteAction(disabled: boolean) {
   return {
-    flex: 1,
+    paddingHorizontal: design.space.md,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -55,7 +56,7 @@ export function deleteAction(disabled: boolean) {
 
 // 선택 개수 글자 스타일 설정.
 export function selectionLabel(color: string) {
-  return { color, fontFamily: design.font.medium } as const;
+  return { color, fontFamily: design.font.bold } as const;
 }
 
 // 메모 추가 버튼의 위치와 배경 설정.

@@ -103,7 +103,8 @@ test('unsaved editor changes require discard; failed saves retain the draft', as
   assert.equal(render().editing, null);
   assert.equal(render().content, '작성 중');
   fail = true;
-  await render().save();
+  dialog.actions.find((action) => action.text === '저장').onPress();
+  await new Promise(setImmediate);
   assert.equal(render().editing, null);
   assert.equal(render().content, '작성 중');
   dialog.actions.find((action) => action.style === 'destructive').onPress();
@@ -118,12 +119,9 @@ test('restoring data disables editor and selection mutations', () => {
   assert.equal(render().selecting, false);
 });
 
-test('editor menu deletes only the open saved memo after confirmation', async () => {
+test('editor deletes only the open saved memo after confirmation', async () => {
   render().open(store.data.memos[0]);
-  render().openEditorMenu();
-  assert.equal(render().editorMenuOpen, true);
   render().requestEditorDelete();
-  assert.equal(render().editorMenuOpen, false);
   assert.equal(deleted, undefined);
   await confirmDelete();
   assert.deepEqual(deleted, ['a']);

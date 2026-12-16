@@ -1,9 +1,13 @@
+import Feather from '@expo/vector-icons/Feather';
+import type { ComponentProps } from 'react';
+import { design } from './tokens';
 import { Pressable, Text, type ViewStyle } from 'react-native';
 import { useTheme } from './theme';
 import * as styles from './Button.styles';
 
 interface ButtonProps {
   title: string;
+  icon?: ComponentProps<typeof Feather>['name'];
   onPress(): void;
   disabled?: boolean;
   onDisabledPress?(): void;
@@ -20,6 +24,7 @@ interface ButtonProps {
 // 접근성 상태와 누르기 동작을 버튼에 연결.
 export function Button({
   title,
+  icon,
   onPress,
   disabled = false,
   onDisabledPress,
@@ -29,10 +34,11 @@ export function Button({
   accessibilityLabel,
   style,
   compact = false,
-  bold = false,
+  bold = true,
   labelSize,
 }: ButtonProps) {
   const theme = useTheme();
+  const labelStyle = styles.buttonLabel(textColor, danger, theme, labelSize, selected, bold);
 
   return (
     <Pressable
@@ -43,9 +49,11 @@ export function Button({
       onPress={disabled ? onDisabledPress : onPress}
       style={styles.button(compact, selected, theme, disabled, style)}
     >
-      <Text style={styles.buttonLabel(textColor, danger, theme, labelSize, selected, bold)}>
-        {title}
-      </Text>
+      {icon ? (
+        <Feather name={icon} size={design.icon.header} color={labelStyle.color} />
+      ) : (
+        <Text style={labelStyle}>{title}</Text>
+      )}
     </Pressable>
   );
 }

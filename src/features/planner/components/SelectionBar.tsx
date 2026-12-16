@@ -1,6 +1,5 @@
-import { Text, View } from 'react-native';
-import { HeaderIconButton } from '../../../components/navigation/HeaderIconButton';
-import { Button, design, useTheme } from '../../../components/ui';
+import { View } from 'react-native';
+import { Button, Label, useTheme } from '../../../components/ui';
 import type { NoteSelectionModel } from '../types/presentation';
 import { Dialog } from '../../../components/ui/Dialog';
 import { weekday, weekdays } from '../../../utils/date';
@@ -15,7 +14,6 @@ type SelectionBarModel = Pick<
   | 'allImportant'
   | 'actionGroup'
   | 'setActionGroup'
-  | 'clear'
   | 'selectAll'
   | 'toggleImportant'
   | 'openTime'
@@ -42,38 +40,44 @@ export function SelectionBar({
 
   return (
     <View style={styles.container(theme)}>
-      <View style={styles.heading}>
-        <Text accessibilityLiveRegion="polite" style={styles.count(theme)}>
-          {count}개 선택
-        </Text>
-        <HeaderIconButton label="선택 해제" icon="x" onPress={selection.clear} />
-      </View>
       <View style={styles.actions}>
         <Button
-          title="관리"
-          compact
-          labelSize={design.type.body}
+          title="복사"
+          icon="copy"
           disabled={!count}
-          style={styles.action(theme)}
+          style={styles.action}
+          onPress={selection.openCopy}
+        />
+        <Button
+          title="잘라내기"
+          icon="scissors"
+          disabled={!count}
+          style={styles.action}
+          onPress={selection.openCut}
+        />
+        <Button
+          title="관리"
+          icon="sliders"
+          disabled={!count}
+          style={styles.action}
           onPress={() => setActionGroup('manage')}
         />
         <Button
           title="삭제"
-          compact
+          icon="trash-2"
           danger
-          labelSize={design.type.body}
           disabled={!count}
-          style={styles.action(theme)}
+          style={styles.action}
           onPress={selection.requestDelete}
         />
       </View>
       {actionGroup ? (
         <Dialog title={dialogTitle(repeating)} scrollable onClose={close}>
           {repeating ? (
-            <Text style={styles.notice(theme)}>
+            <Label>
               {selectedItems[0]!.content} · 다음 날부터 종료일 없이 반복해요. 알람과 중요 표시는
               원래 일정에만 유지돼요.
-            </Text>
+            </Label>
           ) : null}
           {menuActions(selection, month, single, repeating).map((action) => (
             <Button
@@ -125,8 +129,6 @@ function menuActions(
         { title: '시간 설정', onPress: selection.openTime },
         { title: '알람 설정', onPress: selection.toggleAlarm },
         { title: '반복 설정', disabled: !single, onPress: selection.openRepeat },
-        { title: '복사', onPress: selection.openCopy },
-        { title: '이동', onPress: selection.openCut },
         {
           title: selection.allImportant ? '중요 표시 해제' : '중요 표시',
           onPress: selection.toggleImportant,

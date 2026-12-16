@@ -58,11 +58,20 @@ export const dialogHeadingViewStyle = {
   gap: design.space.sm,
 } as const;
 
+const headingInset = {
+  paddingLeft: design.touchTarget + design.space.sm - design.space.lg,
+} as const;
+
+export function headingRow(showClose: boolean) {
+  return [dialogHeadingViewStyle, showClose && headingInset];
+}
+
 export const dialogHeadingContent = { flex: 1, minWidth: 0, gap: design.space.xs } as const;
 
 // 제목 스타일 설정.
 export function dialogHeadingLabelStyle(size: number = design.type.title) {
   return {
+    textAlign: 'center',
     fontSize: size,
     lineHeight: design.lineHeights.title + size - design.type.title,
     fontFamily: design.font.bold,

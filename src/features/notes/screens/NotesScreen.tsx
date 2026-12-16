@@ -9,7 +9,6 @@ import { Label, useTheme } from '../../../components/ui';
 import { NotesHeader } from '../components/NotesHeader';
 import { MemoEditor } from '../components/MemoEditor';
 import { MemoList } from '../components/MemoList';
-import { MemoEditorMenu } from '../components/MemoEditorMenu';
 import { MemoListMenu } from '../components/MemoListMenu';
 import { useMemoState } from '../hooks/useMemoState';
 import { useMemoBack } from '../hooks/useMemoBack';
@@ -33,7 +32,6 @@ export default function NotesScreen() {
       <View style={layout.page}>
         <NotesNavigation state={state} />
         <NotesHeader state={state} onTitleSubmit={() => editorRef.current?.focusBody()} />
-        <MemoEditorMenu state={state} />
         <MemoListMenu state={state} />
         {state.trashOpen && !editorOpen ? (
           <Label muted style={styles.notice}>

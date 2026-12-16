@@ -4,6 +4,6 @@ export const items = { gap: design.space.xs } as const;
 
 export const item = {
   minHeight: design.controlHeight,
-  alignItems: 'flex-start',
+  alignItems: 'center',
   paddingHorizontal: design.space.sm,
 } as const;

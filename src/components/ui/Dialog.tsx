@@ -7,7 +7,7 @@ import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { InputFocusContext } from './InputFocusContext';
 import * as styles from './Dialog.styles';
 import { ToastHost } from './ToastHost';
-import { Label } from './Label';
+import { DialogTextContext, Label } from './Label';
 import { useTheme } from './theme';
 
 // 대화상자 오버레이와 닫기 동작 구성.
@@ -75,19 +75,21 @@ export function Dialog({
                 keyboardVisible,
               )}
             >
-              <DialogHeading
-                title={title}
-                notice={headerNotice}
-                titleSize={titleSize}
-                visible={showHeader}
-                showClose={!dismissOnPress}
-                compact={compactHeader}
-                onClose={onClose}
-              />
-              <DialogBody scrollable={scrollable} showsScrollIndicator={showsScrollIndicator}>
-                {children}
-              </DialogBody>
-              {footer ? <View style={styles.dialogFooter}>{footer}</View> : null}
+              <DialogTextContext.Provider value={true}>
+                <DialogHeading
+                  title={title}
+                  notice={headerNotice}
+                  titleSize={titleSize}
+                  visible={showHeader}
+                  showClose={!dismissOnPress}
+                  compact={compactHeader}
+                  onClose={onClose}
+                />
+                <DialogBody scrollable={scrollable} showsScrollIndicator={showsScrollIndicator}>
+                  {children}
+                </DialogBody>
+                {footer ? <View style={styles.dialogFooter}>{footer}</View> : null}
+              </DialogTextContext.Provider>
             </Surface>
             <ToastHost />
           </SafeAreaView>
@@ -122,7 +124,7 @@ function DialogHeading({
   }
 
   return (
-    <View style={styles.dialogHeadingViewStyle}>
+    <View style={styles.headingRow(showClose)}>
       <View style={styles.dialogHeadingContent}>
         <Label style={styles.dialogHeadingLabelStyle(titleSize)}>{title}</Label>
         {notice}

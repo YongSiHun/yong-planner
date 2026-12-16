@@ -15,7 +15,6 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
   const [editing, setEditing] = useState<Memo | null | undefined>();
   const { reset, ...history } = useMemoHistory();
   const { title, content } = history;
-  const [editorMenuOpen, setEditorMenuOpen] = useState(false);
 
   // 선택한 메모나 새 메모를 편집에 로드.
   function open(memo: Memo | null) {
@@ -33,7 +32,6 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
   function resetEditor() {
     setEditing(undefined);
     reset({ title: '', body: '' });
-    setEditorMenuOpen(false);
   }
 
   // 메모 편집을 닫고 입력 상태 정리.
@@ -58,9 +56,9 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
 
       return;
     }
-    showDialog('메모 닫기', '저장하지 않은 내용을 버릴까요?', [
-      { text: '계속 작성', style: 'cancel' },
+    showDialog('메모 닫기', '작성한 메모를 저장할까요?', [
       { text: '버리기', style: 'destructive', onPress: resetEditor },
+      { text: '저장', onPress: () => void save() },
     ]);
   }
 
@@ -90,7 +88,6 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
       ? '선택한 메모 1개를 휴지통으로 이동합니다. 30일 동안 복구할 수 있어요.'
       : '작성 중인 메모 1개를 삭제합니다.';
 
-    setEditorMenuOpen(false);
     showDeleteDialog(message, () => {
       void run(async () => {
         await deleteEditingMemo(id);
@@ -108,25 +105,13 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     }
   }
 
-  // 편집 동작 메뉴 열기.
-  function openEditorMenu() {
-    if (disabled) {
-      return;
-    }
-    setEditorMenuOpen(true);
-  }
-
   return {
     editing,
-    editorMenuOpen,
     open,
     closeEditor,
     save,
     resetEditor,
     ...history,
-    openEditorMenu,
-    // 편집 동작 메뉴 닫기.
-    closeEditorMenu: () => setEditorMenuOpen(false),
     requestEditorDelete,
     validationError: memoInputError(content, title),
     lengthError: memoLengthError(content, title),

@@ -78,8 +78,6 @@ function initialState() {
     content: '',
     selecting: false,
     editing: undefined,
-    editorMenuOpen: false,
-    openEditorMenu() {},
     closeEditorMenu() {},
     requestEditorDelete() {},
     open() {},
@@ -132,8 +130,8 @@ test('editor header provides back, save and the menu', () => {
   const actions = expand(options.headerRight());
   const save = find(actions, (node) => node.props?.accessibilityLabel === '메모 저장');
   assert.equal(save.props.children.props.name, 'check');
-  const menu = find(actions, (node) => node.props?.accessibilityLabel === '메모 메뉴');
-  assert.equal(menu.props.children.props.name, 'more-vertical');
+  const deletion = find(actions, (node) => node.props?.accessibilityLabel === '메모 삭제');
+  assert.equal(deletion.props.children.props.name, 'trash-2');
   const viewport = expand(NotesScreen());
   assert.equal(viewport.type, 'KeyboardAvoidingView');
   assert.equal(viewport.props.behavior, 'padding');
@@ -156,13 +154,13 @@ test('selection header shows the count and one clear action', () => {
   );
 });
 
-test('editor menu exposes deletion without a close command', () => {
-  state = { ...initialState(), editing: { id: 'a' }, editorMenuOpen: true };
+test('editor header exposes deletion without a close command', () => {
+  state = { ...initialState(), editing: { id: 'a' } };
   let requested = 0;
   state.requestEditorDelete = () => {
     requested++;
   };
-  const tree = expand(NotesScreen());
+  const tree = expand(navigation().headerRight());
   const deletion = find(tree, (node) => node.props?.accessibilityLabel === '메모 삭제');
   deletion.props.onPress();
   assert.equal(requested, 1);
@@ -247,12 +245,4 @@ test('memo toolbar exposes two curved history arrows with independent enabled st
   find(tree, (node) => node.props?.accessibilityLabel === '다시 실행').props.onPress();
   assert.equal(undos, 1);
   assert.equal(redos, 1);
-});
-
-test('editor menu is centered on both axes', () => {
-  state = { ...initialState(), editing: { id: 'a' }, editorMenuOpen: true };
-  const menu = find(expand(NotesScreen()), (node) => node.type === 'Modal');
-  const overlay = menu.props.children.props.style;
-  assert.equal(overlay.justifyContent, 'center');
-  assert.equal(overlay.alignItems, 'center');
 });
