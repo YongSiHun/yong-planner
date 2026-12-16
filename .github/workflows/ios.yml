@@ -3,11 +3,6 @@ name: yong-planner-ios
 on:
   workflow_dispatch:
     inputs:
-      branch:
-        description: Branch
-        required: true
-        default: main
-
       environment:
         description: Environments
         type: choice
@@ -28,19 +23,32 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.inputs.branch }}
 
       - name: setup-nodeJS
         uses: actions/setup-node@v5
         with:
           node-version: 26.13.1
-          cache: yarn
+          package-manager-cache: false
 
       - name: prepare-build
         run: |
           npm install -g yarn@1.22.22 eas-cli@27.2.0
           yarn install --frozen-lockfile
+
+      - name: Log checkout and installed package versions
+        run: |
+          echo "Ref: $GITHUB_REF"
+          git log -1 --format='Commit: %H'
+          node <<'NODE'
+          const { name, dependencies } = require('./package.json');
+          console.log('Project:', name);
+          for (const [pkg, range] of Object.entries(dependencies)) {
+            if (pkg === 'expo' || pkg.startsWith('expo-') || pkg === 'react-native' || pkg === 'react-native-screens') {
+              const { version } = require('./node_modules/' + pkg + '/package.json');
+              console.log(pkg, 'requested:', range, 'installed:', version);
+            }
+          }
+          NODE
 
       - name: build-ios
         env:
