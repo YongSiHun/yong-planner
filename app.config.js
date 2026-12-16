@@ -34,6 +34,7 @@ const appConfig = {
     'expo-router',
     'expo-status-bar',
     './plugins/with-gradle-download-timeout.cjs',
+    './plugins/with-built-in-kotlin.cjs',
     'expo-sqlite',
     'expo-document-picker',
     'expo-sharing',
