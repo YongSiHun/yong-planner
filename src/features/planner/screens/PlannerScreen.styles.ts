@@ -13,5 +13,6 @@ export const footerOverlay = {
   bottom: 0,
   left: 0,
   right: 0,
+  justifyContent: 'flex-end',
   minHeight: design.touchTarget + design.space.md * 2,
 } as const;

@@ -37,6 +37,12 @@ beforeEach(() => {
   platform.OS = 'android';
 });
 
+test('short selection bars sit against the bottom of the footer', () => {
+  const footer = find(render(), (node) => node.props?.style === styles.footerOverlay);
+  assert.equal(footer.props.style.bottom, 0);
+  assert.equal(footer.props.style.justifyContent, 'flex-end');
+});
+
 test('measuring a tall copy footer reserves enough scrolling space to reveal the last day', () => {
   let tree = render();
   const footer = find(tree, (node) => node.props?.style === styles.footerOverlay);
