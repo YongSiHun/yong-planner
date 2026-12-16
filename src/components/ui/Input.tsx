@@ -1,5 +1,6 @@
 import { useContext, useRef, useState, type ComponentRef } from 'react';
 import { TextInput, type TextInputProps } from 'react-native';
+import { DialogTextContext } from './Label';
 import { InputFocusContext } from './InputFocusContext';
 import * as styles from './Input.styles';
 import { useTheme } from './theme';
@@ -15,6 +16,7 @@ export function Input({
   onInputFocus?(input: ComponentRef<typeof TextInput> | null): void;
 }) {
   const theme = useTheme();
+  const inDialog = useContext(DialogTextContext);
   const minHeight = shape === 'pill' ? styles.pillMinHeight : design.controlHeight;
   const [contentHeight, setContentHeight] = useState<number>(minHeight);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -37,7 +39,7 @@ export function Input({
       underlineColorAndroid={props.underlineColorAndroid ?? 'transparent'}
       selectionColor={theme.accent}
       cursorColor={theme.accent}
-      placeholderTextColor={theme.muted}
+      placeholderTextColor={styles.placeholderColor(theme, inDialog)}
       scrollEnabled={props.multiline ? false : props.scrollEnabled}
       onContentSizeChange={(event) => {
         const isMultiline = Boolean(props.multiline);
@@ -47,7 +49,7 @@ export function Input({
         }
         props.onContentSizeChange?.(event);
       }}
-      style={styles.input(theme, props.multiline, contentHeight, shape, props.style)}
+      style={styles.input(theme, props.multiline, contentHeight, shape, props.style, inDialog)}
     />
   );
 }

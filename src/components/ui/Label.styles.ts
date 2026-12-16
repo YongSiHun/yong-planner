@@ -9,6 +9,7 @@ export function label(
   muted: boolean,
   theme: Theme,
   style: StyleProp<TextStyle> | undefined,
+  inDialog = false,
 ) {
   return [
     {
@@ -17,6 +18,11 @@ export function label(
       lineHeight: lineHeightForSize(fontSize),
     } as const,
     style,
+    inDialog && dialogText(theme),
     { fontFamily, fontWeight: 'normal' } as const,
   ] as const;
+}
+
+export function dialogText(theme: Theme) {
+  return { color: theme.accent, textAlign: 'center' } as const;
 }

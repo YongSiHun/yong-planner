@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Button, Input, Label, useTheme } from '../../../components/ui';
+import { Button, design, Input, Label, useTheme } from '../../../components/ui';
 import { Dialog } from '../../../components/ui/Dialog';
 import type { Theme } from '../../../components/ui/palette';
 import { timeChangeClearsAlarm } from '../services/alarms';
@@ -55,6 +55,7 @@ export function TimePicker({
             {hasTime ? (
               <Button
                 bold
+                labelSize={design.type.body}
                 title={clearTitle}
                 danger
                 onPress={() => onSave(null)}
@@ -64,6 +65,7 @@ export function TimePicker({
           </View>
           <Button
             bold
+            labelSize={design.type.body}
             title="적용"
             disabled={time === null}
             onPress={() => onSave(time)}

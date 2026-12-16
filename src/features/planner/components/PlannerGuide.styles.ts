@@ -3,14 +3,7 @@ import { design } from '../../../components/ui/tokens';
 export { action } from '../../../components/ui/Dialog.styles';
 
 // 사용법 단계의 아이콘과 본문 배치 설정.
-export function guideStepViewStyle(theme: Theme) {
-  return {
-    padding: design.space.lg,
-    gap: design.space.sm,
-    borderRadius: design.radius.medium,
-    backgroundColor: theme.selected,
-  } as const;
-}
+export { dialogPanel as guideStepViewStyle } from '../../../components/ui/Dialog.styles';
 
 export const guideStepLabelStyle = {
   fontSize: design.type.action,
@@ -29,20 +22,20 @@ export const splitExampleScrollViewContentContainerStyle = {
 // 일정 입력 예시에 기본 글꼴 적용.
 export function splitExampleTextStyle(theme: Theme) {
   return {
-    fontFamily: design.font.regular,
+    fontFamily: design.font.bold,
     fontSize: design.type.small,
     lineHeight: design.lineHeights.small,
-    color: theme.muted,
+    color: theme.accent,
   } as const;
 }
 
 // 쉼표 입력 예시에 강조 글꼴 적용.
 export function splitExampleTextStyle2(theme: Theme) {
   return {
-    fontFamily: design.font.regular,
+    fontFamily: design.font.bold,
     fontSize: design.type.small,
     lineHeight: design.lineHeights.small,
-    color: theme.text,
+    color: theme.accent,
     backgroundColor: theme.bg,
     borderWidth: 1,
     borderColor: theme.line,

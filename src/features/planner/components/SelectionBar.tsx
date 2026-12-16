@@ -72,7 +72,7 @@ export function SelectionBar({
         />
       </View>
       {actionGroup ? (
-        <Dialog title={dialogTitle(repeating)} scrollable onClose={close}>
+        <Dialog title={dialogTitle(repeating)} showHeader={repeating} scrollable onClose={close}>
           {repeating ? (
             <Label>
               {selectedItems[0]!.content} · 다음 날부터 종료일 없이 반복해요. 알람과 중요 표시는

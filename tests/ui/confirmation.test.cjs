@@ -24,11 +24,18 @@ beforeEach(() => {
 
 for (const theme of [light, dark]) {
   test(
-    'delete confirmation uses the shared geometry, typography and danger colors in ' +
+    'delete confirmation uses the shared geometry, typography and signature color in ' +
       (theme === light ? 'light' : 'dark') +
       ' mode',
     () => {
+      const { label } = require('../../src/components/ui/Label.styles.ts');
+      const text = label(design.font.bold, 15, true, theme, { color: theme.text }, true);
+      assert.equal(Object.assign({}, ...text).color, theme.accent);
+      assert.equal(buttonLabel(undefined, true, theme, 15, false, true).color, theme.red);
       const frame = dialogViewStyle(theme);
+      assert.equal(frame.backgroundColor, theme.bg);
+      assert.equal(frame.borderColor, theme.line);
+      assert.equal(frame.paddingVertical, frame.padding);
       assert.equal(frame.padding, 16);
       assert.equal(frame.borderRadius, 20);
       assert.equal(frame.maxWidth, 448);
@@ -36,9 +43,14 @@ for (const theme of [light, dark]) {
       const tree = expand(DeleteSchedules({ count: 3, onConfirm() {}, onCancel() {} }));
       assert.equal(tree.props.title, '삭제하시겠습니까?');
       assert.equal(tree.props.titleSize, 18);
-      assert.ok(find(tree, (node) => node.props?.children === '선택한 일정 3개를 삭제합니다.'));
+      const message = find(
+        tree,
+        (node) => node.props?.children === '선택한 일정 3개를 삭제합니다.',
+      );
+      assert.equal(message.props.style.fontFamily, design.font.regular);
+      assert.equal(message.props.style.fontSize, design.type.body);
       const actions = tree.props.footer.props.children;
-      for (const [index, action] of actions.entries()) {
+      for (const action of actions) {
         assert.equal(action.props.labelSize, 15);
         assert.equal(action.props.bold, true);
         assert.equal(action.props.style.minHeight, 44);
@@ -52,8 +64,9 @@ for (const theme of [light, dark]) {
           action.props.labelSize,
           false,
           action.props.bold,
+          true,
         );
-        assert.equal(label.color, index === 0 ? theme.accent : theme.red);
+        assert.equal(label.color, theme.accent);
         assert.equal(label.fontFamily, design.font.bold);
       }
       assert.equal(tree.props.footer.props.style.columnGap, 16);

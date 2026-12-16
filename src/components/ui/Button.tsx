@@ -1,5 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
-import type { ComponentProps } from 'react';
+import { useContext, type ComponentProps } from 'react';
+import { DialogTextContext } from './Label';
 import { design } from './tokens';
 import { Pressable, Text, type ViewStyle } from 'react-native';
 import { useTheme } from './theme';
@@ -38,7 +39,16 @@ export function Button({
   labelSize,
 }: ButtonProps) {
   const theme = useTheme();
-  const labelStyle = styles.buttonLabel(textColor, danger, theme, labelSize, selected, bold);
+  const inDialog = useContext(DialogTextContext);
+  const labelStyle = styles.buttonLabel(
+    textColor,
+    danger,
+    theme,
+    labelSize,
+    selected,
+    bold,
+    inDialog,
+  );
 
   return (
     <Pressable

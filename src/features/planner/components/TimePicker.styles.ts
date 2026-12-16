@@ -1,3 +1,4 @@
+import { dialogPanel } from '../../../components/ui/Dialog.styles';
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
 export { action } from '../../../components/ui/Dialog.styles';
@@ -33,14 +34,14 @@ export const timePickerInputStyle = {
   textAlign: 'center',
   fontSize: design.type.action,
   lineHeight: design.lineHeights.action,
-  fontFamily: design.font.medium,
+  fontFamily: design.font.bold,
   paddingHorizontal: design.space.sm,
   paddingVertical: design.space.sm,
 } as const;
 export const timeUnit = {
   fontSize: design.type.action,
   lineHeight: design.lineHeights.action,
-  fontFamily: design.font.medium,
+  fontFamily: design.font.bold,
 } as const;
 
 export const footer = {
@@ -59,10 +60,7 @@ export function preview(theme: Theme) {
     flexShrink: 1,
     minHeight: 0,
     overflow: 'hidden',
-    backgroundColor: theme.surface,
-    borderRadius: design.radius.medium,
-    padding: design.space.sm,
-    gap: design.space.xs,
+    ...dialogPanel(theme),
   } as const;
 }
 

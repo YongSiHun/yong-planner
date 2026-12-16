@@ -1,3 +1,4 @@
+import { dialogText } from './Label.styles';
 import type { StyleProp, TextStyle } from 'react-native';
 import type { Theme } from './palette';
 import { design } from './tokens';
@@ -24,6 +25,7 @@ export function input(
   contentHeight: number,
   shape: 'pill' | undefined,
   propsStyle: StyleProp<TextStyle> | undefined,
+  inDialog = false,
 ) {
   return [
     {
@@ -42,5 +44,10 @@ export function input(
     } as const,
     shape === 'pill' && pillInput(theme),
     propsStyle,
+    inDialog && dialogText(theme),
   ] as const;
+}
+
+export function placeholderColor(theme: Theme, inDialog: boolean) {
+  return inDialog ? theme.accent : theme.muted;
 }

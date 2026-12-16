@@ -20,9 +20,8 @@ export function Label({
   const theme = useTheme();
   const inDialog = useContext(DialogTextContext);
   const flattened = StyleSheet.flatten(style);
-  const fontFamily = inDialog
-    ? design.font.bold
-    : (flattened?.fontFamily ?? fontForWeight(flattened?.fontWeight));
+  const fontFamily =
+    flattened?.fontFamily ?? (inDialog ? design.font.bold : fontForWeight(flattened?.fontWeight));
 
   return (
     <Text
@@ -31,7 +30,8 @@ export function Label({
         flattened?.fontSize ?? design.type.body,
         muted,
         theme,
-        inDialog ? [style, { textAlign: 'center' }] : style,
+        style,
+        inDialog,
       )}
     >
       {children}

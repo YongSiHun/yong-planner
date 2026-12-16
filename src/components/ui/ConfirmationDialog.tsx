@@ -44,7 +44,7 @@ export function ConfirmationDialog({
         </View>
       }
     >
-      <Label>{message}</Label>
+      <Label style={styles.confirmationMessage}>{message}</Label>
     </Dialog>
   );
 }

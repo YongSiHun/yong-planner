@@ -109,7 +109,13 @@ function GuideFooter({
         <Feather name={checked ? 'check-square' : 'square'} size={22} color={theme.accent} />
         <Label style={styles.dontShowAgainLabel}>다시 보지 않음</Label>
       </Pressable>
-      <Button title="일정 작성하기" bold onPress={onClose} style={styles.action} />
+      <Button
+        title="일정 작성하기"
+        labelSize={design.type.body}
+        bold
+        onPress={onClose}
+        style={styles.action}
+      />
     </View>
   );
 }

@@ -136,7 +136,7 @@ function DialogHeading({
           onPress={onClose}
           style={styles.dialogHeadingCloseStyle(compact)}
         >
-          <Feather name="x" size={20} color={theme.muted} />
+          <Feather name="x" size={20} color={theme.accent} />
         </Pressable>
       ) : null}
     </View>

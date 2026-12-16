@@ -1,6 +1,6 @@
 import type { Theme } from '../../../components/ui/palette';
 import { design } from '../../../components/ui/tokens';
-import { filledButton } from '../../../components/ui/settings.styles';
+export { action as moveAction } from '../../../components/ui/Dialog.styles';
 
 export const monthPickerViewStyle = {
   flexDirection: 'row',
@@ -14,7 +14,7 @@ export const monthPickerInputStyle = {
   textAlign: 'center',
   fontSize: design.type.action,
   lineHeight: design.lineHeights.action,
-  fontFamily: design.font.medium,
+  fontFamily: design.font.bold,
   minHeight: design.touchTarget,
   paddingHorizontal: design.space.sm,
   paddingVertical: design.space.sm,
@@ -22,7 +22,7 @@ export const monthPickerInputStyle = {
 export const unit = {
   fontSize: design.type.action,
   lineHeight: design.lineHeights.action,
-  fontFamily: design.font.medium,
+  fontFamily: design.font.bold,
 } as const;
 
 // 월 선택 오류 문구 색상 설정.
@@ -33,9 +33,4 @@ export function validation(theme: Theme) {
     lineHeight: design.lineHeights.small,
     marginTop: design.space.xs,
   } as const;
-}
-
-// 월 이동 버튼의 크기와 배치 설정.
-export function moveAction(theme: Theme) {
-  return { ...filledButton(theme), alignSelf: 'flex-end' } as const;
 }

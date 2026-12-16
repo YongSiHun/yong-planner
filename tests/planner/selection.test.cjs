@@ -222,6 +222,7 @@ test('the selection panel shows four icon actions and keeps selection when retur
   );
   findButton(root, '관리').props.onPress();
   const more = renderSelectionBar();
+  assert.equal(find(more, (node) => node.type === 'Dialog').props.showHeader, false);
   assert.equal(findButton(more, '반복 설정').props.disabled, false);
   find(more, (node) => node.type === 'Dialog').props.onClose();
   assert.equal(renderSelection().selected.size, 1);

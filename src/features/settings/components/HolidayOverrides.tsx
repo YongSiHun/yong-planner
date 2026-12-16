@@ -71,7 +71,7 @@ export function HolidayOverrides() {
           onClose={() => setEditorOpen(false)}
           footer={
             <Button
-              labelSize={buttonLabelSize}
+              labelSize={design.type.body}
               title="저장"
               bold
               style={styles.action}

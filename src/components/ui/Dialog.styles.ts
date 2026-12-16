@@ -36,7 +36,7 @@ export function dialogViewStyle(
     borderWidth: 1,
     borderColor: theme.line,
     padding: design.space.lg,
-    paddingVertical,
+    paddingVertical: paddingVertical ?? design.space.lg,
     height,
     maxHeight: keyboardVisible ? '100%' : '85%',
     gap: contentGap,
@@ -49,6 +49,27 @@ export function dialogViewStyle(
 export const dialogScrollViewStyle = { flexGrow: 0, flexShrink: 1, width: '100%' } as const;
 
 export const dialogScrollViewContentContainerStyle = { gap: design.space.sm } as const;
+
+export const menuItem = {
+  minHeight: design.controlHeight,
+  alignItems: 'center',
+  paddingHorizontal: 0,
+  paddingVertical: design.space.md,
+} as const;
+
+export function dialogPanel(theme: Theme) {
+  return {
+    backgroundColor: theme.surface,
+    borderRadius: design.radius.medium,
+    padding: design.space.md,
+    gap: design.space.sm,
+  } as const;
+}
+
+export const confirmationMessage = {
+  fontFamily: design.font.regular,
+  fontSize: design.type.body,
+} as const;
 
 export const dialogFooter = { width: '100%' } as const;
 
