@@ -11,7 +11,7 @@ function resolvePackages(catalog, listing) {
     if (!value) throw new Error(`Missing ${name} in React Native's version catalog`);
     return value;
   };
-  const available = new Set(listing.split(/\r?\n/).map((line) => line.split('|')[0].trim()));
+  const available = new Set(listing.split(/[\s|│@]+/));
   const compileSdk = version('compileSdk');
   const candidates = [`platforms;android-${compileSdk}`];
   if (!compileSdk.includes('.')) candidates.push(`platforms;android-${compileSdk}.0`);

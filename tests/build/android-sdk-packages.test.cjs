@@ -57,3 +57,11 @@ test('fails explicitly if the framework catalog format changes', () => {
     /Missing compileSdk/,
   );
 });
+
+test('reads whitespace-separated and versioned Android CLI package paths', () => {
+  const list = 'platforms;android-37.0@2   installed\nbuild-tools;37.0.0   available';
+  assert.deepEqual(resolvePackages(catalog('37', '37.0.0'), list), [
+    'platforms;android-37.0',
+    'build-tools;37.0.0',
+  ]);
+});
