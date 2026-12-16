@@ -39,3 +39,14 @@ yarn format:check               # fmt 검사
 yarn typecheck                  # TS 검사
 yarn test                       # 회귀 테스트
 ```
+
+### Expo SDK 의존성 점검
+
+SDK를 업그레이드했거나 Expo Doctor에서 패키지 버전 불일치를 보고하면 다음 순서로 실행합니다.
+
+```sh
+npx expo install --fix          # 설치된 SDK에 맞게 패키지 버전 조정
+npx expo-doctor                 # 의존성 호환성과 프로젝트 설정 재검사
+```
+
+첫 번째 명령은 위의 `yarn expo install --fix --yarn`과 같은 용도이므로 둘 중 하나만 실행합니다. 실행 후 `package.json`과 `yarn.lock`의 변경 사항을 확인합니다.
