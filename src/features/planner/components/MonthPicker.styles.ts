@@ -10,20 +10,7 @@ export const monthPickerViewStyle = {
 
 export const monthPickerViewStyle2 = { flex: 1, minWidth: 0 } as const;
 
-export const monthPickerInputStyle = {
-  textAlign: 'center',
-  fontSize: design.type.action,
-  lineHeight: design.lineHeights.action,
-  fontFamily: design.font.bold,
-  minHeight: design.touchTarget,
-  paddingHorizontal: design.space.sm,
-  paddingVertical: design.space.sm,
-} as const;
-export const unit = {
-  fontSize: design.type.action,
-  lineHeight: design.lineHeights.action,
-  fontFamily: design.font.bold,
-} as const;
+export { pickerInput, pickerUnit } from '../../../components/ui/Dialog.styles';
 
 // 월 선택 오류 문구 색상 설정.
 export function validation(theme: Theme) {

@@ -37,12 +37,11 @@ export function buttonLabel(
   selected: boolean,
   bold: boolean,
   inDialog = false,
-  dialogDanger = false,
 ) {
-  const fontSize = labelSize ?? design.type.action;
+  const fontSize = labelSize ?? (inDialog ? design.type.body : design.type.action);
 
   return {
-    color: getButtonLabelColor(textColor, danger, theme, inDialog, dialogDanger),
+    color: textColor ?? (danger ? theme.red : theme.accent),
     textAlign: 'center',
     fontSize,
     lineHeight: lineHeightForSize(fontSize),
@@ -60,18 +59,4 @@ function getButtonOpacity(isDisabled: boolean, isPressed: boolean): number {
   }
 
   return 1;
-}
-
-function getButtonLabelColor(
-  textColor: string | undefined,
-  danger: boolean,
-  theme: Theme,
-  inDialog: boolean,
-  dialogDanger: boolean,
-) {
-  if (inDialog) {
-    return dialogDanger ? theme.red : theme.accent;
-  }
-
-  return textColor ?? (danger ? theme.red : theme.accent);
 }

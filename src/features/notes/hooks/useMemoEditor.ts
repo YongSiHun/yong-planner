@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { showDialog, showDeleteDialog } from '../../../components/ui';
+import { showDialog, showDeleteDialog, showToast } from '../../../components/ui';
 import { memoCloseAction } from '../services/editor';
 import { memoFields } from '../services/memo';
 import { memoInputError, memoLengthError, memoLimitNotice } from '../services/validation';
@@ -52,7 +52,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     const shouldSave = action === 'save';
 
     if (shouldSave) {
-      void save();
+      void save(true);
 
       return;
     }
@@ -63,7 +63,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
   }
 
   // 현재 메모 초안을 검증하고 저장.
-  async function save() {
+  async function save(notify = false) {
     const trashed = editing?.deletedAt !== undefined;
 
     if (trashed) {
@@ -73,6 +73,9 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     await run(async () => {
       await actions.saveMemo(draftId.current, content, title);
       resetEditor();
+      if (notify) {
+        showToast('저장되었습니다');
+      }
     });
   }
 
@@ -88,16 +91,12 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
       ? '선택한 메모 1개를 휴지통으로 이동합니다. 30일 동안 복구할 수 있어요.'
       : '작성 중인 메모 1개를 삭제합니다.';
 
-    showDeleteDialog(
-      message,
-      () => {
-        void run(async () => {
-          await deleteEditingMemo(id);
-          resetEditor();
-        });
-      },
-      { highlightDelete: true },
-    );
+    showDeleteDialog(message, () => {
+      void run(async () => {
+        await deleteEditingMemo(id);
+        resetEditor();
+      });
+    });
   }
 
   // 삭제가 확정된 메모를 휴지통으로 이동.

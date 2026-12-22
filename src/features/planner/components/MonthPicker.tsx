@@ -114,10 +114,10 @@ function NumberField({
             onChangeText={onChange}
             keyboardType="number-pad"
             accessibilityLabel={'이동할 ' + label}
-            style={styles.monthPickerInputStyle}
+            style={styles.pickerInput}
           />
         </View>
-        <Label style={styles.unit}>{unit}</Label>
+        <Label style={styles.pickerUnit}>{unit}</Label>
         <Button
           compact
           bold

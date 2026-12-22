@@ -9,7 +9,6 @@ interface ConfirmationDialogProps {
   message: string;
   actions: readonly DialogAction[];
   onChoose(action?: DialogAction): void;
-  highlightDelete?: boolean;
   dismissOnPress?: boolean;
 }
 
@@ -19,7 +18,6 @@ export function ConfirmationDialog({
   message,
   actions,
   onChoose,
-  highlightDelete,
   dismissOnPress,
 }: ConfirmationDialogProps) {
   const cancel = actions.find((action) => action.style === 'cancel');
@@ -39,7 +37,6 @@ export function ConfirmationDialog({
               labelSize={design.type.body}
               bold
               danger={action.style === 'destructive'}
-              dialogDanger={highlightDelete && action.style === 'destructive'}
               onPress={() => onChoose(action)}
               style={styles.action}
             />

@@ -197,7 +197,8 @@ test('blank gap coordinates insert at the nearby boundary rather than the end', 
     }),
   );
   tree.props.onPress({ nativeEvent: { locationX: 63, locationY: 16 } });
-  assert.deepEqual(inserted, [1]);
+  tree.props.onPress({ nativeEvent: { locationX: 2, locationY: 40 } });
+  assert.deepEqual(inserted, [1, 3]);
 });
 
 test('chip labels allow wrapping and preserve explicit newlines', () => {
@@ -284,4 +285,23 @@ test('legacy chips open the ordinary editor on tap and select on long press', ()
   assert.equal(editor.props.initialIndex, 1);
   chip.props.onLongPress();
   assert.deepEqual(selections, [[date, 1, true]]);
+});
+
+test('dropping a selected chip clears selection for the next drag', () => {
+  const selected = new Set(['one']);
+  state.selectionState = { ...state.selectionState, active: true, selected };
+  hooks.beginRender();
+  const tree = DayRow.type({
+    date: '2026-12-10',
+    note: 'A',
+    noteIds: ['one'],
+    selectedIds: selected,
+    selecting: true,
+    recurring: [],
+  });
+  const preview = find(tree, (node) => node.props?.onMove);
+  preview.props.onMove(0, 0, '2026-12-11');
+  assert.deepEqual(state.lastMove, ['2026-12-10', 0, 0, '2026-12-11', selected]);
+  assert.equal(state.selectionState.active, false);
+  assert.equal(state.selectionState.selected.size, 0);
 });

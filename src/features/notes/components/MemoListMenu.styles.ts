@@ -10,7 +10,7 @@ export { menuItem } from '../../../components/ui/Dialog.styles';
 // 공통 버튼의 글꼴·강조색·선택 굵기를 사용해 메뉴 사이의 표현을 통일한다.
 export function sortValue(theme: Theme, selected = false) {
   return {
-    ...buttonLabelStyle(undefined, false, theme, design.type.action, selected, true),
+    ...buttonLabelStyle(undefined, false, theme, design.type.body, selected, true),
     flex: 1,
     minWidth: 0,
   } as const;

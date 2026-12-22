@@ -114,6 +114,9 @@ cacheMock('../../src/features/notifications/controllers/notifications.ts', {
 });
 
 const plannerActions = {
+  moveDailyNote: (...args) => {
+    state.lastMove = args;
+  },
   detachOccurrence: () => 1,
   setDailyAlarms: (ids, alarm, time) => {
     state.plannerData = require('../../src/features/planner/services/alarms.ts').updateDailyAlarms(

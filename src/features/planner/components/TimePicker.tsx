@@ -115,10 +115,10 @@ export function TimePicker({
                 setHour(boundedClockInput(value, hour, is12 ? 1 : 0, is12 ? 12 : 23))
               }
               keyboardType="number-pad"
-              style={styles.timePickerInputStyle}
+              style={styles.pickerInput}
             />
           </View>
-          <Label style={styles.timeUnit}>시</Label>
+          <Label style={styles.pickerUnit}>시</Label>
           <View style={styles.timeField}>
             <Input
               shape="pill"
@@ -126,10 +126,10 @@ export function TimePicker({
               value={minute}
               onChangeText={(value) => setMinute(boundedClockInput(value, minute, 0, 59))}
               keyboardType="number-pad"
-              style={styles.timePickerInputStyle}
+              style={styles.pickerInput}
             />
           </View>
-          <Label style={styles.timeUnit}>분</Label>
+          <Label style={styles.pickerUnit}>분</Label>
         </View>
       </View>
     </Dialog>

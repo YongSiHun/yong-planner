@@ -11,7 +11,6 @@ import type { PlannerMenuType } from '../types/presentation';
 import { useEditingActions } from './useEditingActions';
 import { useNotificationDate } from './useNotificationDate';
 import { useSearchDate } from './useSearchDate';
-import { useExportActions } from './useExportActions';
 import { useHolidays } from './useHolidays';
 import { useAsyncOperation } from '../../../hooks/useAsyncOperation';
 import { useInlineKeyboard } from '../../../hooks/useInlineKeyboard';
@@ -25,8 +24,7 @@ import { useToday } from './useToday';
 // 플래너 화면의 이동·입력·선택·메뉴 상태 조합.
 export function usePlannerScreen() {
   const timeFormat = usePlanner((state) => state.data.settings.timeFormat ?? '24h');
-  const { flush } = usePlannerActions();
-  const { exportMonth } = useExportActions();
+  const { flush, exportMonth } = usePlannerActions();
   const { busy: exporting, run: runExport } = useAsyncOperation();
   const error = usePlanner((state) => state.error);
   const currentDate = useToday();

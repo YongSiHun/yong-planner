@@ -83,6 +83,7 @@ function TitleInput({ state, onSubmit }: { state: MemoState; onSubmit(): void })
 
   return (
     <TextInput
+      caretHidden={!state.keyboardVisible}
       accessibilityLabel="메모 제목"
       placeholder="제목"
       placeholderTextColor={theme.muted}

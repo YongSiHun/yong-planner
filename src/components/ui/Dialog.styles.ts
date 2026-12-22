@@ -139,3 +139,17 @@ const compactHeadingClose = { marginVertical: -design.space.sm } as const;
 export function dialogHeadingCloseStyle(compact: boolean) {
   return [dialogHeadingPressableStyle, compact && compactHeadingClose];
 }
+
+export const pickerUnit = {
+  fontSize: design.type.body,
+  lineHeight: design.lineHeights.body,
+  fontFamily: design.font.medium,
+} as const;
+
+export const pickerInput = {
+  ...pickerUnit,
+  textAlign: 'center',
+  minHeight: design.touchTarget,
+  paddingHorizontal: design.space.sm,
+  paddingVertical: design.space.sm,
+} as const;

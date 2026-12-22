@@ -39,7 +39,7 @@ export function Input({
       underlineColorAndroid={props.underlineColorAndroid ?? 'transparent'}
       selectionColor={theme.accent}
       cursorColor={theme.accent}
-      placeholderTextColor={styles.placeholderColor(theme, inDialog)}
+      placeholderTextColor={styles.placeholderColor(theme)}
       scrollEnabled={props.multiline ? false : props.scrollEnabled}
       onContentSizeChange={(event) => {
         const isMultiline = Boolean(props.multiline);

@@ -14,7 +14,6 @@ interface ButtonProps {
   onDisabledPress?(): void;
   selected?: boolean;
   danger?: boolean;
-  dialogDanger?: boolean;
   textColor?: string;
   accessibilityLabel?: string;
   style?: ViewStyle;
@@ -32,7 +31,6 @@ export function Button({
   onDisabledPress,
   selected = false,
   danger = false,
-  dialogDanger = false,
   textColor,
   accessibilityLabel,
   style,
@@ -50,7 +48,6 @@ export function Button({
     selected,
     bold,
     inDialog,
-    dialogDanger,
   );
 
   return (

@@ -2,7 +2,6 @@ import { layout, screen } from '../../../components/ui/layout.styles';
 import { Stack } from 'expo-router';
 import { useRef } from 'react';
 import { KeyboardAvoidingView, View } from 'react-native';
-import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMemoShortcuts } from '../hooks/useMemoShortcuts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Label, useTheme } from '../../../components/ui';
@@ -28,7 +27,7 @@ export default function NotesScreen() {
   useMemoRoute(state);
 
   return (
-    <NotesViewport>
+    <NotesViewport keyboardVisible={state.keyboardVisible}>
       <View style={layout.page}>
         <NotesNavigation state={state} />
         <NotesHeader state={state} onTitleSubmit={() => editorRef.current?.focusBody()} />
@@ -65,9 +64,14 @@ function NotesNavigation({ state }: { state: MemoState }) {
 }
 
 // 키보드에 맞춰 목록·편집 영역 배치.
-function NotesViewport({ children }: { children: React.ReactNode }) {
+function NotesViewport({
+  children,
+  keyboardVisible,
+}: {
+  children: React.ReactNode;
+  keyboardVisible: boolean;
+}) {
   const theme = useTheme();
-  const keyboardVisible = useKeyboardVisible();
 
   return (
     <KeyboardAvoidingView style={screen(theme)} behavior="padding">

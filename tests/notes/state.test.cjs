@@ -5,9 +5,13 @@ const { deleteConfirmation } = require('../../src/services/confirmation.ts');
 const hooks = createHookHarness();
 const mock = createModuleMock(require);
 let nextId = 0;
-let dialog, reported, deleted, restored, saved, fail, store;
+let toast, dialog, reported, deleted, restored, saved, fail, store;
 mock('react', hooks.react);
+mock('../../src/hooks/useKeyboardVisible.ts', { useKeyboardVisible: () => false });
 mock('../../src/components/ui/index.tsx', {
+  showToast: (message) => {
+    toast = message;
+  },
   showDeleteDialog: (message, onConfirm) => {
     dialog = deleteConfirmation(message, onConfirm);
   },
@@ -46,7 +50,7 @@ async function confirmDelete() {
 }
 beforeEach(() => {
   hooks.reset();
-  dialog = reported = deleted = restored = saved = undefined;
+  toast = dialog = reported = deleted = restored = saved = undefined;
   fail = false;
   store = {
     ready: true,
@@ -208,11 +212,13 @@ test('back saves an existing memo without a discard dialog and keeps failed chan
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(render().editing.id, 'a');
   assert.equal(render().content, '수정한 본문');
+  assert.equal(toast, undefined);
   assert.equal(dialog, undefined);
   fail = false;
   render().closeEditor();
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(saved, ['a', '수정한 본문', '수정한 제목']);
+  assert.equal(toast, '저장되었습니다');
   assert.equal(render().editing, undefined);
 });
 

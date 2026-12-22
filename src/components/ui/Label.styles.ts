@@ -17,12 +17,8 @@ export function label(
       fontSize,
       lineHeight: lineHeightForSize(fontSize),
     } as const,
+    inDialog && { textAlign: 'center' as const },
     style,
-    inDialog && dialogText(theme),
     { fontFamily, fontWeight: 'normal' } as const,
   ] as const;
-}
-
-export function dialogText(theme: Theme) {
-  return { color: theme.accent, textAlign: 'center' } as const;
 }

@@ -6,7 +6,7 @@ import {
   type GestureResponderEvent,
   type LayoutChangeEvent,
 } from 'react-native';
-import { useNoteSelectionStore } from '../../../stores/noteSelection';
+import { emptySelection, useNoteSelectionStore } from '../../../stores/noteSelection';
 import { report, useTheme } from '../../../components/ui';
 import { usePlannerActions } from '../hooks/usePlannerActions';
 import type { DayRowProps } from '../types/presentation';
@@ -60,6 +60,7 @@ export const DayRow = memo(function DayRow({
       }
       try {
         moveDailyNote(date, from, boundary, destination, selected);
+        useNoteSelectionStore.setState(emptySelection());
       } catch (error) {
         report(error);
       }

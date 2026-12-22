@@ -43,7 +43,6 @@ function MemoMenuDialog({ state }: { state: MemoState }) {
           <Button
             title="정렬"
             bold
-            labelSize={design.type.action}
             style={styles.menuItem}
             disabled={state.disabled}
             onPress={() => setChoosingSort(true)}
@@ -51,7 +50,6 @@ function MemoMenuDialog({ state }: { state: MemoState }) {
           <Button
             title="휴지통"
             bold
-            labelSize={design.type.action}
             style={styles.menuItem}
             disabled={state.disabled}
             onPress={state.openTrash}
@@ -59,7 +57,6 @@ function MemoMenuDialog({ state }: { state: MemoState }) {
           <Button
             title="설정"
             bold
-            labelSize={design.type.action}
             style={styles.menuItem}
             disabled={state.disabled}
             onPress={() => {

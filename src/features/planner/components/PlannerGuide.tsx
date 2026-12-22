@@ -77,7 +77,7 @@ function SplitExample() {
       </Text>
       <Feather name="arrow-right" size={16} color={theme.accent} />
       {['회의', '장보기', '운동'].map((item) => (
-        <Text key={item} numberOfLines={1} style={styles.splitExampleTextStyle2(theme)}>
+        <Text key={item} numberOfLines={1} style={styles.exampleChip(theme)}>
           {item}
         </Text>
       ))}
@@ -107,7 +107,9 @@ function GuideFooter({
         style={styles.guideFooterPressableStyle}
       >
         <Feather name={checked ? 'check-square' : 'square'} size={22} color={theme.accent} />
-        <Label style={styles.dontShowAgainLabel}>다시 보지 않음</Label>
+        <Label muted style={styles.dontShowAgainLabel}>
+          다시 보지 않음
+        </Label>
       </Pressable>
       <Button
         title="일정 작성하기"

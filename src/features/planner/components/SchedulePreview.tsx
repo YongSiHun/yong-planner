@@ -134,7 +134,20 @@ function insertionTarget(
     return null;
   }
 
-  const search = new ChipBoundarySearch(event.nativeEvent.locationX, event.nativeEvent.locationY);
+  const { locationX, locationY } = event.nativeEvent;
+  // 모든 칩 아래의 여백은 가로 위치와 관계없이 맨 끝에 삽입한다.
+  const belowChips =
+    parts.length > 0 &&
+    parts.every(({ index }) => {
+      const box = boxes.get(index);
+
+      return box !== undefined && locationY >= box.y + box.height;
+    });
+
+  if (belowChips) {
+    return { boundary: parts[parts.length - 1]!.index + 1 };
+  }
+  const search = new ChipBoundarySearch(locationX, locationY);
 
   parts.some(({ index }) => {
     const box = boxes.get(index);

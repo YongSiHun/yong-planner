@@ -39,6 +39,7 @@ export function MemoEditor({
   return (
     <View style={styles.page}>
       <TextInput
+        caretHidden={!state.keyboardVisible}
         ref={input}
         selection={atStart ? { start: 0, end: 0 } : undefined}
         onFocus={() => setAtStart(false)}

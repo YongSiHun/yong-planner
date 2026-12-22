@@ -6,8 +6,8 @@ export { action } from '../../../components/ui/Dialog.styles';
 export { dialogPanel as guideStepViewStyle } from '../../../components/ui/Dialog.styles';
 
 export const guideStepLabelStyle = {
-  fontSize: design.type.action,
-  lineHeight: design.lineHeights.action,
+  fontSize: design.type.body,
+  lineHeight: design.lineHeights.body,
   fontFamily: design.font.bold,
 } as const;
 
@@ -25,12 +25,12 @@ export function splitExampleTextStyle(theme: Theme) {
     fontFamily: design.font.bold,
     fontSize: design.type.small,
     lineHeight: design.lineHeights.small,
-    color: theme.accent,
+    color: theme.text,
   } as const;
 }
 
 // 쉼표 입력 예시에 강조 글꼴 적용.
-export function splitExampleTextStyle2(theme: Theme) {
+export function exampleChip(theme: Theme) {
   return {
     fontFamily: design.font.bold,
     fontSize: design.type.small,

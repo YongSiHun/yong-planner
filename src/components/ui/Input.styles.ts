@@ -1,4 +1,3 @@
-import { dialogText } from './Label.styles';
 import type { StyleProp, TextStyle } from 'react-native';
 import type { Theme } from './palette';
 import { design } from './tokens';
@@ -43,11 +42,11 @@ export function input(
       textAlignVertical: propsMultiline ? 'top' : 'center',
     } as const,
     shape === 'pill' && pillInput(theme),
+    inDialog && { textAlign: 'center' as const },
     propsStyle,
-    inDialog && dialogText(theme),
   ] as const;
 }
 
-export function placeholderColor(theme: Theme, inDialog: boolean) {
-  return inDialog ? theme.accent : theme.muted;
+export function placeholderColor(theme: Theme) {
+  return theme.muted;
 }

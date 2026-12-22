@@ -1,3 +1,4 @@
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMemo, useState } from 'react';
 import { usePlanner } from '../../../stores/planner';
 import { useAsyncOperation } from '../../../hooks/useAsyncOperation';
@@ -45,6 +46,7 @@ export function useMemoState(): MemoState {
   }
 
   return {
+    keyboardVisible: useKeyboardVisible(),
     ...editor,
     ...selection,
     memos,

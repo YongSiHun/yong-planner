@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { View } from 'react-native';
 import type { ScheduleInputChipProps } from '../types/presentation';
 import { ScheduleChip } from './ScheduleChip';
-import * as styles from './ScheduleInputChip.styles';
+import * as styles from './ScheduleInput.styles';
 
 // 편집 중 비활성 일정을 터치 가능한 칩으로 표시.
 export const ScheduleInputChip = memo(function ScheduleInputChip({

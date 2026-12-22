@@ -11,7 +11,8 @@ export const preview = {
   flexWrap: 'wrap',
   alignItems: 'flex-start',
   gap: 6,
-  paddingVertical: 4,
+  paddingTop: design.space.xs,
+  paddingBottom: design.space.lg,
 } as const;
 
 // 드래그 중 복제한 칩의 원래 자리와 폭을 유지.

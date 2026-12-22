@@ -30,19 +30,7 @@ export const clockFields = {
 
 export const timeField = { flex: 1, minWidth: 0 } as const;
 
-export const timePickerInputStyle = {
-  textAlign: 'center',
-  fontSize: design.type.action,
-  lineHeight: design.lineHeights.action,
-  fontFamily: design.font.bold,
-  paddingHorizontal: design.space.sm,
-  paddingVertical: design.space.sm,
-} as const;
-export const timeUnit = {
-  fontSize: design.type.action,
-  lineHeight: design.lineHeights.action,
-  fontFamily: design.font.bold,
-} as const;
+export { pickerInput, pickerUnit } from '../../../components/ui/Dialog.styles';
 
 export const footer = {
   flexDirection: 'row',

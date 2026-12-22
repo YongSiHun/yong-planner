@@ -15,7 +15,7 @@ useDialogStore.setState = (patch) => {
 mock('../../src/stores/dialog.ts', { useDialogStore });
 const { DialogHost } = require('../../src/components/ui/DialogHost.tsx');
 const { DeleteSchedules } = require('../../src/features/planner/components/DeleteSchedules.tsx');
-const { showDeleteDialog } = require('../../src/controllers/dialog.ts');
+const { showDeleteDialog, showDialog } = require('../../src/controllers/dialog.ts');
 const { buttonLabel } = require('../../src/components/ui/Button.styles.ts');
 const { dialogViewStyle } = require('../../src/components/ui/Dialog.styles.ts');
 beforeEach(() => {
@@ -24,13 +24,13 @@ beforeEach(() => {
 
 for (const theme of [light, dark]) {
   test(
-    'delete confirmation uses the shared geometry, typography and signature color in ' +
+    'delete confirmation uses the shared geometry, typography and role colors in ' +
       (theme === light ? 'light' : 'dark') +
       ' mode',
     () => {
       const { label } = require('../../src/components/ui/Label.styles.ts');
       const text = label(design.font.bold, 15, true, theme, { color: theme.text }, true);
-      assert.equal(Object.assign({}, ...text).color, theme.accent);
+      assert.equal(Object.assign({}, ...text).color, theme.text);
       assert.equal(buttonLabel(undefined, true, theme, 15, false, true).color, theme.red);
       const frame = dialogViewStyle(theme);
       assert.equal(frame.backgroundColor, theme.bg);
@@ -66,7 +66,7 @@ for (const theme of [light, dark]) {
           action.props.bold,
           true,
         );
-        assert.equal(label.color, theme.accent);
+        assert.equal(label.color, action.props.danger ? theme.red : theme.accent);
         assert.equal(label.fontFamily, design.font.bold);
       }
       assert.equal(tree.props.footer.props.style.columnGap, 16);
@@ -98,19 +98,30 @@ test('cancel and backdrop dismiss preserve data; confirmation closes before runn
   assert.equal(deleted, 1);
 });
 
-test('highlighted memo deletion keeps cancel and inputs in the signature color', () => {
+test('memo deletion and discard use red while input and placeholder use readable colors', () => {
   const { input, placeholderColor } = require('../../src/components/ui/Input.styles.ts');
-  showDeleteDialog('Memo', () => {}, { highlightDelete: true });
+  showDeleteDialog('Memo', () => {});
   const actions = expand(DialogHost()).props.footer.props.children;
   for (const theme of [light, dark]) {
     const colors = actions.map(
-      ({ props }) =>
-        buttonLabel(undefined, props.danger, theme, 15, false, true, true, props.dialogDanger)
-          .color,
+      ({ props }) => buttonLabel(undefined, props.danger, theme, 15, false, true, true).color,
     );
     assert.deepEqual(colors, [theme.accent, theme.red]);
+    showDialog('메모 닫기', '작성한 메모를 저장할까요?', [
+      { text: '버리기', style: 'destructive' },
+      { text: '저장' },
+    ]);
+    const [discard, save] = expand(DialogHost()).props.footer.props.children;
+    assert.equal(
+      buttonLabel(undefined, discard.props.danger, theme, undefined, false, true, true).color,
+      theme.red,
+    );
+    assert.equal(
+      buttonLabel(undefined, save.props.danger, theme, undefined, false, true, true).fontSize,
+      15,
+    );
     const field = input(theme, false, 44, undefined, { color: theme.text }, true);
-    assert.equal(Object.assign({}, ...field).color, theme.accent);
-    assert.equal(placeholderColor(theme, true), theme.accent);
+    assert.equal(Object.assign({}, ...field).color, theme.text);
+    assert.equal(placeholderColor(theme), theme.muted);
   }
 });
