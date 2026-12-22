@@ -9,7 +9,7 @@ import type {
 } from 'react-native';
 import type { DailyPlanItem, PlanEntry, TimeFormat } from './index';
 
-export type SelectionActionGroup = 'manage' | 'repeat';
+export type SelectionActionGroup = 'manage';
 
 export interface NoteSelectionModel {
   actionGroup: SelectionActionGroup | null;
@@ -24,7 +24,6 @@ export interface NoteSelectionModel {
   allImportant: boolean;
   hasSelectedAlarm: boolean;
   alarmSetting: boolean;
-  repeat(days: number[]): void;
   toggleAlarm(): void;
   toggleImportant(): void;
   timeSource: DailyPlanItem | undefined;

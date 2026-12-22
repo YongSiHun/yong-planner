@@ -223,7 +223,7 @@ test('the selection panel shows four icon actions and keeps selection when retur
   findButton(root, '관리').props.onPress();
   const more = renderSelectionBar();
   assert.equal(find(more, (node) => node.type === 'Dialog').props.showHeader, false);
-  assert.equal(findButton(more, '반복 설정').props.disabled, false);
+  assert.equal(buttonTitles(more).includes('반복 설정'), false);
   find(more, (node) => node.type === 'Dialog').props.onClose();
   assert.equal(renderSelection().selected.size, 1);
   findButton(renderSelectionBar(), '관리').props.onPress();
@@ -232,53 +232,6 @@ test('the selection panel shows four icon actions and keeps selection when retur
   assert.deepEqual(buttonTitles(renderSelectionBar()), ['복사', '잘라내기', '관리', '삭제']);
 
   findButton(renderSelectionBar(), '관리').props.onPress();
-  const disabled = findButton(renderSelectionBar(), '반복 설정');
-  assert.equal(disabled.props.disabled, true);
-  disabled.props.onPress();
-  assert.equal(renderSelection().actionGroup, 'manage');
-});
-
-test('weekly repeat copies independent chips through the last day of the month', () => {
-  const date = '2026-12-17';
-  state.plannerData = applyDailyNote(state.plannerData, date, '운동', () => 'original');
-  const [original] = state.plannerData.dailyPlanItems;
-  Object.assign(original, { time: '09:00', important: true, alarm: true });
-  renderSelection().toggle(date, 0, true);
-  for (const title of ['관리', '반복 설정', '매주 목요일']) {
-    find(
-      renderSelectionBar(),
-      (node) => node.type === 'Button' && node.props.title === title,
-    ).props.onPress();
-  }
-  const items = state.plannerData.dailyPlanItems;
-  assert.deepEqual(
-    items.map((item) => item.date),
-    [date, '2026-12-24', '2026-12-31'],
-  );
-  assert.equal(new Set(items.map((item) => item.id)).size, 3);
-  for (const item of items) {
-    assert.deepEqual(item, {
-      ...original,
-      id: item.id,
-      date: item.date,
-      createdAt: item.createdAt,
-    });
-  }
-  assert.deepEqual(state.plannerData.recurringPlans, []);
-  assert.equal(renderSelection().active, false);
-});
-
-test('repeat skips duplicate days and stops on leap day', () => {
-  const date = '2028-02-27';
-  state.plannerData = applyDailyNote(state.plannerData, date, '운동', () => 'original');
-  state.plannerData = applyDailyNote(state.plannerData, '2028-02-28', '운동', () => 'existing');
-  renderSelection().toggle(date, 0, true);
-  renderSelection().repeat([1, 2, 3, 4, 5]);
-  assert.deepEqual(
-    state.plannerData.dailyPlanItems.map((item) => item.date),
-    [date, '2028-02-28', '2028-02-29'],
-  );
-  renderSelection().toggle('2028-02-29', 0, true);
-  renderSelection().repeat([0, 1, 2, 3, 4, 5, 6]);
-  assert.equal(state.plannerData.dailyPlanItems.length, 3);
+  assert.equal(buttonTitles(renderSelectionBar()).includes('반복 설정'), false);
+  assert.equal(renderSelection().repeat, undefined);
 });

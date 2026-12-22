@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Button, design } from '../../../components/ui';
+import { Button, Label, design } from '../../../components/ui';
 import { Dialog } from '../../../components/ui/Dialog';
 import type { ExportFormat } from '../../../services/export/types';
 import { monthLabel } from '../../../utils/date';
@@ -21,7 +21,7 @@ const exportOptions = [
 interface PlannerMenuProps {
   type: PlannerMenuType;
   month: string;
-  exporting: boolean;
+  exportProgress: string;
   onClose(): void;
   onShowExport(): void;
   onExport(format: ExportFormat): void;
@@ -31,7 +31,7 @@ interface PlannerMenuProps {
 export function PlannerMenu({
   type,
   month,
-  exporting,
+  exportProgress,
   onClose,
   onShowExport,
   onExport,
@@ -55,16 +55,23 @@ export function PlannerMenu({
         title,
         /* 선택한 파일 형식으로 월 일정 내보내기. */ onPress: () => onExport(format),
       }));
-  const disabled = !isNavigationMenu && exporting;
+  const disabled = Boolean(exportProgress);
+
+  function closeMenu() {
+    if (!disabled) {
+      onClose();
+    }
+  }
 
   return (
     <Dialog
       title={title}
-      onClose={onClose}
+      onClose={closeMenu}
       showHeader={!isNavigationMenu}
       maxWidth={isNavigationMenu ? design.layout.menuMaxWidth : undefined}
     >
       <View style={styles.items}>
+        {exportProgress ? <Label>{exportProgress}</Label> : null}
         {actions.map(({ title, onPress }) => (
           <Button
             key={title}

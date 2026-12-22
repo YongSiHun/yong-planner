@@ -50,3 +50,26 @@ test('unavailable data blocks work; errors are reported and a later retry succee
   });
   assert.equal(calls, 1);
 });
+
+test('export progress shows each stage and clears after failure', async () => {
+  const { useExportOperation } = require('../../src/hooks/useExportOperation.ts');
+  const current = () => hooks.render(() => useExportOperation());
+  const seen = [];
+  const pending = current().runExport(async (report) => {
+    for (const [stage, value] of [
+      ['compress', 42],
+      ['write', 73],
+      ['share', 100],
+    ]) {
+      report(stage, value);
+      seen.push(current().progress);
+    }
+    throw Error('sharing failed');
+  });
+  assert.equal(current().progress, '내보내기 준비 중…');
+  await pending;
+  assert.deepEqual(seen, ['압축 중 42%', '파일 저장 중 73%', '공유 중…']);
+  assert.equal(current().progress, '');
+  assert.equal(current().busy, false);
+  assert.equal(errors.length, 1);
+});

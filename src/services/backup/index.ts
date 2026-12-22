@@ -5,7 +5,7 @@ import { BackupRestoreError } from './errors';
 import { MAX_BACKUP_BYTES, MAX_ZIP_BACKUP_BYTES } from './limits';
 import { backupMonth, monthData, type PlannerBackup } from './month';
 import { ensureValid, readRecord, readTimestamp, validateData } from './validation';
-import { unzipJson, zipJson } from './zip';
+import { unzipJson, zipJsonAsync } from './zip';
 
 export { mergeMonthBackup, type PlannerBackup } from './month';
 export { validateData } from './validation';
@@ -124,9 +124,12 @@ export function createBackup(data: PlannerData, month?: string): string {
 }
 
 // 전체 플래너 백업을 ZIP 바이트로 패키징.
-export function createFullBackup(data: PlannerData): Uint8Array {
+export function createFullBackup(
+  data: PlannerData,
+  progress: (percent: number) => void,
+): Promise<Uint8Array> {
   // Sparse months stay sparse, and open-ended recurring rules are kept as rules.
   const months = [...new Set(data.dailyPlanItems.map((item) => item.date.slice(0, 7)))].sort();
 
-  return zipJson(JSON.stringify({ ...backupPayload(data), kind: 'full', months }));
+  return zipJsonAsync(JSON.stringify({ ...backupPayload(data), kind: 'full', months }), progress);
 }

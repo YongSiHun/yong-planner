@@ -1,3 +1,4 @@
+import type { ExportProgress } from '../../../services/export/types';
 import { chooseBackup } from '../../../data/export/backupFiles';
 import { shareFile } from '../../../data/export/files';
 import { createNotesBackup, mergeNotesBackup } from '../../../services/backup/notes';
@@ -5,11 +6,11 @@ import { usePlanner } from '../../../stores/planner';
 import { flushPlanner, updatePlanner } from '../../planner/controllers/persistence';
 
 // 메모만 추려 복원 가능한 파일로 공유.
-export async function exportMemoBackup() {
+export async function exportMemoBackup(progress?: ExportProgress) {
   await flushPlanner();
   const json = createNotesBackup(usePlanner.getState().data);
 
-  await shareFile('yongplanner-notes.json', json, 'application/json');
+  await shareFile('yongplanner-notes.json', json, 'application/json', progress);
 }
 
 // 선택한 백업의 메모를 현재 데이터에 병합.

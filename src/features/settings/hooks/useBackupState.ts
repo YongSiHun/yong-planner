@@ -1,4 +1,4 @@
-import { useAsyncOperation } from '../../../hooks/useAsyncOperation';
+import { useExportOperation } from '../../../hooks/useExportOperation';
 import { showDialog } from '../../../components/ui';
 import type { PlannerBackup } from '../../../services/backup';
 import { useBackupActions } from './useBackupActions';
@@ -6,7 +6,7 @@ import { restoreErrorMessage } from '../../../services/backup/errors';
 // 전체 백업과 복원의 진행 상태와 확인 관리.
 export function useBackupState() {
   const { choose, restore, backup: backupAll } = useBackupActions();
-  const { busy: isBusy, run: runAction } = useAsyncOperation();
+  const { busy: isBusy, run: runAction, progress, runExport } = useExportOperation();
 
   // 복원 실행을 잠그고 유형에 맞는 오류 표시.
   async function runRestore(action: () => Promise<void>) {
@@ -78,6 +78,7 @@ export function useBackupState() {
 
   return {
     isBusy,
+    progress,
     // 전체 백업을 시작하기 전에 범위 안내.
     handleBackup: () =>
       showDialog(
@@ -89,7 +90,7 @@ export function useBackupState() {
             text: '백업 시작',
             // 확정된 전체 백업 시작.
             onPress: () => {
-              void runAction(backupAll);
+              void runExport(backupAll);
             },
           },
         ],

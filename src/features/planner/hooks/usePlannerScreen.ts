@@ -12,7 +12,7 @@ import { useEditingActions } from './useEditingActions';
 import { useNotificationDate } from './useNotificationDate';
 import { useSearchDate } from './useSearchDate';
 import { useHolidays } from './useHolidays';
-import { useAsyncOperation } from '../../../hooks/useAsyncOperation';
+import { useExportOperation } from '../../../hooks/useExportOperation';
 import { useInlineKeyboard } from '../../../hooks/useInlineKeyboard';
 import { useMonthNavigation } from './useMonthNavigation';
 import { useNoteSelection } from './useNoteSelection';
@@ -25,7 +25,7 @@ import { useToday } from './useToday';
 export function usePlannerScreen() {
   const timeFormat = usePlanner((state) => state.data.settings.timeFormat ?? '24h');
   const { flush, exportMonth } = usePlannerActions();
-  const { busy: exporting, run: runExport } = useAsyncOperation();
+  const { progress: exportProgress, runExport } = useExportOperation();
   const error = usePlanner((state) => state.error);
   const currentDate = useToday();
   const holidays = useHolidays();
@@ -119,9 +119,12 @@ export function usePlannerScreen() {
 
   // 선택한 월 형식을 비동기로 내보내고 결과 안내.
   function handleExport(format: ExportFormat) {
-    return runExport(async () => {
-      setMenu(null);
-      await exportMonth(month, format);
+    return runExport(async (progress) => {
+      try {
+        await exportMonth(month, format, progress);
+      } finally {
+        setMenu(null);
+      }
       const copied = format === 'clipboard';
 
       if (copied) {
@@ -154,7 +157,7 @@ export function usePlannerScreen() {
     closePlannerEditor,
     menu,
     setMenu,
-    exporting,
+    exportProgress,
     dates,
     selection,
     dismissSelection,

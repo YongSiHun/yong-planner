@@ -68,15 +68,45 @@ function token(input: Uint8Array, at: number, last: Int32Array, writer: Writer) 
 }
 
 // 입력 바이트를 DEFLATE 고정 코드로 압축.
-export function deflate(input: Uint8Array): Uint8Array {
+export function* deflateSteps(input: Uint8Array) {
   const writer = new Writer();
   const last = new Int32Array(65536).fill(-1);
 
   writer.bits(3, 3);
-  for (let at = 0; at < input.length; ) {
-    at = token(input, at, last, writer);
+  let at = 0;
+
+  while (at < input.length) {
+    const end = Math.min(input.length, at + 65536);
+
+    at = compressRange(input, at, end, last, writer);
+    yield at;
   }
   emit(writer, 256);
 
   return writer.finish();
+}
+
+function compressRange(
+  input: Uint8Array,
+  at: number,
+  end: number,
+  last: Int32Array,
+  writer: Writer,
+) {
+  while (at < end) {
+    at = token(input, at, last, writer);
+  }
+
+  return at;
+}
+
+export function deflate(input: Uint8Array): Uint8Array {
+  const steps = deflateSteps(input);
+  let step = steps.next();
+
+  while (!step.done) {
+    step = steps.next();
+  }
+
+  return step.value;
 }

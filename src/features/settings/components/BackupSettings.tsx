@@ -15,7 +15,7 @@ export function BackupSettings() {
       title="데이터 백업 · 복원"
       helpTitle="백업과 복원 도움말"
       restoreLabel="JSON / ZIP 파일로 복원"
-      backupLabel={actions.isBusy ? '처리 중…' : '전체 데이터 백업 (ZIP)'}
+      backupLabel={actions.progress || (actions.isBusy ? '처리 중…' : '전체 데이터 백업 (ZIP)')}
       description="월별 일정과 메모는 JSON, 전체 데이터는 ZIP으로 복원할 수 있어요."
       onRestore={actions.handleRestore}
       onBackup={actions.handleBackup}

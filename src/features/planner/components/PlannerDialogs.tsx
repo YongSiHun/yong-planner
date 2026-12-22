@@ -15,7 +15,7 @@ export function PlannerDialogs({
   monthPickerOpen,
   month,
   menu,
-  exporting,
+  exportProgress,
   onCloseMonth,
   onChooseMonth,
   onCloseMenu,
@@ -28,7 +28,7 @@ export function PlannerDialogs({
   monthPickerOpen: boolean;
   month: string;
   menu: PlannerMenuType | null;
-  exporting: boolean;
+  exportProgress: string;
   onCloseMonth(): void;
   onChooseMonth(date: string): void;
   onCloseMenu(): void;
@@ -52,7 +52,7 @@ export function PlannerDialogs({
         <PlannerMenu
           type={menu}
           month={month}
-          exporting={exporting}
+          exportProgress={exportProgress}
           onClose={onCloseMenu}
           onShowExport={onShowExport}
           onExport={onExport}

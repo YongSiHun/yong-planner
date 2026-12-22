@@ -1,7 +1,4 @@
 import { selectedDailyItems } from '../services/selectionProjection';
-import { monthDates, weekday } from '../../../utils/date';
-import { copyConflictChecker } from '../services/copyTargets';
-import { showToast } from '../../../components/ui';
 import { useCallback } from 'react';
 import { emptySelection, useNoteSelectionStore as ui } from '../../../stores/noteSelection';
 import { usePlanner } from '../../../stores/planner';
@@ -19,8 +16,7 @@ function setActionGroup(group: SelectionActionGroup | null) {
 
 // 선택된 일정의 시간·이동·삭제 명령 구성.
 export function useSelectionActions(onBegin: () => void) {
-  const { copyDailyNotes, deleteDailyNotes, setDailyImportant, commitPlannerChanges } =
-    usePlannerActions();
+  const { deleteDailyNotes, setDailyImportant, commitPlannerChanges } = usePlannerActions();
   // 일정 선택과 하위 동작 상태 초기화.
   const clear = useCallback(() => ui.setState(emptySelection()), []);
   const copy = useSelectionCopyActions(clear);
@@ -66,40 +62,6 @@ export function useSelectionActions(onBegin: () => void) {
 
   return {
     ...copy,
-    // 원본 이후 같은 달의 해당 요일에 일반 일정을 복사한다.
-    repeat: useCallback(
-      (days: number[]) => {
-        const { selected } = ui.getState();
-        const { data } = usePlanner.getState();
-        const item = selectedDailyItems(data.dailyPlanItems, selected)[0];
-
-        const unavailable = selected.size !== 1 || !item;
-
-        if (unavailable) {
-          return;
-        }
-        const conflict = copyConflictChecker(data, selected);
-        const dates = monthDates(item.date).filter(
-          (date) => date > item.date && days.includes(weekday(date)) && !conflict(date),
-        );
-
-        const empty = dates.length === 0;
-
-        if (empty) {
-          showToast('이 달에 복사할 날짜가 없어요.');
-
-          return;
-        }
-        try {
-          copyDailyNotes(selected, dates);
-          clear();
-          showToast('일정 ' + dates.length + '개를 복사했어요.');
-        } catch (error) {
-          showToast(String(error));
-        }
-      },
-      [clear, copyDailyNotes],
-    ),
     ...time,
     clear,
     setActionGroup,

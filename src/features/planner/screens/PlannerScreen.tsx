@@ -41,7 +41,7 @@ export default function PlannerScreen() {
     closePlannerEditor,
     menu,
     setMenu,
-    exporting,
+    exportProgress,
     dates,
     selection,
     dismissSelection,
@@ -148,7 +148,7 @@ export default function PlannerScreen() {
               monthPickerOpen={monthPickerOpen}
               month={month}
               menu={menu}
-              exporting={exporting}
+              exportProgress={exportProgress}
               onCloseMonth={() => setMonthPickerOpen(false)}
               onChooseMonth={(date) => {
                 Keyboard.dismiss();

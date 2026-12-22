@@ -12,7 +12,7 @@ export function MemoBackupSettings() {
       helpTitle="메모 백업 방법"
       disabled={actions.disabled}
       restoreLabel="JSON 파일로 복원"
-      backupLabel={actions.busy ? '처리 중…' : '메모 내보내기 (JSON)'}
+      backupLabel={actions.progress || (actions.busy ? '처리 중…' : '메모 내보내기 (JSON)')}
       description="같은 메모는 백업 내용으로 갱신하고, 기기에만 있는 메모는 유지합니다."
       onRestore={actions.restore}
       onBackup={actions.backup}

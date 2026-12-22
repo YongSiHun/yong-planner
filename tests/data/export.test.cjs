@@ -8,6 +8,7 @@ const files = [];
 const fileShares = [];
 let copied;
 let writeFailure;
+let truncate;
 const mock = createModuleMock(require);
 mock('expo-crypto', { randomUUID: require('node:crypto').randomUUID });
 mock('expo-file-system', {
@@ -30,22 +31,30 @@ mock('expo-file-system', {
     get size() {
       return content.get(this.uri)?.length ?? 0;
     }
-    open() {
+    open(mode) {
+      if (mode === 'w') {
+        return {
+          writeBytes: async (bytes) => {
+            await new Promise((resolve) => setImmediate(resolve));
+            if (writeFailure) throw writeFailure;
+            this.parts ??= [];
+            this.parts.push(truncate ? bytes.slice(1) : bytes);
+          },
+          close: () => {
+            this.closed = true;
+            this.store(Buffer.concat(this.parts ?? []));
+          },
+        };
+      }
       return { readBytes: async (limit) => content.get(this.uri).subarray(0, limit), close() {} };
     }
     create() {}
     store(value) {
       content.set(this.uri, Buffer.from(value));
     }
-    async write(content) {
-      await new Promise((resolve) => setImmediate(resolve));
-      if (writeFailure) throw writeFailure;
-      this.content = content;
-      this.store(content);
-    }
   },
   Paths: { cache: 'cache' },
-  FileMode: { ReadOnly: 'r' },
+  FileMode: { ReadOnly: 'r', WriteOnly: 'w' },
 });
 mock('expo-sharing', {
   isAvailableAsync: async () => true,
@@ -85,6 +94,7 @@ function fixture() {
 beforeEach(() => {
   copied = undefined;
   writeFailure = undefined;
+  truncate = false;
   content.clear();
   picked = undefined;
   requested = undefined;
@@ -106,7 +116,7 @@ for (const [format, mimeType] of [['json', 'application/json']]) {
     assert.equal(fileShares[0].mimeType, mimeType);
     if (format === 'json') {
       const { parseBackup } = require('../../src/services/backup/index.ts');
-      const backup = parseBackup(files[0].content);
+      const backup = parseBackup(content.get(files[0].uri).toString('utf8'));
       assert.equal(backup.month, '2026-11');
       assert.equal(backup.dailyPlanItems[0].content, '회의\n장보기');
     }
@@ -188,6 +198,7 @@ test('failed file writes reject the export without opening the share sheet', asy
     exportMonth(fixture(), '2026-11-01', 'json'),
     (error) => error.cause === writeFailure && !error.message.includes('disk full'),
   );
+  assert.equal(files[0].closed, true);
   assert.equal(fileShares.length, 0);
 });
 
@@ -210,4 +221,36 @@ test('shared filenames reject directory aliases and embedded control characters'
     await assert.rejects(() => shareFile(name, '{}', 'application/json'), /파일 이름/);
   }
   assert.equal(files.length, 0);
+});
+
+test('large Korean JSON is written in chunks and shared only after closing', async () => {
+  const { shareFile } = require('../../src/data/export/files.ts');
+  const json = JSON.stringify({ text: '한글😀'.repeat(90000) });
+  const events = [];
+  await shareFile('notes.json', json, 'application/json', (...event) => events.push(event));
+  assert.ok(files[0].parts.length > 1);
+  assert.ok(files[0].closed);
+  assert.equal(content.get(fileShares[0].uri).toString(), json);
+  assert.ok(events.some(([stage, value]) => stage === 'write' && value > 0 && value < 100));
+  assert.deepEqual(events.slice(-2), [
+    ['write', 100],
+    ['share', 100],
+  ]);
+});
+
+test('a silently truncated file never reaches sharing', async () => {
+  truncate = true;
+  await assert.rejects(exportMonth(fixture(), '2026-11-01', 'json'));
+  assert.ok(files[0].closed);
+  assert.equal(fileShares.length, 0);
+});
+
+test('multi-step compression reports progress and preserves all bytes across boundaries', async () => {
+  const data = { ...emptyData(), memos: [{ ...memo, content: '일정😀'.repeat(20000) }] };
+  const events = [];
+  await exportFullBackup(data, (...event) => events.push(event));
+  assert.ok(events.some(([stage, value]) => stage === 'compress' && value > 0 && value < 100));
+  assert.deepEqual(events.at(-1), ['share', 100]);
+  pick('backup.zip', content.get(fileShares[0].uri));
+  assert.deepEqual((await chooseBackup()).memos, data.memos);
 });

@@ -1,22 +1,27 @@
 import * as Clipboard from 'expo-clipboard';
 import { randomUUID } from 'expo-crypto';
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File, FileMode, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import type { PlannerData } from '../../features/planner/types';
 import { createBackup, createFullBackup } from '../../services/backup';
 import { monthTxt } from '../../services/export';
-import type { ExportFormat } from '../../services/export/types';
+import type { ExportFormat, ExportProgress } from '../../services/export/types';
 import { createHolidayService } from '../../services/holiday';
 
-type MonthExporter = (data: PlannerData, month: string) => Promise<unknown>;
+type MonthExporter = (
+  data: PlannerData,
+  month: string,
+  progress?: ExportProgress,
+) => Promise<unknown>;
 
 const monthExporters = {
   // 월 데이터를 복원 가능한 JSON으로 직렬화.
-  json: async (data, month) =>
+  json: async (data, month, progress) =>
     shareFile(
       'yongplanner-' + month.slice(0, 7) + '.json',
       createBackup(data, month),
       'application/json',
+      progress,
     ),
   clipboard: copyMonthText,
 } satisfies Record<ExportFormat, MonthExporter>;
@@ -45,6 +50,7 @@ export async function shareFile(
   name: string,
   content: string | Uint8Array,
   mimeType: SharedMimeType,
+  progress?: ExportProgress,
 ): Promise<void> {
   const validName = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/.test(name);
 
@@ -61,11 +67,36 @@ export async function shareFile(
 
   try {
     file.create();
-    await file.write(content);
+    await writeBackup(file, content, progress);
+    progress?.('share', 100);
     await Sharing.shareAsync(file.uri, { mimeType, UTI: fileTypes[mimeType] });
   } catch (error) {
     removeShareDirectory(directory);
     throw new Error('백업 파일을 공유하지 못했어요. 다시 시도해 주세요.', { cause: error });
+  }
+}
+
+const CHUNK_SIZE = 256 * 1024;
+
+async function writeBackup(file: File, content: string | Uint8Array, progress?: ExportProgress) {
+  const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content;
+  const handle = file.open(FileMode.WriteOnly);
+
+  try {
+    progress?.('write', 0);
+    for (let offset = 0; offset < bytes.length; offset += CHUNK_SIZE) {
+      const end = Math.min(bytes.length, offset + CHUNK_SIZE);
+
+      await handle.writeBytes(bytes.slice(offset, end));
+      progress?.('write', Math.floor((100 * end) / bytes.length));
+    }
+  } finally {
+    handle.close();
+  }
+  const incomplete = file.size !== bytes.length;
+
+  if (incomplete) {
+    throw new Error('백업 파일 크기가 일치하지 않습니다.');
   }
 }
 
@@ -110,11 +141,17 @@ export async function exportMonth(
   data: PlannerData,
   month: string,
   format: ExportFormat,
+  progress?: ExportProgress,
 ): Promise<void> {
-  await monthExporters[format](data, month);
+  await monthExporters[format](data, month, progress);
 }
 
 // 전체 백업을 ZIP으로 공유.
-export async function exportFullBackup(data: PlannerData): Promise<void> {
-  await shareFile('yongplanner-backup.zip', createFullBackup(data), 'application/zip');
+export async function exportFullBackup(
+  data: PlannerData,
+  progress?: ExportProgress,
+): Promise<void> {
+  const zip = await createFullBackup(data, (percent) => progress?.('compress', percent));
+
+  await shareFile('yongplanner-backup.zip', zip, 'application/zip', progress);
 }

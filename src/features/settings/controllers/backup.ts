@@ -1,3 +1,4 @@
+import type { ExportProgress } from '../../../services/export/types';
 import { chooseBackup } from '../../../data/export/backupFiles';
 import { exportFullBackup } from '../../../data/export/files';
 import { mergeNotesBackup } from '../../../services/backup/notes';
@@ -28,7 +29,7 @@ function restoredData(current: PlannerBackup, backup: PlannerBackup) {
 }
 
 // 최신 데이터를 저장한 뒤 전체 백업 공유.
-export async function backupAllPlannerData(): Promise<void> {
+export async function backupAllPlannerData(progress?: ExportProgress): Promise<void> {
   await flushPlanner();
-  await exportFullBackup(usePlanner.getState().data);
+  await exportFullBackup(usePlanner.getState().data, progress);
 }

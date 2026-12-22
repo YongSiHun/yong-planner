@@ -1,4 +1,4 @@
-import { deflate, inflate } from './deflate';
+import { deflate, deflateSteps, inflate } from './deflate';
 import { MAX_BACKUP_BYTES, MAX_ZIP_BACKUP_BYTES } from './limits';
 import { ensureValid } from './readers';
 
@@ -18,8 +18,8 @@ function crcEntry(value: number): number {
 }
 
 // 데이터에서 CRC-32 체크섬 계산.
-function checksum(input: Uint8Array) {
-  let crc = 0xffffffff;
+function checksum(input: Uint8Array, previous = 0) {
+  let crc = previous ^ 0xffffffff;
 
   for (const byte of input) {
     crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255]!;
@@ -29,12 +29,45 @@ function checksum(input: Uint8Array) {
 }
 
 // JSON 한 개를 담는 ZIP 아카이브 작성.
-export function zipJson(json: string): Uint8Array {
+function zipInput(json: string) {
   const input = encoder.encode(json);
   const validSize = input.length <= MAX_BACKUP_BYTES;
 
   ensureValid(validSize, '백업 파일은 압축 전 50MB 이하여야 합니다.');
-  const deflated = deflate(input);
+
+  return input;
+}
+
+export function zipJson(json: string): Uint8Array {
+  const input = zipInput(json);
+
+  return archive(input, deflate(input), checksum(input));
+}
+
+// 같은 압축 스트림을 이어 쓰면서 UI가 갱신될 시간을 확보한다.
+export async function zipJsonAsync(json: string, progress: (percent: number) => void) {
+  progress(0);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const input = zipInput(json);
+  const steps = deflateSteps(input);
+  let start = 0;
+  let crc = 0;
+  let step = steps.next();
+
+  while (!step.done) {
+    const end = step.value;
+
+    crc = checksum(input.subarray(start, end), crc);
+    start = end;
+    progress(Math.floor((100 * end) / input.length));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    step = steps.next();
+  }
+
+  return archive(input, step.value, crc);
+}
+
+function archive(input: Uint8Array, deflated: Uint8Array, crc: number) {
   const smaller = deflated.length < input.length;
   const compressed = smaller ? deflated : input;
   const method = smaller ? 8 : 0;
@@ -42,7 +75,6 @@ export function zipJson(json: string): Uint8Array {
   const centralSize = 46 + filename.length;
   const output = new Uint8Array(localSize + centralSize + 22);
   const view = new DataView(output.buffer);
-  const crc = checksum(input);
 
   view.setUint32(0, 0x04034b50, true);
   view.setUint16(4, 20, true);

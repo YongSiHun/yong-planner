@@ -2,14 +2,11 @@ import { View } from 'react-native';
 import { Button, useTheme } from '../../../components/ui';
 import type { NoteSelectionModel } from '../types/presentation';
 import { Dialog } from '../../../components/ui/Dialog';
-import { weekday, weekdays } from '../../../utils/date';
 import * as styles from './SelectionBar.styles';
 
 type SelectionBarModel = Pick<
   NoteSelectionModel,
   | 'selected'
-  | 'selectedItems'
-  | 'repeat'
   | 'allImportant'
   | 'actionGroup'
   | 'setActionGroup'
@@ -22,7 +19,7 @@ type SelectionBarModel = Pick<
   | 'requestDelete'
 >;
 
-// 선택한 일정의 관리 메뉴와 반복 주기를 한 대화상자에서 표시.
+// 선택한 일정의 관리 메뉴 표시.
 export function SelectionBar({
   selection,
   month,
@@ -31,10 +28,8 @@ export function SelectionBar({
   month: string;
 }) {
   const theme = useTheme();
-  const { actionGroup, setActionGroup, selectedItems } = selection;
+  const { actionGroup, setActionGroup } = selection;
   const count = selection.selected.size;
-  const single = count === 1 && selectedItems.length === 1;
-  const repeating = isRepeatMenu(actionGroup, single);
   const close = () => setActionGroup(null);
 
   return (
@@ -71,16 +66,14 @@ export function SelectionBar({
         />
       </View>
       {actionGroup ? (
-        <Dialog title={dialogTitle(repeating)} showHeader={repeating} scrollable onClose={close}>
-          {menuActions(selection, month, single, repeating).map((action) => (
+        <Dialog title="일정 관리" showHeader={false} scrollable onClose={close}>
+          {menuActions(selection, month).map((action) => (
             <Button
               key={action.title}
               title={action.title}
-              disabled={!count || Boolean(action.disabled)}
+              disabled={!count}
               onPress={() => {
-                const disabled = !count || action.disabled;
-
-                if (disabled) {
+                if (!count) {
                   return;
                 }
                 close();
@@ -94,40 +87,14 @@ export function SelectionBar({
   );
 }
 
-function isRepeatMenu(group: SelectionBarModel['actionGroup'], single: boolean) {
-  return group === 'repeat' && single;
-}
-
-function dialogTitle(repeating: boolean) {
-  return repeating ? '반복 설정' : '일정 관리';
-}
-
-function menuActions(
-  selection: SelectionBarModel,
-  month: string,
-  single: boolean,
-  repeating: boolean,
-) {
-  const { selectedItems } = selection;
-  const day = single ? weekday(selectedItems[0]!.date) : 0;
-  const { setActionGroup } = selection;
-  const actions: { title: string; disabled?: boolean; onPress(): void }[] = repeating
-    ? [
-        { title: '매일', onPress: () => selection.repeat([0, 1, 2, 3, 4, 5, 6]) },
-        { title: '평일 (월~금)', onPress: () => selection.repeat([1, 2, 3, 4, 5]) },
-        { title: '매주 ' + weekdays[day] + '요일', onPress: () => selection.repeat([day]) },
-        { title: '뒤로', onPress: () => setActionGroup('manage') },
-      ]
-    : [
-        { title: '시간 설정', onPress: selection.openTime },
-        { title: '알람 설정', onPress: selection.toggleAlarm },
-        { title: '반복 설정', disabled: !single, onPress: () => setActionGroup('repeat') },
-        {
-          title: selection.allImportant ? '중요 표시 해제' : '중요 표시',
-          onPress: selection.toggleImportant,
-        },
-        { title: '이 달 전체 선택', onPress: () => selection.selectAll(month) },
-      ];
-
-  return actions;
+function menuActions(selection: SelectionBarModel, month: string) {
+  return [
+    { title: '시간 설정', onPress: selection.openTime },
+    { title: '알람 설정', onPress: selection.toggleAlarm },
+    {
+      title: selection.allImportant ? '중요 표시 해제' : '중요 표시',
+      onPress: selection.toggleImportant,
+    },
+    { title: '이 달 전체 선택', onPress: () => selection.selectAll(month) },
+  ];
 }
