@@ -24,7 +24,12 @@ export function useBackupState() {
     await restore(data);
     showDialog(
       '복원 완료',
-      data.kind === 'notes' ? '메모를 불러왔습니다.' : '백업 데이터를 불러왔습니다.',
+      data.kind === 'notes'
+        ? '메모를 불러왔습니다.'
+        : '백업 데이터를 불러왔습니다.' +
+            (data.correctedAlarms
+              ? '\n시간이나 내용이 없는 일정의 알람 ' + data.correctedAlarms + '개를 해제했어요.'
+              : ''),
     );
   }
 

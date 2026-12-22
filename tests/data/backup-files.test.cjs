@@ -65,7 +65,7 @@ beforeEach(() => {
 
 test('the picker accepts missing size and restores JSON without trusting provider metadata', async () => {
   assert.deepEqual(await chooseBackup(), emptyData());
-  assert.deepEqual(options, { type: '*/*', multiple: false, copyToCacheDirectory: true });
+  assert.deepEqual(options, { type: '*/*', multiple: false, copyToCacheDirectory: false });
   assert.deepEqual(reads, [MAX_ZIP_BACKUP_BYTES + 1]);
   assert.deepEqual(deleted, [pickerUri]);
   assert.equal(closed, 1);
@@ -103,4 +103,11 @@ test('actual JSON bytes are limited even if the reported size is zero', async ()
   content = new Uint8Array(MAX_BACKUP_BYTES + 1);
   await assert.rejects(chooseBackup, /50MB/);
   assert.equal(closed, 1);
+});
+
+test('oversized provider metadata prevents opening the file', async () => {
+  result.assets[0].size = MAX_ZIP_BACKUP_BYTES + 1;
+  await assert.rejects(chooseBackup, /50MB/);
+  assert.deepEqual(reads, []);
+  assert.equal(closed, 0);
 });

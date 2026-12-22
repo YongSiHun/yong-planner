@@ -1,7 +1,7 @@
 import { addDays } from 'date-fns';
 import type { HolidayService } from '../../../services/holiday';
 import { dateKey, parseDate } from '../../../utils/date';
-import { dailyItemsForDate, plansForDate } from '../../planner/services/plans';
+import { plansForDate } from '../../planner/services/plans';
 import { displayPlanEntry, formatScheduleContent } from '../../planner/services/time';
 import type { DailyPlanItem, PlannerData } from '../../planner/types';
 import type { NotificationPlan, NotificationPreferences, PlannedNotification } from '../types';
@@ -9,7 +9,6 @@ import type { NotificationPlan, NotificationPreferences, PlannedNotification } f
 export const NOTIFICATION_PREFIX = 'yong-planner:';
 export const MAX_PENDING_NOTIFICATIONS = 60;
 const SUMMARY_DAYS = 7;
-const ALARM_DAYS = 30;
 
 // 일정 ID를 기기 예약에 쓸 식별자로 변환.
 export function alarmScheduleKey(id: string) {
@@ -95,8 +94,11 @@ function alarmForItem(item: DailyPlanItem, data: PlannerData): PlannedNotificati
 // 대상 기간의 일정 알람 목록 계산.
 function futureAlarms(data: PlannerData, now: Date): PlannedNotification[] {
   // Just daily items can carry an alarm. Summaries still expand and order recurring plans.
-  return datesAhead(now, ALARM_DAYS)
-    .flatMap((date) => dailyItemsForDate(data, date).map((item) => alarmForItem(item, data)))
+  const today = dateKey(now);
+
+  return data.dailyPlanItems
+    .filter((item) => item.alarm && item.date >= today)
+    .map((item) => alarmForItem(item, data))
     .filter((item): item is PlannedNotification => item !== null && item.at! > now.getTime())
     .sort((a, b) => a.at! - b.at! || a.id.localeCompare(b.id));
 }
@@ -133,5 +135,6 @@ export function buildNotificationPlan(
     summary: showSummary ? summaryForDate(data, dateKey(now), holidays, null) : null,
     pending: [...summaries, ...alarms.slice(0, available)].sort((a, b) => a.at! - b.at!),
     truncated: alarms.length > available,
+    unscheduledAlarms: Math.max(0, alarms.length - available),
   };
 }

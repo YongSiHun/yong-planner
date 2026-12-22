@@ -93,7 +93,9 @@ export default function NotificationsScreen() {
           />
         </View>
         <View style={styles.divider(theme)} />
-        <AlarmSettings />
+        <AlarmSettings
+          counts={state.error || !state.permission?.granted ? null : state.alarmCounts}
+        />
         <NotificationError
           message={state.error}
           disabled={disabled}
@@ -146,7 +148,7 @@ function NotificationError({
 }
 
 // 일정 알람의 권한 설정과 해제 동작 표시.
-function AlarmSettings() {
+function AlarmSettings({ counts }: { counts: { scheduled: number; unscheduled: number } | null }) {
   const theme = useTheme();
   const { busy, requestDelete } = useAlarmSettings();
   const unavailable = usePlanner((state) => !state.ready || state.restoring);
@@ -154,6 +156,17 @@ function AlarmSettings() {
   return (
     <View style={styles.permissionSection}>
       <Label style={styles.heading}>알람</Label>
+      {counts && (
+        <Label muted>
+          예약 {counts.scheduled}개 · 미예약 {counts.unscheduled}개
+        </Label>
+      )}
+      {counts && counts.unscheduled > 0 && (
+        <Label style={styles.errorLabel(theme)}>
+          예약 한도에 도달해 가까운 알람부터 예약했어요. 예약 자리가 생긴 뒤 앱을 다시 열면 남은
+          알람을 예약해요.
+        </Label>
+      )}
       <Button
         labelSize={buttonLabelSize}
         title="모든 알람 삭제"

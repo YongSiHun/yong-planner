@@ -34,7 +34,7 @@ async function pickBackup() {
     return await DocumentPicker.getDocumentAsync({
       type: '*/*',
       multiple: false,
-      copyToCacheDirectory: true,
+      copyToCacheDirectory: false,
     });
   } catch {
     throw new BackupRestoreError('selection');
@@ -45,7 +45,7 @@ async function pickBackup() {
 async function readBackupFile(asset: DocumentPicker.DocumentPickerAsset) {
   try {
     const file = new File(asset.uri);
-    const tooLarge = file.size > MAX_ZIP_BACKUP_BYTES;
+    const tooLarge = Math.max(asset.size ?? 0, file.size) > MAX_ZIP_BACKUP_BYTES;
 
     if (tooLarge) {
       throw new BackupRestoreError('size');

@@ -30,4 +30,5 @@ export interface NotificationPlan {
   summary: PlannedNotification | null;
   pending: PlannedNotification[];
   truncated: boolean;
+  unscheduledAlarms: number;
 }

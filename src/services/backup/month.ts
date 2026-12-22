@@ -2,7 +2,11 @@ import type { PlannerData, RecurringPlan } from '../../features/planner/types';
 import { monthDates, parseDate } from '../../utils/date';
 import { validateData } from './validation';
 
-export type PlannerBackup = PlannerData & { month?: string; kind?: 'notes' | 'full' };
+export type PlannerBackup = PlannerData & {
+  month?: string;
+  kind?: 'notes' | 'full';
+  correctedAlarms?: number;
+};
 
 // 월 백업 범위가 올바른지 확인.
 export function backupMonth(value: unknown): string {
@@ -81,7 +85,12 @@ function outsideSegments(plan: RecurringPlan, first: string, last: string, fresh
   const id = hasBefore ? fresh() : plan.id;
 
   after.setUTCDate(after.getUTCDate() + 1);
-  segments.push({ ...plan, id, startDate: after.toISOString().slice(0, 10) });
+  segments.push({
+    ...plan,
+    id,
+    sortKey: plan.sortKey ?? plan.id,
+    startDate: after.toISOString().slice(0, 10),
+  });
 
   return segments;
 }
@@ -136,7 +145,11 @@ export function mergeMonthBackup(current: PlannerData, backup: PlannerBackup): P
     ],
     recurringPlans: [
       ...Array.from(segments.values()).flat(),
-      ...incoming.recurringPlans.map((plan) => ({ ...plan, id: recurringIds.get(plan.id)! })),
+      ...incoming.recurringPlans.map((plan) => ({
+        ...plan,
+        sortKey: plan.sortKey ?? plan.id,
+        id: recurringIds.get(plan.id)!,
+      })),
     ],
     recurringPlanExceptions: [
       ...current.recurringPlanExceptions

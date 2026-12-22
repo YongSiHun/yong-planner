@@ -9,6 +9,7 @@ export interface DailyPlanItem {
 }
 export type HolidayPolicy = 'include' | 'exclude' | 'only';
 export interface RecurringPlan {
+  sortKey?: string;
   id: string;
   title: string;
   time: string | null;

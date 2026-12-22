@@ -30,7 +30,29 @@ function parseBackupJson(json: string): PlannerBackup {
   readTimestamp(root.exportedAt);
   const data = pruneMemoTrash(validateData(root));
 
-  return monthly ? monthData(data, backupMonth(root.month)) : addBackupKind(data, root.kind);
+  const backup: PlannerBackup = monthly
+    ? monthData(data, backupMonth(root.month))
+    : addBackupKind(data, root.kind);
+
+  return normalizeBackupAlarms(backup);
+}
+
+// 이전 백업에서 예약할 수 없는 알람만 해제하고 복원 안내에 반영.
+function normalizeBackupAlarms(backup: PlannerBackup): PlannerBackup {
+  const notesOnly = backup.kind === 'notes';
+
+  if (notesOnly) {
+    return backup;
+  }
+  const invalid = backup.dailyPlanItems.filter(
+    (item) => item.alarm && (!item.time || !item.content.trim()),
+  );
+
+  invalid.forEach((item) => {
+    delete item.alarm;
+  });
+
+  return invalid.length ? { ...backup, correctedAlarms: invalid.length } : backup;
 }
 
 // 백업 버전과 범위 메타데이터 검증.

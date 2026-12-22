@@ -71,6 +71,7 @@ export function readRecurringPlan(value: unknown): RecurringPlan {
 
   return {
     id: readIdentifier(plan.id),
+    ...(plan.sortKey === undefined ? {} : { sortKey: readIdentifier(plan.sortKey) }),
     title: readTitle(plan.title),
     time: readTime(plan.time),
     startDate,

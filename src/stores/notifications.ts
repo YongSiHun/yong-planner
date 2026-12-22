@@ -13,6 +13,7 @@ export const useNotificationStore = create<{
   error: string | null;
   count: number;
   truncated: boolean;
+  alarmCounts: { scheduled: number; unscheduled: number } | null;
 }>(() => ({
   preferences: defaultNotificationPreferences,
   permission: null,
@@ -21,4 +22,5 @@ export const useNotificationStore = create<{
   error: null,
   count: 0,
   truncated: false,
+  alarmCounts: null,
 }));

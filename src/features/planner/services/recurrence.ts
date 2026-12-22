@@ -75,6 +75,6 @@ export function recurringEntry(
     kind: 'recurring',
     time,
     content: timePrefix + title,
-    sortKey: plan.id,
+    sortKey: plan.sortKey ?? plan.id,
   };
 }

@@ -20,6 +20,7 @@ test('disabled notification planning never schedules untimed or past alarms', ()
       summary: null,
       pending: [],
       truncated: false,
+      unscheduledAlarms: 0,
     },
   );
   const plan = buildNotificationPlan(
@@ -85,6 +86,7 @@ test('OS pending limit keeps nearest alarms without duplicating stable IDs', () 
   );
   assert.equal(plan.pending.length, MAX_PENDING_NOTIFICATIONS);
   assert.equal(plan.truncated, true);
+  assert.equal(plan.unscheduledAlarms, 17);
   assert.equal(new Set(plan.pending.map((item) => item.id)).size, plan.pending.length);
   const alarms = plan.pending.filter((item) => item.kind === 'alarm');
   assert.equal(alarms.length, 53);
@@ -129,4 +131,24 @@ test('status bar summaries use commas and explicitly mark empty schedules as non
   ).summary;
   assert.equal(empty.hasSchedules, false);
   assert.equal(empty.body, '등록된 일정이 없어요.');
+});
+
+test('alarms beyond thirty days remain eligible and are scheduled nearest first', () => {
+  const data = seed();
+  data.dailyPlanItems = ['2028-01-01', '2026-12-08'].map((date) => ({
+    ...data.dailyPlanItems[0],
+    date,
+    id: date,
+  }));
+  const plan = buildNotificationPlan(
+    data,
+    { ...defaultNotificationPreferences, summary: false, alarms: true },
+    now,
+    holidays,
+  );
+  assert.deepEqual(
+    plan.pending.map((item) => item.date),
+    ['2026-12-08', '2028-01-01'],
+  );
+  assert.equal(plan.unscheduledAlarms, 0);
 });

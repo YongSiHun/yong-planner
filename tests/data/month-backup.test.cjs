@@ -204,3 +204,20 @@ test('UTF-8 limits handle ASCII, Korean, emoji and isolated surrogate characters
     if (bytes > 0) assert.equal(fitsUtf8Limit(text, bytes - 1), false);
   }
 });
+
+test('monthly replacement keeps default recurring order inside and after the month across round trips', () => {
+  const data = emptyData();
+  data.recurringPlans = ['b', 'a'].map((id) => ({ ...fixture().recurringPlans[0], id, title: id }));
+  const merged = mergeMonthBackup(data, parseBackup(createBackup(data, '2026-11-01')));
+  const restored = parseBackup(createBackup(merged));
+  for (const date of ['2026-10-01', '2026-11-01', '2026-12-01'])
+    assert.deepEqual(visible(restored, date), visible(data, date));
+});
+test('legacy alarms without time are disabled and counted only in the restored month', () => {
+  const data = fixture();
+  for (const item of data.dailyPlanItems) item.time = null;
+  const backup = parseBackup(createBackup(data, '2026-11-01'));
+  assert.equal(backup.correctedAlarms, 1);
+  assert.equal(backup.dailyPlanItems[0].alarm, undefined);
+  assert.equal(parseBackup(createBackup(data)).correctedAlarms, 3);
+});

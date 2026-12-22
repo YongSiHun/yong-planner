@@ -38,7 +38,18 @@ async function synchronize(): Promise<void> {
   const port = await createNativeNotificationPort(scheduling);
 
   await reconcileNotifications(port, plan, JSON.stringify(scheduling));
-  ui.setState({ permission, count: plan.pending.length, truncated: plan.truncated, error: null });
+  ui.setState({
+    permission,
+    count: plan.pending.length,
+    alarmCounts: permission.granted
+      ? {
+          scheduled: plan.pending.filter((item) => item.kind === 'alarm').length,
+          unscheduled: plan.unscheduledAlarms,
+        }
+      : null,
+    truncated: plan.truncated,
+    error: null,
+  });
 }
 
 // 알림 동기화를 큐에 넣어 순서대로 실행.
