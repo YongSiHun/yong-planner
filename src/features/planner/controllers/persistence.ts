@@ -1,3 +1,13 @@
+import { randomUUID } from 'expo-crypto';
+import {
+  readDrafts,
+  writeDraft,
+  removeDraft,
+  clearDrafts,
+  type EditorDraft,
+} from '../../../database/repositories/drafts';
+import { applyMemo } from '../../notes/services/memo';
+import { applyDailyNote, finalizeDailyNote } from '../services/noteItems';
 import { pruneMemoTrash } from '../../notes/services/trash';
 import { emptySelection, useNoteSelectionStore } from '../../../stores/noteSelection';
 import { persistData, restoreData } from '../../../database/repositories/persist';
@@ -7,6 +17,7 @@ import { usePlanner } from '../../../stores/planner';
 import { type PlannerData } from '../types';
 import { WriteQueue } from '../../../services/WriteQueue';
 
+const checkpoints = new Map<string, EditorDraft>();
 const queue = new WriteQueue();
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -18,6 +29,7 @@ export function stagePlannerChange(
   key: string,
   change: (data: PlannerData) => PlannerData,
   timing: 'pause' | 'finish' = 'pause',
+  draft?: EditorDraft,
 ) {
   const state = usePlanner.getState();
   const unavailable = !state.ready || state.restoring;
@@ -26,6 +38,9 @@ export function stagePlannerChange(
     return;
   }
   pendingChanges.set(key, change);
+  if (draft) {
+    checkpoint(key, draft);
+  }
   const waitForFinish = timing === 'finish';
 
   if (waitForFinish) {
@@ -43,6 +58,28 @@ function applyPendingChanges(data: PlannerData): PlannerData {
 // 대기 중인 편집을 플래너 상태에 반영.
 export function commitPlannerChanges(): void {
   updatePlanner((data) => data);
+}
+
+function checkpoint(key: string, draft: EditorDraft) {
+  checkpoints.set(key, draft);
+  try {
+    writeDraft(draft);
+  } catch {
+    usePlanner.setState({ error: '일정 초안을 저장하지 못했어요.' });
+  }
+}
+
+function recoverDraft(data: PlannerData, draft: EditorDraft): PlannerData {
+  const schedule = draft.kind === 'schedule';
+
+  if (schedule) {
+    const { date, text, replaceTimes } = draft;
+
+    return finalizeDailyNote(applyDailyNote(data, date, text, randomUUID, replaceTimes), date);
+  }
+  const trashed = data.memos?.some((m) => m.id === draft.memo.id && m.deletedAt !== undefined);
+
+  return trashed ? data : applyMemo(data, draft.memo);
 }
 
 let initializing: Promise<void> | undefined;
@@ -63,8 +100,18 @@ export const initializePlanner = () => {
   }
 
   initializing = loadData()
-    .then((data) => {
-      usePlanner.setState({ data, ready: true, error: null });
+    .then(async (data) => {
+      const drafts = readDrafts();
+      const recovered = drafts.reduce((current, { draft }) => recoverDraft(current, draft), data);
+      const changed = recovered !== data;
+
+      if (changed) {
+        await persistData(recovered);
+      }
+      for (const { key } of drafts) {
+        removeDraft(key);
+      }
+      usePlanner.setState({ data: recovered, ready: true, error: null });
     })
     .catch((error: unknown) => {
       usePlanner.setState({
@@ -110,14 +157,29 @@ export const updatePlanner = (change: (data: PlannerData) => PlannerData, immedi
   }, 500);
 };
 
+// 저장 도중 새 입력이 도착했다면 다음 저장이 끝날 때까지 남긴다.
+function clearCommitted(saved: Map<string, EditorDraft>) {
+  for (const [key, draft] of saved) {
+    const savedLatest = checkpoints.get(key) === draft && !pendingChanges.has(key);
+
+    if (savedLatest) {
+      removeDraft(key);
+      checkpoints.delete(key);
+    }
+  }
+}
+
 // 저장 큐를 통해 최신 플래너 스냅샷을 확정.
 export const flushPlanner = async () => {
   commitPlannerChanges();
   clearTimeout(timer);
   await queue.enqueue(async () => {
+    commitPlannerChanges();
     const hasPendingChanges = usePlanner.getState().dirty;
 
     if (!hasPendingChanges) {
+      clearCommitted(checkpoints);
+
       return;
     }
     usePlanner.setState({ saving: true });
@@ -126,7 +188,10 @@ export const flushPlanner = async () => {
       while (usePlanner.getState().dirty) {
         const snapshot = usePlanner.getState();
 
+        const saved = new Map(checkpoints);
+
         await persistData(snapshot.data);
+        clearCommitted(saved);
         commitPlannerChanges();
         usePlanner.setState({
           dirty: usePlanner.getState().revision !== snapshot.revision,
@@ -158,6 +223,7 @@ export const restorePlanner = async (input: unknown) => {
     await flushPlanner();
     await queue.enqueue(async () => {
       await restoreData(data);
+      clearDrafts();
       usePlanner.setState({
         data,
         dirty: false,

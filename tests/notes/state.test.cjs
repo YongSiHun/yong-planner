@@ -4,6 +4,17 @@ const { createModuleMock } = require('../support/mock-module.cjs');
 const { deleteConfirmation } = require('../../src/services/confirmation.ts');
 const hooks = createHookHarness();
 const mock = createModuleMock(require);
+let appStateChange;
+const drafts = new Map();
+mock('expo-sqlite/kv-store', require('../support/drafts.cjs')(drafts));
+mock('react-native', {
+  AppState: {
+    addEventListener: (_, handler) => {
+      appStateChange = handler;
+      return { remove() {} };
+    },
+  },
+});
 let nextId = 0;
 let toast, dialog, reported, deleted, restored, saved, fail, store;
 mock('react', hooks.react);
@@ -25,6 +36,7 @@ mock('../../src/components/ui/index.tsx', {
 mock('../../src/stores/planner.ts', { usePlanner: (select) => select(store) });
 mock('../../src/features/notes/hooks/useMemoActions.ts', {
   useMemoActions: () => ({
+    ...require('../../src/features/notes/controllers/drafts.ts'),
     createMemoId: () => 'draft-' + ++nextId,
     deleteMemos: async (ids) => {
       if (fail) throw Error('write failed');
@@ -37,6 +49,7 @@ mock('../../src/features/notes/hooks/useMemoActions.ts', {
     saveMemo: async (...args) => {
       saved = args;
       if (fail) throw Error('write failed');
+      return { id: args[0], content: args[1], title: args[2] };
     },
   }),
 });
@@ -50,6 +63,7 @@ async function confirmDelete() {
 }
 beforeEach(() => {
   hooks.reset();
+  drafts.clear();
   toast = dialog = reported = deleted = restored = saved = undefined;
   fail = false;
   store = {
@@ -252,4 +266,41 @@ test('retrying a new memo reuses the ID from the failed write', async () => {
   await render().save();
   assert.equal(saved[0], first);
   assert.equal(render().editing, undefined);
+});
+
+test('home saves a new memo and subsequent edits under the same ID without closing', async () => {
+  render().open(null);
+  const editor = render();
+  editor.setTitle('title');
+  editor.setContent('first');
+  const [key] = drafts.keys();
+  assert.equal(JSON.parse(drafts.get(key)).memo.content, 'first');
+  appStateChange('inactive');
+  appStateChange('background');
+  await new Promise(setImmediate);
+  const id = render().editing.id;
+  assert.deepEqual(saved, [id, 'first', 'title']);
+  assert.equal(drafts.size, 0);
+  render().setContent('second');
+  appStateChange('background');
+  await new Promise(setImmediate);
+  assert.deepEqual(saved, [id, 'second', 'title']);
+  assert.equal(render().content, 'second');
+  render().closeEditor();
+  assert.equal(render().editing, undefined);
+});
+
+test('undo, discard and failed background saves preserve only recoverable edits', async () => {
+  render().open(null);
+  render().setContent('draft');
+  render().undo();
+  assert.equal(drafts.size, 0);
+  render().redo();
+  fail = true;
+  appStateChange('background');
+  await new Promise(setImmediate);
+  assert.equal(drafts.size, 1);
+  render().closeEditor();
+  dialog.actions.find((action) => action.style === 'destructive').onPress();
+  assert.equal(drafts.size, 0);
 });

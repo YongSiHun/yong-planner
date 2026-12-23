@@ -1,3 +1,4 @@
+import { checkpointMemo, discardMemoDraft } from '../controllers/drafts';
 import {
   saveMemo,
   deleteMemos,
@@ -10,6 +11,8 @@ import {
 import { randomUUID } from 'expo-crypto';
 
 const actions = {
+  checkpointMemo,
+  discardMemoDraft,
   createMemoId: randomUUID,
   saveMemo,
   deleteMemos,

@@ -2,9 +2,12 @@ const { assert, test } = require('../support/test.cjs');
 const { createModuleMock } = require('../support/mock-module.cjs');
 const { emptyData } = require('../../src/features/planner/types/index.ts');
 const mock = createModuleMock(require);
+const drafts = new Map();
+mock('expo-sqlite/kv-store', require('../support/drafts.cjs')(drafts));
+let loaded;
 let id = 0;
 mock('expo-crypto', { randomUUID: () => 'id-' + ++id });
-mock('../../src/database/repositories/planner.ts', { loadData: async () => emptyData() });
+mock('../../src/database/repositories/planner.ts', { loadData: async () => loaded ?? emptyData() });
 const writes = [];
 let block;
 let fail = false;
@@ -215,10 +218,12 @@ test('an in-flight save drains newly staged keystrokes before resolving', async 
   const saving = flushPlanner();
   await new Promise((resolve) => setImmediate(resolve));
   stageDailyNote('2026-11-24', 'latest', true);
+  assert.equal(JSON.parse(drafts.get('2026-11-24')).text, 'latest');
   block = null;
   release();
   await saving;
   assert.equal(writes.at(-1).dailyPlanItems[0].content, 'latest');
+  assert.equal(drafts.has('2026-11-24'), false);
   assert.equal(usePlanner.getState().dirty, false);
 });
 
@@ -318,4 +323,36 @@ test('opening a legacy occurrence detaches only that day and preserves overrides
   ]);
   assert.deepEqual(next.recurringPlans, data.recurringPlans);
   await flushPlanner();
+});
+
+test('cold start recovers new and edited memos and schedules before publishing ready', async () => {
+  const { writeDraft } = require('../../src/database/repositories/drafts.ts');
+  const { checkpointMemo } = require('../../src/features/notes/controllers/drafts.ts');
+  const date = '2026-12-23';
+  const updatedAt = '2026-12-22T00:00:00.000Z';
+  loaded = {
+    ...emptyData(),
+    memos: [{ id: 'a', content: 'before', updatedAt }],
+    dailyPlanItems: [{ id: 'd', date, content: 'before', createdAt: updatedAt }],
+  };
+  checkpointMemo('a', { title: 'edited', body: 'after' });
+  checkpointMemo('b', { title: 'new', body: '' });
+  writeDraft({ kind: 'schedule', date, text: 'after,09:00 meeting,', replaceTimes: true });
+  usePlanner.setState({ ready: false, dirty: false });
+  fail = true;
+  await assert.rejects(initializePlanner());
+  assert.equal(drafts.size, 3);
+  await initializePlanner();
+  const { data } = usePlanner.getState();
+  assert.equal(data.memos.length, 2);
+  assert.equal(data.memos[0].createdAt, updatedAt);
+  assert.equal(data.memos[0].content, 'after');
+  assert.equal(data.memos[1].title, 'new');
+  assert.deepEqual(
+    data.dailyPlanItems.map((item) => item.content),
+    ['after', 'meeting'],
+  );
+  assert.equal(data.dailyPlanItems[1].time, '09:00');
+  assert.equal(drafts.size, 0);
+  assert.equal(writes.at(-1), data);
 });

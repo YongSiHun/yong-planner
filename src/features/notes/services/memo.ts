@@ -1,4 +1,4 @@
-import type { Memo } from '../../planner/types';
+import type { Memo, PlannerData } from '../../planner/types';
 
 export interface MemoDraft {
   readonly title: string;
@@ -46,4 +46,25 @@ function legacyBody(content: string, lineEnd: number): string {
   }
 
   return content.slice(lineEnd + 1).replace(/\r\n/g, '\n');
+}
+
+export function applyMemo(data: PlannerData, memo: Memo): PlannerData {
+  const trashed = data.memos?.some((item) => item.id === memo.id && item.deletedAt !== undefined);
+
+  if (trashed) {
+    throw new Error('휴지통의 메모는 복구 후 수정해 주세요.');
+  }
+
+  const original = data.memos?.find((item) => item.id === memo.id);
+
+  return {
+    ...data,
+    memos: [
+      ...(data.memos ?? []).filter((item) => item.id !== memo.id),
+      {
+        ...memo,
+        createdAt: original?.createdAt ?? original?.updatedAt ?? memo.updatedAt,
+      },
+    ],
+  };
 }

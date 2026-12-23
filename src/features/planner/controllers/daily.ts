@@ -18,6 +18,7 @@ export function stageDailyNote(
   date: string,
   text: string | (() => string),
   replaceTimes = false,
+  timing: 'pause' | 'finish' = 'pause',
 ): void {
   const deferred = typeof text === 'function';
 
@@ -26,7 +27,12 @@ export function stageDailyNote(
 
     return;
   }
-  stagePlannerChange(date, dailyNoteChange(date, text, replaceTimes));
+  stagePlannerChange(date, dailyNoteChange(date, text, replaceTimes), timing, {
+    kind: 'schedule',
+    date,
+    text,
+    replaceTimes,
+  });
 }
 
 // 하루 일정 입력을 데이터 변경 명령으로 변환.

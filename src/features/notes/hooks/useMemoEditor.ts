@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react';
-import { showDialog, showDeleteDialog, showToast } from '../../../components/ui';
-import { memoCloseAction } from '../services/editor';
+import { AppState } from 'react-native';
+import type { MemoDraft } from '../services/memo';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { report, showDialog, showDeleteDialog, showToast } from '../../../components/ui';
+import { memoCloseAction, recoverableMemoDraft } from '../services/editor';
 import { memoFields } from '../services/memo';
 import { memoInputError, memoLengthError, memoLimitNotice } from '../services/validation';
 import type { Memo } from '../../planner/types';
@@ -13,7 +15,57 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
   const draftId = useRef<string | null>(null);
   const actions = useMemoActions();
   const [editing, setEditing] = useState<Memo | null | undefined>();
-  const { reset, ...history } = useMemoHistory();
+  const pending = useRef<MemoDraft | null>(null);
+  const checkpoint = useCallback(
+    (draft: MemoDraft) => {
+      const id = draftId.current;
+
+      const inactive = !id || editing === undefined || editing?.deletedAt !== undefined;
+
+      if (inactive) {
+        return;
+      }
+      pending.current = recoverableMemoDraft(editing, draft);
+      try {
+        actions.checkpointMemo(id, pending.current);
+      } catch (error) {
+        report(error);
+      }
+    },
+    [actions, editing],
+  );
+  const { reset, ...history } = useMemoHistory(checkpoint);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      const draft = pending.current;
+      const id = draftId.current;
+
+      const skip = state === 'active' || !id || !draft;
+
+      if (skip) {
+        return;
+      }
+      void run(async () => {
+        const saved = await actions.saveMemo(id, draft.body, draft.title);
+
+        const switched = draftId.current !== id;
+
+        if (switched) {
+          return;
+        }
+        setEditing(saved);
+        const unchanged = pending.current === draft;
+
+        if (unchanged) {
+          pending.current = null;
+          actions.discardMemoDraft(id);
+        }
+      });
+    });
+
+    return () => subscription.remove();
+  }, [actions, run]);
   const { title, content } = history;
 
   // 선택한 메모나 새 메모를 편집에 로드.
@@ -23,6 +75,7 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
     }
     const fields = memoFields(memo);
 
+    pending.current = null;
     draftId.current = memo?.id ?? actions.createMemoId();
     setEditing(memo);
     reset(fields);
@@ -30,6 +83,14 @@ export function useMemoEditor({ disabled, isRunning, run }: MemoOperation) {
 
   // 초안과 편집 UI 상태 초기화.
   function resetEditor() {
+    const id = draftId.current;
+    const discard = id && pending.current;
+
+    if (discard) {
+      actions.discardMemoDraft(id);
+    }
+    pending.current = null;
+    draftId.current = null;
     setEditing(undefined);
     reset({ title: '', body: '' });
   }

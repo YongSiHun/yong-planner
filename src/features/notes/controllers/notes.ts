@@ -1,3 +1,4 @@
+import { applyMemo } from '../services/memo';
 import type { MemoSort } from '../../planner/types';
 import { memoExpired, pruneMemoTrash } from '../services/trash';
 import { randomUUID } from 'expo-crypto';
@@ -20,27 +21,10 @@ export async function saveMemo(id: string | null, content: string, title?: strin
     ...(heading === undefined ? {} : { title: heading }),
   };
 
-  updatePlanner((data) => {
-    const trashed = data.memos?.some((item) => item.id === memo.id && item.deletedAt !== undefined);
-
-    if (trashed) {
-      throw new Error('휴지통의 메모는 복구 후 수정해 주세요.');
-    }
-
-    const original = data.memos?.find((item) => item.id === memo.id);
-
-    return {
-      ...data,
-      memos: [
-        ...(data.memos ?? []).filter((item) => item.id !== memo.id),
-        {
-          ...memo,
-          createdAt: original?.createdAt ?? original?.updatedAt ?? memo.updatedAt,
-        },
-      ],
-    };
-  });
+  updatePlanner((data) => applyMemo(data, memo));
   await flushPlanner();
+
+  return memo;
 }
 
 // 선택한 메모를 휴지통으로 이동.

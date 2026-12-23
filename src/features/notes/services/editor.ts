@@ -1,3 +1,4 @@
+import { memoInputError } from './validation';
 import type { Memo } from '../../planner/types';
 import { memoFields, type MemoDraft } from './memo';
 
@@ -22,4 +23,11 @@ export function memoCloseAction(
   const existing = editing != null;
 
   return existing ? 'save' : 'confirm-discard';
+}
+
+export function recoverableMemoDraft(editing: Memo | null | undefined, draft: MemoDraft) {
+  const discard =
+    memoCloseAction(editing, draft) === 'close' || Boolean(memoInputError(draft.body, draft.title));
+
+  return discard ? null : draft;
 }
