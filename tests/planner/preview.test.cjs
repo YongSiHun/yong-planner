@@ -287,7 +287,7 @@ test('legacy chips open the ordinary editor on tap and select on long press', ()
   assert.deepEqual(selections, [[date, 1, true]]);
 });
 
-test('dropping a selected chip clears selection for the next drag', () => {
+test('dropping a single chip keeps selection in place and clears it after moving dates', () => {
   const selected = new Set(['one']);
   state.selectionState = { ...state.selectionState, active: true, selected };
   hooks.beginRender();
@@ -300,6 +300,13 @@ test('dropping a selected chip clears selection for the next drag', () => {
     recurring: [],
   });
   const preview = find(tree, (node) => node.props?.onMove);
+  state.lastMove = null;
+  for (const boundary of [0, 1]) {
+    preview.props.onMove(0, boundary, '2026-12-10');
+    assert.equal(state.lastMove, null);
+    assert.equal(state.selectionState.active, true);
+    assert.deepEqual([...state.selectionState.selected], ['one']);
+  }
   preview.props.onMove(0, 0, '2026-12-11');
   assert.deepEqual(state.lastMove, ['2026-12-10', 0, 0, '2026-12-11', selected]);
   assert.equal(state.selectionState.active, false);

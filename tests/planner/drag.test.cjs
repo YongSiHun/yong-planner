@@ -141,9 +141,9 @@ test('drag marker updates without React renders and releases at the indicated bo
   const handlers = session.pan.config;
   assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), false);
   armAt(session);
-  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt(41, 15)), true);
-  handlers.onPanResponderGrant(touchAt(41, 15));
-  assert.deepEqual(session.offset.value, { x: 1, y: 0 });
+  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt(48, 15)), true);
+  handlers.onPanResponderGrant(touchAt(48, 15));
+  assert.deepEqual(session.offset.value, { x: 8, y: 0 });
   handlers.onPanResponderMove(touchAt(150, 15));
   assert.deepEqual(session.markerOffset.value, { x: 169, y: 0 });
   assert.equal(session.markerHeight.value, 30);
@@ -191,8 +191,8 @@ test('only selected chips can start or complete a drag', () => {
   }
   selected = new Set([0, 1]);
   armAt(session);
-  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), true);
-  handlers.onPanResponderGrant(touchAt());
+  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt(50)), true);
+  handlers.onPanResponderGrant(touchAt(50));
   selected = new Set([1]);
   handlers.onPanResponderRelease(touchAt(150, 15));
   assert.deepEqual(moves, []);
@@ -215,12 +215,26 @@ test('arming a long press locks native scrolling before the first move and resto
   armAt(session);
   assert.deepEqual(locks, [true]);
   const handlers = session.pan.config;
-  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt()), true);
-  handlers.onPanResponderGrant(touchAt());
+  assert.equal(handlers.onMoveShouldSetPanResponderCapture(touchAt(50)), true);
+  handlers.onPanResponderGrant(touchAt(50));
   session.releaseArm();
   assert.deepEqual(locks, [true]);
   handlers.onPanResponderRelease(touchAt(150, 15));
   assert.deepEqual(moves, [[0, 2, 'source']]);
+  assert.deepEqual(locks, [true, false]);
+});
+
+test('small finger movements during a long press do not start a drag', () => {
+  const locks = [];
+  const session = createSession(() => assert.fail('unexpected drag'));
+  session.setOnScrollLock((locked) => locks.push(locked));
+  session.record(0, { nativeEvent: { layout: boxes.get(0) } });
+  armAt(session);
+  const capture = session.pan.config.onMoveShouldSetPanResponderCapture;
+  for (const event of [touchAt(), touchAt(41), touchAt(35, 10), touchAt(40, 22)]) {
+    assert.equal(capture(event), false);
+  }
+  session.releaseArm();
   assert.deepEqual(locks, [true, false]);
 });
 

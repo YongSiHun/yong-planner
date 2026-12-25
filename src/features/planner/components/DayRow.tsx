@@ -53,9 +53,10 @@ export const DayRow = memo(function DayRow({
   const handleMove = useCallback(
     (from: number, boundary: number, destination: string) => {
       const selected = useNoteSelectionStore.getState().selected;
-      const canDrop = selected.has(noteIds[from]!);
+      const samePosition = isSamePosition(selected.size, destination === date, from, boundary);
+      const skipMove = !selected.has(noteIds[from]!) || samePosition;
 
-      if (!canDrop) {
+      if (skipMove) {
         return;
       }
       try {
@@ -234,6 +235,10 @@ export const DayRow = memo(function DayRow({
     </Pressable>
   );
 }, areDayRowsEqual);
+
+function isSamePosition(count: number, sameDay: boolean, from: number, boundary: number) {
+  return count === 1 && sameDay && (boundary === from || boundary === from + 1);
+}
 
 // 복사 대상 선택 중 일정 터치 제한.
 function bodyPointerEvents(copying: boolean) {

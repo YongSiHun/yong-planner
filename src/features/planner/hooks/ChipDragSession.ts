@@ -6,6 +6,8 @@ import {
 } from 'react-native';
 import type { ChipBounds, DatedDropTarget } from '../services/dragGeometry';
 
+const DRAG_START_DISTANCE = 8;
+
 export type ChipDragSnapshot = { index: number; box: ChipBounds } | null;
 type TouchPosition = Pick<NativeTouchEvent, 'identifier' | 'pageX' | 'pageY'>;
 type Point = { x: number; y: number };
@@ -28,9 +30,18 @@ export class ChipDragSession {
   private onScrollLock?: (locked: boolean) => void;
   private scrollLocked = false;
   readonly pan = PanResponder.create({
-    // 길게 누른 손가락의 첫 이동을 캡처.
-    onMoveShouldSetPanResponderCapture: ({ nativeEvent }) =>
-      this.armed?.touch.identifier === nativeEvent.identifier && nativeEvent.touches.length === 1,
+    // 길게 누르는 동안의 작은 흔들림은 선택으로 유지.
+    onMoveShouldSetPanResponderCapture: ({ nativeEvent }) => {
+      const start = this.armed?.touch;
+
+      return (
+        start !== undefined &&
+        start.identifier === nativeEvent.identifier &&
+        nativeEvent.touches.length === 1 &&
+        Math.hypot(nativeEvent.pageX - start.pageX, nativeEvent.pageY - start.pageY) >=
+          DRAG_START_DISTANCE
+      );
+    },
     // 캡처 시 실제 이동 좌표를 적용.
     onPanResponderGrant: ({ nativeEvent }) => this.begin(nativeEvent),
     // 잡은 지점을 유지하며 이동.
